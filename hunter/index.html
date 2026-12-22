@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#05070E" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/app-icon.png" />
-  <title>그림자 각성 v12.1 — 터치 수정·모바일 피팅·포켓몬식 타격감</title>
+  <title>그림자 각성 v12.2 — 스토리 버튼 수정 & GTA식 탑다운 오픈시티</title>
   <meta name="description" content="에픽 BGM, 주인공 vs 보스 실시간 공방, 7등급 21종 도감 뽑기, 확률표, 길드, 랭킹, 상점 데모, 6장 스토리까지 갖춘 방치형 헌터 RPG!" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -191,7 +191,11 @@
     .cut-strip b { font-size:28px; font-weight:900; color:#fff; letter-spacing:0.06em; text-shadow:0 4px 16px rgba(0,0,0,0.85); }
     @keyframes cutSlide { from{transform:skewY(-4deg) translateX(-100%)} to{transform:skewY(-4deg) translateX(0)} }
     @keyframes cutFade { 0%,65%{opacity:1} 100%{opacity:0} }
-    .story-cinematic { background:linear-gradient(160deg,#0D1328 0%,#1E1038 55%,#090E1C 100%)!important; border:2px solid var(--gold)!important; animation:popIn 0.35s ease; }
+    .story-cinematic { background:linear-gradient(160deg,#0D1328 0%,#1E1038 55%,#090E1C 100%)!important; border:2px solid var(--gold)!important; animation:popIn 0.35s ease; max-height:84dvh!important; overflow-y:auto!important; display:flex; flex-direction:column; padding:12px!important; }
+    .story-actions { position:sticky; bottom:0; background:rgba(13,19,40,0.97); padding:8px 0 2px; border-top:1px solid rgba(250,204,21,0.3); display:flex; gap:8px; justify-content:space-between; margin-top:8px; z-index:5; }
+    .joy-pad { display:grid; grid-template-columns:repeat(3,44px); gap:4px; justify-content:center; margin:6px 0; }
+    .joy-btn { width:44px; height:40px; border-radius:10px; border:1px solid var(--blue); background:rgba(56,189,248,0.16); color:#fff; font-size:16px; font-weight:900; }
+    #cityCanvas { width:100%; height:220px; border-radius:12px; display:block; background:#1F2937; border:1.5px solid var(--blue); }
     .story-emblem { font-size:38px; margin-bottom:6px; animation:pulseGlow 1.6s ease-in-out infinite alternate; }
     @keyframes pulseGlow { from{transform:scale(0.95);filter:drop-shadow(0 0 8px #38BDF8)} to{transform:scale(1.06);filter:drop-shadow(0 0 20px #FACC15)} }
     .toast { position:fixed; top:14px; left:50%; transform:translateX(-50%); background:rgba(15,23,42,0.96); border:1.5px solid var(--gold); color:var(--gold); padding:8px 15px; border-radius:999px; font-weight:800; font-size:12px; opacity:0; pointer-events:none; transition:0.2s; z-index:60; white-space:nowrap; }
@@ -372,10 +376,10 @@
     <canvas id="storyCanvas"></canvas>
     <div style="font-size:11.5px;font-weight:800;color:var(--blue);letter-spacing:0.08em;" id="stSpeaker">[SYSTEM]</div>
     <h3 style="margin:4px 0 0;font-size:17.5px;color:var(--gold);" id="stTitle">제1장</h3>
-    <div class="story-text" id="stText"></div>
-    <div class="row">
-      <button class="btn-sm" style="background:#334155;color:#fff;" onclick="closeModal('storyModal')">닫기</button>
-      <button class="btn-sm btn-gold" id="stNextBtn" type="button">다음 장면 ▶</button>
+    <div class="story-text" id="stText" style="min-height:80px;max-height:28dvh;overflow-y:auto;"></div>
+    <div class="story-actions">
+      <button class="btn-sm" style="flex:1;padding:11px;background:#334155;color:#fff;" onclick="closeModal('storyModal')">닫기</button>
+      <button class="btn-sm btn-gold" style="flex:2;padding:11px;font-size:13px;" id="stNextBtn" type="button">다음 장면 ▶</button>
     </div>
   </div></div>
 
@@ -768,18 +772,18 @@
         <div class="prob-bar">📊 <b>현재 소환 Lv.${s.summonLv||1} 확률표</b>: ${dyn.map(r=>`<span class="g-${r.grade}">${r.grade} ${r.rate}%</span>`).join(" · ")}</div>
         <div class="codex-grid">${b.pool.map((it,idx)=>{const isEq=s.eq[curBanner]&&s.eq[curBanner].id===it.id;return `<div class="codex-card ${s.owned[it.id]?'owned':''} ${isEq?'equipped':''} ${s.owned[it.id]?'b-'+it.grade:''}" onclick="equipItem('${curBanner}','${it.id}')"><b class="g-${it.grade}">[${it.grade}]</b> ${it.name} ${isEq?'⭐':''}<br/><small style="color:var(--muted);">보유 ${s.owned[it.id]||0} · +${Math.round(it.bonus*100)}% (${dyn[idx].rate}%)</small></div>`;}).join("")}</div>`;
 
-      // Living AI Hunter Village
+      // GTA-style Top-Down Playable Open City + Smart AI Village
       document.getElementById("p-village").innerHTML=`
-        <div class="row" style="margin-bottom:6px;"><b style="font-size:12.5px;">🏘️ 헌터 마을 광장 (AI 유저 ${V_NPCS.length}명 활동 중)</b><button class="mini-btn" onclick="npcRandomAction()">🎲 이벤트</button></div>
-        <div class="village-map" id="villageMap">
-          <div class="v-prop" style="top:8px;left:10px;">⚒️ 대장간</div>
-          <div class="v-prop" style="top:8px;right:12px;">🍺 주점</div>
-          <div class="v-prop" style="bottom:8px;left:12px;">🌀 게이트 입구</div>
-          <div class="v-prop" style="bottom:8px;right:12px;">⛲ 분수대</div>
-          ${V_NPCS.map(n=>`<div class="npc" id="npc-${n.id}" style="left:${n.x}%;top:${n.y}%;" onclick="talkNpc('${n.id}')">${n.say?`<div class="npc-bub">${n.say}</div>`:""}${n.emoji}<span>${n.name}(${n.rank})</span></div>`).join("")}
+        <div class="row" style="margin-bottom:6px;"><b style="font-size:12.5px;">🏙️ 서울 헌터 시티 (직접 돌아다니기!)</b><span style="font-size:10.5px;color:var(--gold);">★ 위험도 ${Math.min(5,Math.floor(s.stage/5)+1)}</span></div>
+        <canvas id="cityCanvas" width="360" height="220"></canvas>
+        <div class="joy-pad">
+          <div></div><button class="joy-btn" onclick="moveCity(0,-16)">▲</button><div></div>
+          <button class="joy-btn" onclick="moveCity(-16,0)">◀</button><button class="joy-btn" onclick="cityInteract()">💬</button><button class="joy-btn" onclick="moveCity(16,0)">▶</button>
+          <div></div><button class="joy-btn" onclick="moveCity(0,16)">▼</button><div></div>
         </div>
-        <div class="v-log" id="vLog">${vLogs.slice(-6).map(l=>`<div>${l}</div>`).join("")}</div>
-        <div class="v-input"><input id="vMsg" type="text" placeholder="마을 채팅에 말 걸어보기 (AI들이 대답해요!)" maxlength="40"/><button class="btn-sm btn-gold" onclick="sendVillageChat()">전송</button></div>`;
+        <div class="v-log" id="vLog">${vLogs.slice(-5).map(l=>`<div>${l}</div>`).join("")}</div>
+        <div class="v-input"><input id="vMsg" type="text" placeholder="근처 헌터에게 말 걸기 (AI가 기억하고 대답!)" maxlength="40"/><button class="btn-sm btn-gold" onclick="sendVillageChat()">전송</button></div>`;
+      setTimeout(drawCity, 20);
 
       // Combined Stats + Shadow Army
       const wc=Math.floor(45*Math.pow(1.55,s.weapon));
@@ -1011,6 +1015,30 @@
       beep(920,0.28);
     });
 
+    let cityPlayer = {x:180, y:110};
+    window.moveCity=(dx,dy)=>{cityPlayer.x=Math.max(14,Math.min(346,cityPlayer.x+dx));cityPlayer.y=Math.max(14,Math.min(206,cityPlayer.y+dy));drawCity();};
+    window.cityInteract=()=>{
+      if(cityPlayer.x<90 && cityPlayer.y<70){goPage("stat");toast("⚒️ 대장간 입장!");}
+      else if(cityPlayer.x>270 && cityPlayer.y>150){goPage("battle");toast("🌀 던전 게이트 입장!");}
+      else{const n=V_NPCS[Math.floor(Math.random()*V_NPCS.length)];talkNpc(n.id);}
+    };
+    window.drawCity=()=>{
+      const cv=document.getElementById("cityCanvas"); if(!cv)return;
+      const ctx=cv.getContext("2d");
+      ctx.fillStyle="#1E293B"; ctx.fillRect(0,0,360,220);
+      // Roads & crosswalks
+      ctx.fillStyle="#0F172A"; ctx.fillRect(0,92,360,36); ctx.fillRect(162,0,36,220);
+      ctx.strokeStyle="#FACC15"; ctx.setLineDash([8,6]); ctx.beginPath(); ctx.moveTo(0,110); ctx.lineTo(360,110); ctx.stroke(); ctx.beginPath(); ctx.moveTo(180,0); ctx.lineTo(180,220); ctx.stroke(); ctx.setLineDash([]);
+      // Buildings
+      ctx.fillStyle="#334155"; ctx.fillRect(14,14,82,58); ctx.fillRect(264,14,82,58); ctx.fillRect(14,148,82,58); ctx.fillRect(264,148,82,58);
+      ctx.fillStyle="#E2E8F0"; ctx.font="bold 11px sans-serif";
+      ctx.fillText("⚒️ 대장간",24,46); ctx.fillText("🍺 헌터주점",274,46); ctx.fillText("🏰 길드회관",24,180); ctx.fillText("🌀 게이트",278,180);
+      // Roaming NPCs
+      V_NPCS.forEach(n=>{const nx=(n.x/100)*340+10, ny=(n.y/100)*200+10; ctx.font="15px sans-serif"; ctx.fillText(n.emoji,nx-7,ny+5);});
+      // Player dot + glow
+      ctx.shadowColor="#38BDF8"; ctx.shadowBlur=12; ctx.fillStyle="#38BDF8"; ctx.beginPath(); ctx.arc(cityPlayer.x,cityPlayer.y,8,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0;
+      ctx.fillStyle="#fff"; ctx.font="bold 10px sans-serif"; ctx.fillText(s.nick||"나",cityPlayer.x-10,cityPlayer.y-12);
+    };
     if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(()=>{}); }
     setTimeout(()=>goPage("battle"),20);
     let tick=0;
