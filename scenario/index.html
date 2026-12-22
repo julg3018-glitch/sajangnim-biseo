@@ -9,7 +9,7 @@
   <meta property="og:title" content="멸망의 각본: 마지막 독자" />
   <meta property="og:description" content="전지적 시점은 없다. 이 세계를 읽을 수 있는 유일한 사람, 당신의 선택이 마지막 문장을 쓴다." />
   <meta property="og:type" content="website" />
-  <link rel="manifest" href="manifest.json?v=1.0.5" />
+  <link rel="manifest" href="manifest.json?v=2.0.0" />
   <link rel="apple-touch-icon" href="assets/app-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&display=swap" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="style.css?v=1.0.5" />
+  <link rel="stylesheet" href="style.css?v=2.0.0" />
 </head>
 <body>
 <div id="app">
@@ -30,8 +30,11 @@
     <div class="title-shade"></div>
     <div class="title-content">
       <div class="title-top">
-        <span class="chip">ORIGINAL INTERACTIVE NOVEL</span>
-        <button id="btn-title-bgm" class="pill-btn" type="button">🎵 BGM ON</button>
+        <span class="chip">ORIGINAL INTERACTIVE NOVEL · v2.0</span>
+        <div class="title-top-btns">
+          <button id="btn-title-gm" class="pill-btn gm-pill" type="button">👑 GM</button>
+          <button id="btn-title-bgm" class="pill-btn" type="button">🎵 BGM ON</button>
+        </div>
       </div>
       <div class="title-main">
         <div class="title-emblem">📖</div>
@@ -83,8 +86,7 @@
           <b id="hud-act-name" class="hud-act-name">붉은 종착역</b>
         </div>
         <div class="hud-tools">
-          <button id="btn-shop" class="tool-btn" type="button">🎒<span>상점</span></button>
-          <button id="btn-channel" class="tool-btn" type="button">📡<span>성좌</span></button>
+          <button id="btn-gm" class="tool-btn gm-tool" type="button">👑<span>GM</span></button>
           <button id="btn-bgm" class="tool-btn" type="button">🎵<span>BGM</span></button>
           <button id="btn-menu" class="tool-btn" type="button">☰</button>
         </div>
@@ -111,26 +113,52 @@
       </div>
     </header>
 
-    <main id="story-scroll" class="story-scroll">
-      <div id="scene-hero" class="scene-hero">
-        <img id="scene-img" src="assets/cover.jpg" alt="" />
-        <div class="scene-hero-shade"></div>
-        <div class="scene-hero-label"><span id="scene-sub"></span></div>
-      </div>
-      <div class="scene-body">
-        <h2 id="scene-title" class="scene-title"></h2>
-        <div id="scene-system" class="system-list"></div>
-        <div id="scene-text" class="scene-text"></div>
-        <div id="result-panel" class="result-panel hidden"></div>
-        <div id="star-panel" class="star-panel"></div>
-        <div class="scene-end-space"></div>
-      </div>
-    </main>
+    <!-- 실시간 MAIN QUEST 바 -->
+    <div id="quest-bar" class="quest-bar">
+      <span class="qb-tag">MAIN QUEST</span>
+      <span id="quest-goal" class="qb-goal">붉은 종착역에서 살아남고, 문지기를 돌파하라</span>
+      <span id="gm-badge" class="gm-badge hidden">👑 GM 프리패스</span>
+    </div>
+
+    <div id="game-main" class="game-main">
+      <main id="story-scroll" class="story-scroll">
+        <div id="scene-hero" class="scene-hero">
+          <img id="scene-img" src="assets/cover.jpg" alt="" />
+          <div class="scene-hero-shade"></div>
+          <div class="scene-hero-label"><span id="scene-sub"></span></div>
+        </div>
+        <div class="scene-body">
+          <h2 id="scene-title" class="scene-title"></h2>
+          <div id="scene-system" class="system-list"></div>
+          <div id="scene-text" class="scene-text"></div>
+          <div id="result-panel" class="result-panel hidden"></div>
+          <div id="star-panel" class="star-panel"></div>
+          <div class="scene-end-space"></div>
+        </div>
+      </main>
+
+      <!-- 파티 탭 -->
+      <section id="panel-party" class="game-panel hidden"></section>
+      <!-- 기록 탭 (인벤토리 · 엔딩 · 플래그 · 경로) -->
+      <section id="panel-record" class="game-panel hidden"></section>
+
+      <!-- 성좌 라이브 방송 피드 -->
+      <div id="live-feed" class="live-feed"></div>
+    </div>
 
     <footer id="choice-panel" class="choice-panel">
       <div id="choice-list" class="choice-list"></div>
       <button id="btn-continue-result" class="btn primary wide hidden" type="button">계속 ▸</button>
     </footer>
+
+    <!-- 하단 고정 RPG 네비게이션바 -->
+    <nav id="bottom-nav" class="bottom-nav" aria-label="게임 메뉴">
+      <button data-nav="story" class="on" type="button"><i>📖</i><span>이야기</span></button>
+      <button data-nav="party" type="button"><i>👥</i><span>파티</span></button>
+      <button data-nav="channel" type="button"><i>📡</i><span>성좌</span></button>
+      <button data-nav="shop" type="button"><i>🎒</i><span>상점</span></button>
+      <button data-nav="record" class="gm-only-when-st" type="button"><i>📚</i><span>기록</span></button>
+    </nav>
 
     <div id="act-banner" class="act-banner"></div>
   </section>
@@ -164,11 +192,18 @@
       <div class="combat-stage">
         <img id="cb-enemy-img" alt="" />
         <div class="combat-stage-shade"></div>
+        <span class="cb-vs">VS</span>
         <div id="cb-floaters" class="floaters"></div>
+        <div id="cb-live-feed" class="live-feed cb-live-feed"></div>
       </div>
       <div id="cb-status" class="cb-status"></div>
       <div id="cb-log" class="combat-log"></div>
       <div id="cb-player-card" class="combat-player">
+        <div class="cb-player-top">
+          <div class="cb-hero-ava"><img src="assets/hero.jpg" alt="한결" /></div>
+          <div class="cb-player-meta"><b>한결</b><span>마지막 독자 · 야간 교정자</span></div>
+          <div id="cb-party-strip" class="cb-party-strip"></div>
+        </div>
         <div class="bar hp">
           <span class="bar-label">HP</span>
           <div class="bar-track"><div id="cb-player-hp-fill" class="bar-fill"></div></div>
@@ -269,6 +304,18 @@
     </div>
   </div>
 
+  <!-- ═══════════ GM 컨트롤 패널 ═══════════ -->
+  <div id="modal-gm" class="overlay hidden">
+    <div class="sheet gm-sheet">
+      <header class="sheet-head gm-head">
+        <h3>👑 GM 컨트롤 패널</h3>
+        <span class="gm-tag">LOCAL ONLY</span>
+        <button class="close-btn" data-close="modal-gm" type="button">✕</button>
+      </header>
+      <div id="gm-body" class="sheet-body gm-body"></div>
+    </div>
+  </div>
+
   <!-- ═══════════ 확인 모달 ═══════════ -->
   <div id="modal-confirm" class="overlay hidden">
     <div class="sheet small-sheet confirm-sheet">
@@ -285,9 +332,9 @@
   <div id="toast-wrap"></div>
 </div>
 
-<script src="story-data.js?v=1.0.5"></script>
-<script src="story-scenes.js?v=1.0.5"></script>
-<script src="story-scenes2.js?v=1.0.5"></script>
-<script src="engine.js?v=1.0.5"></script>
+<script src="story-data.js?v=2.0.0"></script>
+<script src="story-scenes.js?v=2.0.0"></script>
+<script src="story-scenes2.js?v=2.0.0"></script>
+<script src="engine.js?v=2.0.0"></script>
 </body>
 </html>

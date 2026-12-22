@@ -26,7 +26,7 @@
 
   let st = null;            // 현재 게임 상태
   let archive = { endings: {}, runs: 0, actsSeen: {} };
-  let prefs = { bgm: true };
+  let prefs = { bgm: true, gmPass: false };
   let hasSave = false;
   let lastAct = 0;          // 막 배너용
   let shopTab = "stat";
@@ -34,6 +34,10 @@
   let archiveFrom = "screen-title";
   let introIdx = 0;
   let introOpen = false;
+  let activeTab = "story";  // v2.0 하단 탭: story | party | record
+  let recordTab = "inv";    // v2.0 기록 탭: inv | ending | flag | route
+  let partyReaction = null; // v2.0 파티 대화/선물 최근 반응
+  let previewFrom = "screen-title";
   const NUMERALS = ["①", "②", "③", "④", "⑤", "⑥", "⑦"];
 
   /* ───────────── 저장소 ───────────── */
@@ -42,7 +46,7 @@
     return { endings: {}, runs: 0, actsSeen: {} };
   }
   function saveArchive() { try { localStorage.setItem(LS_ARCH, JSON.stringify(archive)); } catch (e) {} }
-  function loadPrefs() { try { const p = JSON.parse(localStorage.getItem(LS_PREFS) || "null"); if (p && typeof p === "object") return Object.assign({ bgm: true }, p); } catch (e) {} return { bgm: true }; }
+  function loadPrefs() { try { const p = JSON.parse(localStorage.getItem(LS_PREFS) || "null"); if (p && typeof p === "object") return Object.assign({ bgm: true, gmPass: false }, p); } catch (e) {} return { bgm: true, gmPass: false }; }
   function savePrefs() { try { localStorage.setItem(LS_PREFS, JSON.stringify(prefs)); } catch (e) {} }
   function saveGame() { if (!st) return; try { localStorage.setItem(LS_SAVE, JSON.stringify({ v: 2, at: Date.now(), st })); hasSave = true; } catch (e) {} }
   function readSave() {
@@ -146,13 +150,14 @@
   function closeAllModals() { $$(".overlay").forEach((m) => { if (m.id !== "combat-layer" && !m.classList.contains("persist")) m.classList.add("hidden"); }); }
 
   /* ───────────── 상태 / 요구조건 / 효과 ───────────── */
-  function newState() {
+  function newState() { // v2: talk counters
     const s = STORY.meta.startStats;
     return {
       scene: STORY.meta.startScene, act: 1,
       hp: s.hp, hpMax: s.hpMax, san: s.san, sanMax: s.sanMax,
       coin: 0, str: s.str, agi: s.agi, know: s.know, insight: s.insight,
       trust: { seoha: 5, dojin: 5, miso: 5, hyunwoo: 5 },
+      talk: { seoha: 0, dojin: 0, miso: 0, hyunwoo: 0 },
       interest: { night: 10, judge: 10, scale: 10, mask: 10 },
       items: {}, skills: ["s_edit"], flags: {}, sponsor: null,
       channelLog: [],
@@ -161,8 +166,9 @@
     };
   }
   function trustSum(s = st) { return Object.values(s.trust).reduce((a, b) => a + b, 0); }
-  function checkReq(req, s = st) {
+  function checkReq(req, s = st, ignoreGm) {
     if (!req) return true;
+    if (prefs.gmPass && !ignoreGm) return true; // v2.0 GM 프리패스
     for (const k of Object.keys(req)) {
       const v = req[k];
       switch (k) {
@@ -243,6 +249,11 @@
     const sp = $("#hud-sponsor");
     if (st.sponsor) { const c = STORY.constellations[st.sponsor]; sp.textContent = c.glyph + " " + c.name; sp.style.color = c.color; sp.classList.remove("hidden"); }
     else sp.classList.add("hidden");
+    // v2.0 MAIN QUEST 바 · GM 프리패스 배지
+    const q = STORY.quests && STORY.quests[st.act];
+    if (q) { const qg = $("#quest-goal"); if (qg) qg.textContent = q.goal; }
+    const gb = $("#gm-badge"); if (gb) gb.classList.toggle("hidden", !prefs.gmPass);
+    document.body.classList.toggle("gm-pass-on", !!prefs.gmPass);
   }
 
   /* ───────────── 장면 렌더링 ───────────── */
@@ -254,6 +265,7 @@
     st.visited[id] = true;
     if (!archive.actsSeen[sc.act]) { archive.actsSeen[sc.act] = true; saveArchive(); }
     showScreen("screen-game");
+    if (activeTab !== "story") switchTab("story");
     $("#combat-layer").classList.add("hidden");
     updateHud();
     setSceneContent(sc);
@@ -261,6 +273,46 @@
     saveGame();
     if (sc.act !== lastAct) { lastAct = sc.act; showActBanner(sc.act); }
     audio.play("main");
+  }
+
+  /* ───────────── v2.0 대사 자동 파싱 → 캐릭터 버블 ───────────── */
+  function speakerKeyOf(q) {
+    const key = STORY.dialogueSpeakers && STORY.dialogueSpeakers[q];
+    return key && STORY.speakers && STORY.speakers[key] ? key : null;
+  }
+  function buildDialogue(paragraphs) {
+    const frag = document.createDocumentFragment();
+    const re = /“([^”]+)”/g;
+    (paragraphs || []).forEach((p) => {
+      const wrap = el("div", "dlg-para");
+      let last = 0, m, has = false;
+      while ((m = re.exec(p))) {
+        has = true;
+        const before = p.slice(last, m.index);
+        if (before.trim()) wrap.appendChild(el("p", "narr", esc(before.trim())));
+        const inner = m[1].trim();
+        const key = speakerKeyOf(inner);
+        if (key) {
+          const sp = STORY.speakers[key];
+          const line = el("div", "dlg-line" + (key === "han" ? " is-hero" : ""));
+          line.style.setProperty("--c", sp.color);
+          const ava = sp.img
+            ? `<div class="dlg-ava"><img src="${sp.img}" alt="${esc(sp.name)}" loading="lazy" /></div>`
+            : `<div class="dlg-ava dlg-ava-glyph"><span>${sp.glyph || "✦"}</span></div>`;
+          line.innerHTML = `${ava}<div class="dlg-bubble"><div class="dlg-who"><b class="dlg-name">${esc(sp.name)}</b><span class="dlg-role">${esc(sp.role || "")}</span></div><div class="dlg-text">${esc(inner)}</div></div>`;
+          wrap.appendChild(line);
+        } else {
+          wrap.appendChild(el("div", "dlg-narr-quote", esc("“" + inner + "”")));
+        }
+        last = re.lastIndex;
+      }
+      const tail = p.slice(last);
+      if (tail.trim()) wrap.appendChild(el("p", "narr", esc(tail.trim())));
+      if (!has) { const d = el("p"); d.textContent = p; wrap.appendChild(d); }
+      wrap.classList.toggle("plain", !has);
+      frag.appendChild(wrap);
+    });
+    return frag;
   }
 
   let sceneTimer = null;
@@ -274,7 +326,8 @@
       const d = el("div", "sys-card"); d.style.animationDelay = (i * 0.16) + "s"; d.textContent = t; sys.appendChild(d);
     });
     const tx = $("#scene-text"); tx.innerHTML = "";
-    (sc.text || []).forEach((p) => { const d = el("p"); d.textContent = p; tx.appendChild(d); });
+    tx.appendChild(buildDialogue(sc.text || []));
+    const lf = $("#live-feed"); if (lf) lf.innerHTML = "";
     $("#result-panel").classList.add("hidden");
     $("#result-panel").innerHTML = "";
     $("#star-panel").innerHTML = "";
@@ -300,12 +353,15 @@
       return;
     }
     (sc.choices || []).forEach((ch, idx) => {
-      const ok = checkReq(ch.req);
-      const btn = el("button", "choice-btn" + (ok ? "" : " locked"));
+      const baseOk = prefs.gmPass ? checkReq(ch.req, st, true) : checkReq(ch.req);
+      const gmUnlock = !baseOk && prefs.gmPass;
+      const ok = baseOk || prefs.gmPass;
+      const btn = el("button", "choice-btn" + (ok ? "" : " locked") + (gmUnlock ? " gm-unlocked" : ""));
       let tag = "";
       if (ch.ending) tag = `<span class="choice-tag ending">ENDING</span>`;
       else if (ch.combat) tag = `<span class="choice-tag battle">BATTLE</span>`;
       else if (ch.shop && !ch.next) tag = `<span class="choice-tag shop">SHOP</span>`;
+      if (gmUnlock) tag += `<span class="choice-tag gm">👑 GM 해금</span>`;
       btn.innerHTML = `<span class="choice-ico">${NUMERALS[idx] || "▸"}</span><span class="choice-main"><span class="choice-t">${esc(ch.t)}</span>${tag}${ok ? "" : `<span class="choice-lock">${esc(ch.lock || "🔒 조건 미충족")}</span>`}</span>`;
       if (ok) btn.onclick = () => { sfx("click"); onChoice(ch); };
       else btn.disabled = true;
@@ -340,7 +396,8 @@
   function showResult(ch, stars) {
     const rp = $("#result-panel");
     rp.classList.remove("hidden");
-    rp.innerHTML = `<div class="result-head">✦ 선택의 결과</div><p class="result-text">${esc(ch.res || "")}</p>`;
+    rp.innerHTML = `<div class="result-head">✦ 선택의 결과</div><div class="result-text" id="result-text"></div>`;
+    $("#result-text").appendChild(buildDialogue([ch.res || ""]));
     const sp = $("#star-panel"); sp.innerHTML = "";
     stars.forEach((s, i) => {
       const d = el("div", "star-card");
@@ -366,6 +423,7 @@
       if (ss) ss.scrollTo({ top: ss.scrollHeight, behavior: "smooth" });
     }, 90);
     if (stars.length) sfx("coin");
+    liveFeedBurst(stars.length ? 2 : 1);
   }
 
   function continueAfterChoice(ch) {
@@ -509,6 +567,346 @@
     }
   }
 
+  /* ═════════════ v2.0 — 하단 탭 · 파티 · 기록 · 라이브 피드 · GM ═════════════ */
+  function fragmentCount(s = st) {
+    if (!s) return 0;
+    return (STORY.pencil.fragments || []).reduce((n, f, i) => n + ((s.flags["frag_" + (i + 1)] || (s.items[f] || 0) > 0) ? 1 : 0), 0);
+  }
+  function pencilGradeOf(n) {
+    let g = STORY.pencil.grades[0];
+    for (const x of STORY.pencil.grades) if (n >= x.min) g = x;
+    return g;
+  }
+  function tierOf(v) { let t = STORY.trustTiers[0]; for (const x of STORY.trustTiers) if (v >= x.min) t = x; return t; }
+  function nextTierOf(v) { for (const x of STORY.trustTiers) if (v < x.min) return x; return null; }
+
+  /* ── 하단 탭 전환 ── */
+  function switchTab(tab) {
+    if (tab === "channel") { sfx("click"); openChannel(); return; }
+    if (tab === "shop") { sfx("click"); openShop(); return; }
+    if ((tab === "party" || tab === "record") && !st) { toast("이야기를 시작하면 열립니다."); return; }
+    activeTab = tab;
+    $("#story-scroll").classList.toggle("hidden", tab !== "story");
+    $("#choice-panel").classList.toggle("hidden", tab !== "story");
+    $("#panel-party").classList.toggle("hidden", tab !== "party");
+    $("#panel-record").classList.toggle("hidden", tab !== "record");
+    const lf = $("#live-feed"); if (lf) lf.style.display = tab === "story" ? "" : "none";
+    $$("#bottom-nav button").forEach((b) => b.classList.toggle("on", b.dataset.nav === tab));
+    if (tab === "party") renderParty();
+    if (tab === "record") renderRecord();
+  }
+
+  /* ── 파티 패널 ── */
+  function renderParty() {
+    if (!st) return;
+    const box = $("#panel-party"); if (!box) return;
+    const h = STORY.party.hero;
+    const frags = fragmentCount();
+    const pg = pencilGradeOf(frags);
+    let html = `<div class="party-wrap">
+      <div class="party-head"><div><span class="party-kicker">PARTY</span><b>동료들</b></div><span class="party-coin">🪙 ${st.coin}</span></div>
+      <article class="hero-card" style="--c:${h.color}">
+        <div class="hero-art" style="background-image:url('${h.img}')">
+          <div class="hero-art-shade"></div>
+          <span class="hero-badge">${esc(h.tag)}</span>
+          <div class="hero-art-name"><b>${esc(h.name)}</b><span>${esc(h.role)}</span></div>
+        </div>
+        <div class="hero-info">
+          <p class="hero-quote">“${esc(h.quote)}”</p>
+          <p class="hero-bio">${esc(h.personality)}</p>
+          <div class="hero-pencil" style="--pc:${pg.color}"><span class="hp-ico">✏️</span><div><b>${esc(pg.label)}</b><span class="hp-grade">${esc(pg.grade)}</span><small>각본 파편 ${frags}/3</small></div></div>
+        </div>
+      </article>
+      <div class="party-hint">💬 대화로 신뢰를 쌓고 · 🎁 선물(20🪙)로 크게 올려 보세요. 신뢰 15 이상이면 전투에서 지원 스킬이 열립니다.</div>`;
+    Object.values(STORY.companions).forEach((cp) => {
+      const t = st.trust[cp.id] || 0;
+      const tier = tierOf(t), nt = nextTierOf(t);
+      const locked = t < cp.assist.need;
+      const used = st.talk[cp.id] || 0;
+      const react = partyReaction && partyReaction.cid === cp.id ? partyReaction : null;
+      html += `
+        <article class="pc-card" style="--c:${cp.color}">
+          <div class="pc-art" style="background-image:url('${cp.img}')">
+            <div class="pc-art-shade"></div>
+            <span class="pc-glyph">${cp.glyph}</span>
+            <div class="pc-art-name"><b>${esc(cp.name)}</b><span>${esc(cp.role)}</span></div>
+          </div>
+          <div class="pc-body">
+            <div class="pc-tags"><span class="pc-pos">${esc(cp.position || "")}</span><span class="pc-tag2">${esc(cp.tag || "")}</span><span class="pc-tier" style="--tc:${tier.color}">${tier.icon} ${esc(tier.name)}</span></div>
+            <p class="pc-bio">${esc(cp.personality || "")}</p>
+            <p class="pc-bg">${esc(cp.background || "")}</p>
+            <div class="pc-trust">
+              <div class="pc-trust-top"><span>신뢰도</span><b>${t} <small>/ 100</small></b></div>
+              <div class="pc-track"><div class="pc-fill" style="width:${t}%"></div></div>
+              <div class="pc-trust-foot">${nt ? `${nt.icon} 다음 단계 ‘${esc(nt.name)}’까지 ${nt.min - t}` : "✦ 최고 단계 달성 — 영혼의 공범"}</div>
+            </div>
+            <div class="pc-skill ${locked ? "locked" : "open"}">
+              <span class="pc-skill-ico">${cp.glyph}</span>
+              <div><b>${esc(cp.assist.name)} <em>${locked ? `🔒 신뢰 ${cp.assist.need}` : "지원 준비 완료"}</em></b><p>${esc(cp.assist.desc)}</p></div>
+            </div>
+            <p class="pc-quote">“${esc(cp.quote || cp.line)}”</p>
+            ${react ? `<div class="pc-react ${react.kind}"><span class="pc-react-ava"><img src="${cp.img}" alt="" /></span><div><b>${esc(cp.name)} <em>신뢰 +${react.delta}</em></b><p>“${esc(react.text)}”</p></div></div>` : ""}
+            <div class="pc-actions">
+              <button class="pc-btn talk" data-talk="${cp.id}" type="button" ${used >= STORY.party.talkMax ? "disabled" : ""}>💬 대화 <small>${used}/${STORY.party.talkMax} · 신뢰 +${STORY.party.talkTrust}</small></button>
+              <button class="pc-btn gift" data-gift="${cp.id}" type="button" ${st.coin < STORY.party.giftCost ? "disabled" : ""}>🎁 선물 <small>${STORY.party.giftCost}🪙 · 신뢰 +${STORY.party.giftTrust}</small></button>
+            </div>
+            <p class="pc-likes">🎀 좋아하는 것 · ${esc(cp.likes || "")}</p>
+          </div>
+        </article>`;
+    });
+    html += `</div>`;
+    box.innerHTML = html;
+  }
+
+  function partyAction(kind, cid) {
+    if (!st) return;
+    const cp = STORY.companions[cid];
+    if (!cp) return;
+    let before = 0, after = 0;
+    if (kind === "talk") {
+      const used = st.talk[cid] || 0;
+      if (used >= STORY.party.talkMax) { toast(`${cp.name} — 지금은 할 이야기가 다 떨어졌어요. 선물을 건네보세요.`); return; }
+      st.talk[cid] = used + 1;
+      before = st.trust[cid]; after = clamp(before + STORY.party.talkTrust, 0, 100);
+      st.trust[cid] = after;
+      partyReaction = { cid, kind, text: pick(cp.talk), delta: after - before };
+      sfx("click");
+    } else if (kind === "gift") {
+      if (st.coin < STORY.party.giftCost) { toast("코인이 부족합니다."); return; }
+      st.coin -= STORY.party.giftCost;
+      before = st.trust[cid]; after = clamp(before + STORY.party.giftTrust, 0, 100);
+      st.trust[cid] = after;
+      partyReaction = { cid, kind, text: pick(cp.gift), delta: after - before };
+      sfx("coin");
+    } else return;
+    const t0 = tierOf(before), t1 = tierOf(after);
+    toast(`${cp.glyph} ${cp.name} 신뢰 +${partyReaction.delta}${t1.name !== t0.name ? ` · “${t1.name}” 승급!` : ""}`);
+    if (t1.name !== t0.name) setTimeout(() => toast(`✦ ${cp.name} — 신뢰 단계 상승: ${t1.name}`), 700);
+    updateHud(); renderParty(); saveGame();
+  }
+
+  /* ── 기록 패널 ── */
+  function renderRecord() {
+    if (!st) return;
+    const box = $("#panel-record"); if (!box) return;
+    const tabs = [["inv", "🎒 인벤토리"], ["ending", "🏆 엔딩"], ["flag", "🚩 플래그"], ["route", "🗺️ 경로"]];
+    let inner = "";
+    if (recordTab === "inv") inner = recordInventoryHtml();
+    else if (recordTab === "ending") inner = recordEndingHtml();
+    else if (recordTab === "flag") inner = recordFlagHtml();
+    else inner = recordRouteHtml();
+    box.innerHTML = `<div class="record-wrap"><div class="rec-tabs">${tabs.map(([k, l]) => `<button data-rectab="${k}" class="${recordTab === k ? "on" : ""}" type="button">${l}</button>`).join("")}</div><div class="rec-body">${inner}</div></div>`;
+  }
+  function recordInventoryHtml() {
+    const frags = fragmentCount(); const pg = pencilGradeOf(frags);
+    let h = `<div class="inv-pencil" style="--c:${pg.color}">
+      <div class="inv-pencil-art"><span>✏️</span></div>
+      <div class="inv-pencil-body">
+        <div class="inv-pencil-top"><b>${esc(pg.label)}</b><span class="inv-grade">${esc(pg.grade)}</span></div>
+        <div class="inv-pencil-sub">${esc(STORY.pencil.name)} · 각본 파편 ${frags}/3</div>
+        <p>${esc(pg.desc)}</p>
+        <div class="inv-frags">${STORY.pencil.fragments.map((f, i) => `<span class="inv-frag ${frags > i ? "on" : ""}">파편 ${["Ⅰ", "Ⅱ", "Ⅲ"][i]}</span>`).join("")}</div>
+      </div>
+    </div>`;
+    h += `<div class="rec-sec">🧰 아이템 · 사용</div>`;
+    STORY.shopItems.forEach((name) => {
+      const it = STORY.items[name]; const own = st.items[name] || 0;
+      h += `<div class="inv-row"><span class="inv-ico">${it.icon}</span><div class="inv-info"><b>${esc(name)} <small>×${own}</small></b><p>${esc(it.desc)}</p></div>`;
+      h += it.use === "revive" ? `<span class="inv-passive">전투 중 자동</span>` : `<button class="use-btn" data-use-item="${esc(name)}" type="button" ${own > 0 ? "" : "disabled"}>사용</button>`;
+      h += `</div>`;
+    });
+    const specials = Object.keys(st.items).filter((n) => !STORY.items[n] && (st.items[n] || 0) > 0);
+    if (specials.length) {
+      h += `<div class="rec-sec">🔮 특수 유물</div>`;
+      specials.forEach((n) => {
+        const r = STORY.relics[n] || { icon: "✦", desc: "" };
+        h += `<div class="inv-row relic"><span class="inv-ico">${r.icon}</span><div class="inv-info"><b>${esc(n)} <small>×${st.items[n]}</small></b><p>${esc(r.desc)}</p></div></div>`;
+      });
+    }
+    h += `<div class="rec-sec">📊 현재 스탯</div><div class="inv-stats"><span>💪 근력 <b>${st.str}</b></span><span>🌀 민첩 <b>${st.agi}</b></span><span>📚 지식 <b>${st.know}</b></span><span>👁️ 통찰 <b>${st.insight}</b></span><span>❤️ HP <b>${st.hp}/${st.hpMax}</b></span><span>🧠 SAN <b>${st.san}/${st.sanMax}</b></span></div>`;
+    return h;
+  }
+  function recordEndingHtml() {
+    const found = STORY.endingOrder.filter((id) => archive.endings[id]).length;
+    let h = `<div class="rec-prog"><b>${found}</b> / ${TOTAL_ENDINGS} 엔딩 발견 · ${archive.runs || 0}회차</div><div class="rec-egrid">`;
+    STORY.endingOrder.forEach((id) => {
+      const e = STORY.endings[id]; const got = archive.endings[id];
+      h += `<div class="rec-ecard ${got ? "got" : "locked"}" style="--c:${e.color}"><div class="rec-ecard-img" style="background-image:url('${e.img}')"></div><div><b>${got ? esc(e.name) : "？？？"}</b><span>${esc(got ? e.type : "힌트 — " + e.hint)}</span></div></div>`;
+    });
+    h += `</div><button class="btn ghost wide" id="rec-open-archive" type="button">🏆 엔딩 도감 · 각본 지도 전체 화면</button>`;
+    return h;
+  }
+  function recordFlagHtml() {
+    const keys = Object.keys(st.flags || {}).filter((k) => st.flags[k]);
+    let h = `<div class="rec-prog">방문한 장면 <b>${Object.keys(st.visited || {}).length}</b> · 선택 플래그 <b>${keys.length}</b> · 처치 <b>${st.kills || 0}</b></div>`;
+    if (!keys.length) h += `<div class="rec-empty">아직 기록된 선택이 없습니다.</div>`;
+    else h += `<div class="flag-grid">${keys.map((k) => `<span class="flag-chip">${esc((STORY.flagLabels && STORY.flagLabels[k]) || k)}</span>`).join("")}</div>`;
+    return h;
+  }
+  function recordRouteHtml() {
+    let h = `<div class="rec-prog">각본 경로 지도 · 열람한 막 ${Object.keys(archive.actsSeen || {}).length} / 5</div><div class="route-map">`;
+    STORY.routeMap.forEach((rm) => {
+      const seen = !!archive.actsSeen[rm.act];
+      h += `<div class="rm-act ${seen ? "seen" : ""}"><div class="rm-head"><span class="rm-no">ACT ${rm.act}</span><b>${esc(rm.title)}</b>${seen ? '<span class="rm-seen">열람</span>' : '<span class="rm-unseen">미열람</span>'}</div><div class="rm-nodes">${rm.nodes.map((n) => `<span class="rm-node">${esc(n)}</span>`).join("<i>›</i>")}</div></div>`;
+    });
+    h += `</div>`;
+    return h;
+  }
+  function useItemOutside(name) {
+    if (!st) return;
+    const it = STORY.items[name];
+    if (!it || (st.items[name] || 0) <= 0) return;
+    if (it.use === "heal") {
+      if (st.hp >= st.hpMax) { toast("이미 체력이 가득합니다."); return; }
+      st.items[name]--; const h = Math.round(st.hpMax * 0.4); st.hp = clamp(st.hp + h, 0, st.hpMax); sfx("heal"); toast(`🧰 체력 +${h}`);
+    } else if (it.use === "san") {
+      if (st.san >= st.sanMax) { toast("이미 멘탈이 안정적입니다."); return; }
+      st.items[name]--; st.san = clamp(st.san + 25, 0, st.sanMax); sfx("heal"); toast("💊 멘탈 +25");
+    } else return;
+    updateHud(); renderRecord(); saveGame();
+  }
+
+  /* ── 성좌 라이브 방송 피드 ── */
+  function pushFeed(container, item) {
+    if (!container) return;
+    while (container.children.length >= 3) container.removeChild(container.firstChild);
+    const d = el("div", "feed-item");
+    d.style.setProperty("--c", item.color || "#b07cff");
+    d.innerHTML = `<span class="feed-ico">${item.glyph || "✦"}</span><span class="feed-body"><b>${esc(item.name)}</b> ${esc(item.text)}</span>`;
+    container.appendChild(d);
+    setTimeout(() => d.classList.add("out"), 4200);
+    setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, 4900);
+  }
+  function randomFeedItem() {
+    const r = Math.random();
+    if (r < 0.55) {
+      const id = pick(Object.keys(STORY.liveFeed.stars));
+      const c = STORY.constellations[id];
+      return { name: c.name, glyph: c.glyph, color: c.color, text: pick(STORY.liveFeed.stars[id]) };
+    }
+    if (r < 0.85) {
+      const a = pick(STORY.liveFeed.anon);
+      return { name: a.name, glyph: "✦", color: a.color, text: a.text };
+    }
+    return { name: "성좌 채널", glyph: "📡", color: "#ffd479", text: pick(STORY.liveFeed.combat) };
+  }
+  function liveFeedBurst(n) {
+    const box = $("#live-feed");
+    if (!box || activeTab !== "story") return;
+    for (let i = 0; i < (n || 1); i++) setTimeout(() => pushFeed(box, randomFeedItem()), 400 + i * 1100);
+  }
+  function cbFeedBurst(n) {
+    const box = $("#cb-live-feed");
+    for (let i = 0; i < (n || 1); i++) setTimeout(() => { if (combat) pushFeed(box, randomFeedItem()); }, 350 + i * 900);
+  }
+
+  /* ── v2.0 GM 컨트롤 패널 ── */
+  function openGm() { sfx("click"); renderGm(); openModal("modal-gm"); }
+  function renderGm() {
+    const body = $("#gm-body"); if (!body) return;
+    const pass = !!prefs.gmPass;
+    const stLine = st ? `진행 중 · 코인 🪙 ${st.coin} · ${STORY.acts[(st.act || 1) - 1].sub} ${STORY.acts[(st.act || 1) - 1].name}` : "진행 중인 이야기가 없습니다 (기능을 누르면 자동으로 시작됩니다).";
+    body.innerHTML = `
+      <div class="gm-top">
+        <div class="gm-pass ${pass ? "on" : ""}">
+          <div class="gm-pass-ico">👑</div>
+          <div class="gm-pass-txt"><b>GM 프리패스</b><span>모든 잠긴 선택지의 조건(스탯·신뢰·코인·파편·플래그)을 무시하고 즉시 선택할 수 있습니다.</span></div>
+          <button id="gm-pass-toggle" class="gm-switch ${pass ? "on" : ""}" type="button">${pass ? "ON" : "OFF"}</button>
+        </div>
+        <p class="gm-note">로컬 전용 — 결제·외부 전송 없이 이 기기에서만 동작합니다.<br />${esc(stLine)}</p>
+      </div>
+      <div class="gm-sec">💰 재화 · 회복</div>
+      <div class="gm-grid">
+        <button data-gm="coin" type="button">🪙 코인 +99,999</button>
+        <button data-gm="heal" type="button">❤️ HP·SAN 100% 회복</button>
+        <button data-gm="stats" type="button">📊 4대 스탯 +10</button>
+        <button data-gm="maxbar" type="button">💗 최대 HP·SAN +50</button>
+      </div>
+      <div class="gm-sec">🤝 동료</div>
+      <div class="gm-grid">
+        <button data-gm="trust30" type="button">🤝 전 동료 신뢰도 +30</button>
+        <button data-gm="trust100" type="button">💞 전 동료 신뢰도 100 (MAX)</button>
+      </div>
+      <div class="gm-sec">📜 진행 · 아이템</div>
+      <div class="gm-grid">
+        <button data-gm="frags" type="button">📜 각본 파편 3장 즉시 획득</button>
+        <button data-gm="skills" type="button">✨ 전 스킬 해금</button>
+        <button data-gm="items" type="button">🎒 응급키트·안정제·여분의 페이지 +5</button>
+      </div>
+      <div class="gm-sec">⚡ 장면 워프</div>
+      <div class="gm-warp">
+        <select id="gm-warp-select" aria-label="장면 선택">${STORY.gmWarp.map((g) => `<optgroup label="${esc(g.group)}">${g.items.map((it) => `<option value="${it.id}">${esc(it.label)}</option>`).join("")}</optgroup>`).join("")}</select>
+        <button id="gm-warp-go" class="btn primary small" type="button">워프 ▸</button>
+      </div>
+      <div class="gm-sec">🏆 엔딩 도감 프리뷰 <small>도감에는 기록되지 않음</small></div>
+      <div class="gm-endings">${STORY.endingOrder.map((id) => { const e = STORY.endings[id]; return `<button data-gm-ending="${id}" style="--c:${e.color}" type="button"><span>${String(e.no).padStart(2, "0")}</span><b>${esc(e.name)}</b><small>${esc(e.type)}</small></button>`; }).join("")}</div>
+      <div class="gm-sec danger">⚠️ 위험 구역</div>
+      <button class="gm-reset" data-gm="reset" type="button">🧹 완전 초기화 — 저장·엔딩 도감·설정 전체 삭제</button>`;
+  }
+  function ensureState() {
+    archive = loadArchive();
+    if (st) return;
+    const s = readSave();
+    if (s) { st = s; lastAct = s.act; }
+    else { st = newState(); archive.runs = (archive.runs || 0) + 1; saveArchive(); lastAct = 0; }
+    renderScene(s ? s.scene : STORY.meta.startScene);
+  }
+  function gmAction(a) {
+    if (a === "reset") {
+      uiConfirm("완전 초기화", "저장된 진행·엔딩 도감·설정이 모두 삭제됩니다. 되돌릴 수 없습니다.", "초기화", () => { fullReset(); });
+      return;
+    }
+    ensureState();
+    switch (a) {
+      case "coin": st.coin += 99999; toast("👑 🪙 코인 +99,999"); break;
+      case "heal": st.hp = st.hpMax; st.san = st.sanMax; toast("👑 ❤️ HP·SAN 100% 회복"); break;
+      case "stats": ["str", "agi", "know", "insight"].forEach((k) => { st[k] += 10; }); toast("👑 📊 4대 스탯 +10"); break;
+      case "maxbar": st.hpMax += 50; st.sanMax += 50; st.hp = clamp(st.hp + 50, 0, st.hpMax); st.san = clamp(st.san + 50, 0, st.sanMax); toast("👑 💗 최대 HP·SAN +50"); break;
+      case "trust30": Object.keys(st.trust).forEach((c) => { st.trust[c] = clamp(st.trust[c] + 30, 0, 100); }); toast("👑 🤝 전 동료 신뢰도 +30"); break;
+      case "trust100": Object.keys(st.trust).forEach((c) => { st.trust[c] = 100; }); toast("👑 💞 전 동료 신뢰도 MAX"); break;
+      case "frags": st.flags.frag_1 = st.flags.frag_2 = st.flags.frag_3 = true; ["각본 파편 Ⅰ", "각본 파편 Ⅱ", "각본 파편 Ⅲ"].forEach((n) => { st.items[n] = Math.max(st.items[n] || 0, 1); }); toast("👑 📜 각본 파편 3장 획득 — 교정연필 진화!"); break;
+      case "skills": Object.keys(STORY.skills).forEach((s) => { if (!st.skills.includes(s)) st.skills.push(s); }); toast("👑 ✨ 전 스킬 해금"); break;
+      case "items": ["응급키트", "안정제", "여분의 페이지"].forEach((n) => { st.items[n] = (st.items[n] || 0) + 5; }); toast("👑 🎒 아이템 +5개씩"); break;
+      default: return;
+    }
+    sfx("coin"); updateHud(); refreshChoicesAfterChange(); saveGame(); renderGm();
+    if (activeTab === "party") renderParty();
+    if (activeTab === "record") renderRecord();
+  }
+  function gmWarpTo(id) {
+    if (!STORY.scenes[id]) { toast("없는 장면입니다: " + id); return; }
+    if (!st) { archive = loadArchive(); st = newState(); }
+    closeModal("modal-gm");
+    if (combat) closeCombat();
+    activeTab = "story"; switchTab("story");
+    lastAct = 0;
+    renderScene(id);
+    toast("👑 GM 워프 — " + (STORY.scenes[id].title || id));
+    sfx("star");
+  }
+  function previewEnding(id) {
+    if (!st) { archive = loadArchive(); st = newState(); }
+    previewFrom = $("#screen-game").classList.contains("active") ? "screen-game" : "screen-title";
+    closeModal("modal-gm");
+    showEnding(id, null, { preview: true });
+    toast("👑 GM 엔딩 프리뷰 — 도감에는 기록되지 않습니다");
+  }
+  function fullReset() {
+    try { localStorage.removeItem(LS_SAVE); localStorage.removeItem(LS_ARCH); localStorage.removeItem(LS_PREFS); } catch (e) {}
+    st = null; archive = { endings: {}, runs: 0, actsSeen: {} }; prefs = { bgm: true, gmPass: false }; hasSave = false;
+    partyReaction = null; activeTab = "story"; recordTab = "inv";
+    closeAllModals();
+    if (combat) closeCombat();
+    goTitle(); updateBgmButtons(); document.body.classList.remove("gm-pass-on");
+    toast("🧹 완전 초기화 완료");
+  }
+  function applyGmUi() {
+    updateHud();
+    if (st && !combat) refreshChoicesAfterChange();
+    if (activeTab === "party") renderParty();
+    if (activeTab === "record") renderRecord();
+  }
+
   /* ───────────── 전투 ───────────── */
   function cbLog(text, cls) {
     const box = $("#cb-log");
@@ -558,11 +956,26 @@
     $("#cb-enemy-img").alt = def.name;
     $("#cb-log").innerHTML = "";
     $("#cb-floaters").innerHTML = "";
+    const cbf = $("#cb-live-feed"); if (cbf) cbf.innerHTML = "";
     audio.play("battle");
     cbLog("── " + def.intro, "sys");
     notes.forEach((n) => cbLog("▲ " + n, "buff"));
     cbLog(`—— 전투 시작 — ${def.name} (HP ${ehpMax} · 공격 ${combat.eatk}) ——`, "turn");
+    renderCombatParty();
     updateCombatUi();
+    cbFeedBurst(1);
+  }
+  function renderCombatParty() {
+    const box = $("#cb-party-strip"); if (!box || !st) return;
+    box.innerHTML = "";
+    Object.values(STORY.companions).forEach((cp) => {
+      const locked = (st.trust[cp.id] || 0) < cp.assist.need;
+      const d = el("div", "cb-mini" + (locked ? " locked" : ""));
+      d.style.setProperty("--c", cp.color);
+      d.title = `${cp.name} · 신뢰 ${st.trust[cp.id] || 0}${locked ? " · 지원 잠금" : " · 지원 준비"}`;
+      d.innerHTML = `<img src="${cp.img}" alt="${esc(cp.name)}" />`;
+      box.appendChild(d);
+    });
   }
   function closeCombat() {
     $("#combat-layer").classList.add("hidden");
@@ -593,10 +1006,11 @@
     if (!c.over) renderCombatActions();
   }
 
-  function mkAct(icon, name, sub, color) {
+  function mkAct(icon, name, sub, color, ava) {
     const b = el("button", "cb-act");
     if (color) b.style.setProperty("--ac", color);
-    b.innerHTML = `<span class="cb-act-ico">${icon}</span><span class="cb-act-body"><span class="cb-act-name">${esc(name)}</span><span class="cb-act-sub">${esc(sub)}</span></span>`;
+    const lead = ava ? `<span class="cb-act-ava"><img src="${ava}" alt="" /></span>` : `<span class="cb-act-ico">${icon}</span>`;
+    b.innerHTML = `${lead}<span class="cb-act-body"><span class="cb-act-name">${esc(name)}</span><span class="cb-act-sub">${esc(sub)}</span></span>`;
     return b;
   }
   function renderCombatActions() {
@@ -623,7 +1037,7 @@
       const row2 = el("div", "act-row");
       compIds.forEach((cid) => {
         const cp = STORY.companions[cid]; const used = !!c.usedComp[cid];
-        const b = mkAct(cp.glyph, cp.assist.name, used ? "사용됨" : `${cp.name} · 신뢰 ${st.trust[cid]}`, cp.color);
+        const b = mkAct(cp.glyph, cp.assist.name, used ? "사용됨" : `${cp.name} · 신뢰 ${st.trust[cid]}`, cp.color, cp.img);
         b.disabled = used || c.busy;
         b.onclick = () => actCompanion(cid);
         row2.appendChild(b);
@@ -667,6 +1081,7 @@
     sfx(crit ? "crit" : "hit");
     updateCombatUi();
     const d = c.def;
+    if (crit) pushFeed($("#cb-live-feed"), randomFeedItem());
     if (d.phaseAt && !c.phased && c.ehp > 0 && c.ehp <= Math.round(c.ehpMax * d.phaseAt)) {
       c.phased = true; c.eatk += d.phaseAtk || 0;
       cbLog("🔥 " + (d.phaseLine || "적이 격노한다!"), "sys");
@@ -799,6 +1214,7 @@
     dmg = Math.max(1, Math.round(dmg));
     st.hp -= dmg;
     cbLog(`💥 ${d.name}의 공격 — 체력 -${dmg}`, "enemy");
+    if (Math.random() < 0.45) pushFeed($("#cb-live-feed"), randomFeedItem());
     playerFx(); sfx("hit");
     updateCombatUi();
     if (st.hp <= 0) {
@@ -838,6 +1254,7 @@
     c.ehp = 0;
     cbLog(`🏆 승리! ${c.def.name} 격파!${got ? ` (+${got} 코인)` : ""}`, "win");
     sfx("win");
+    cbFeedBurst(2);
     updateCombatUi();
     audio.play("main");
     const box = $("#cb-actions"); box.innerHTML = "";
@@ -856,6 +1273,7 @@
     st.hp = Math.max(12, Math.round(st.hpMax * 0.25));
     st.san = Math.max(1, st.san - 12);
     cbLog("💀 쓰러졌다… 그러나 이야기는 아직 끝나지 않았다.", "enemy");
+    cbFeedBurst(1);
     updateCombatUi();
     audio.play("main");
     const box = $("#cb-actions"); box.innerHTML = "";
@@ -872,16 +1290,19 @@
     const sc = STORY.scenes[endingId];
     showEnding(endingId, sc);
   }
-  function showEnding(endingId, sc) {
+  function showEnding(endingId, sc, opts) {
     sc = sc || STORY.scenes[endingId];
     const e = STORY.endings[endingId];
     if (!e || !sc) { console.error("[last-reader] ending missing:", endingId); return; }
+    const preview = !!(opts && opts.preview);
     const prev = archive.endings[endingId];
-    archive.endings[endingId] = { count: (prev?.count || 0) + 1, first: prev?.first || Date.now(), last: Date.now() };
-    saveArchive();
-    clearSave();
+    if (!preview) {
+      archive.endings[endingId] = { count: (prev?.count || 0) + 1, first: prev?.first || Date.now(), last: Date.now() };
+      saveArchive();
+      clearSave();
+    }
     const found = Object.keys(archive.endings).length;
-    const isNew = !prev;
+    const isNew = !prev && !preview;
     const screen = $("#screen-ending");
     const sp = st.sponsor ? STORY.constellations[st.sponsor] : null;
     const trustLine = Object.keys(STORY.companions).map((c) => `${STORY.companions[c].glyph} ${STORY.companions[c].name} ${st.trust[c]}`).join(" · ");
@@ -891,7 +1312,7 @@
       <div class="ending-scroll">
         <div class="ending-top">
           <span class="ending-seal" style="--c:${e.color}">${esc(e.seal)}</span>
-          ${isNew ? `<span class="ending-new">NEW</span>` : `<span class="ending-owned">도감 ${e.no} / ${TOTAL_ENDINGS}</span>`}
+          ${preview ? `<span class="ending-preview-tag">👑 GM PREVIEW</span>` : isNew ? `<span class="ending-new">NEW</span>` : `<span class="ending-owned">도감 ${e.no} / ${TOTAL_ENDINGS}</span>`}
         </div>
         <div class="ending-no">ENDING ${String(e.no).padStart(2, "0")} / ${String(TOTAL_ENDINGS).padStart(2, "0")}</div>
         <h1 class="ending-name" style="--c:${e.color}">${esc(e.name)}</h1>
@@ -905,17 +1326,31 @@
           <div class="es-row"><span>발견한 엔딩</span><b>${found} / ${TOTAL_ENDINGS}</b></div>
         </div>
         <div class="ending-btns">
-          <button class="btn primary wide" id="btn-ending-regress">🔄 회귀 — 새 이야기 시작</button>
+          ${preview ? `<button class="btn primary wide" id="btn-ending-back">← GM 패널로 돌아가기</button>
+          <div class="row2">
+            <button class="btn ghost" id="btn-ending-gm2">👑 다른 엔딩 보기</button>
+            <button class="btn ghost" id="btn-ending-title">🏠 타이틀</button>
+          </div>` : `<button class="btn primary wide" id="btn-ending-regress">🔄 회귀 — 새 이야기 시작</button>
           <div class="row2">
             <button class="btn ghost" id="btn-ending-archive">🏆 엔딩 도감</button>
             <button class="btn ghost" id="btn-ending-title">🏠 타이틀</button>
-          </div>
+          </div>`}
         </div>
         <div class="ending-foot">— 멸망의 각본: 마지막 독자 —</div>
       </div>`;
-    $("#btn-ending-regress").onclick = () => { sfx("click"); startNewRun(); };
-    $("#btn-ending-archive").onclick = () => { sfx("click"); openArchive("screen-ending"); };
-    $("#btn-ending-title").onclick = () => { sfx("click"); goTitle(); };
+    if (preview) {
+      $("#btn-ending-back").onclick = () => {
+        sfx("click");
+        if (previewFrom === "screen-game" && st) { showScreen("screen-game"); } else { goTitle(); }
+        openModal("modal-gm");
+      };
+      $("#btn-ending-gm2").onclick = () => { sfx("click"); openGm(); };
+      $("#btn-ending-title").onclick = () => { sfx("click"); goTitle(); };
+    } else {
+      $("#btn-ending-regress").onclick = () => { sfx("click"); startNewRun(); };
+      $("#btn-ending-archive").onclick = () => { sfx("click"); openArchive("screen-ending"); };
+      $("#btn-ending-title").onclick = () => { sfx("click"); goTitle(); };
+    }
     showScreen("screen-ending");
     audio.play("main");
     updateTitleProgress();
@@ -997,6 +1432,7 @@
     const bonus = Math.min(250, prevFound * 50);
     if (bonus > 0) { st.coin += bonus; setTimeout(() => toast(`🔄 회귀 보너스 +${bonus} 코인 (발견한 엔딩 ${prevFound}개)`), 900); }
     lastAct = 0;
+    partyReaction = null; activeTab = "story";
     $("#combat-layer").classList.add("hidden");
     renderScene(STORY.meta.startScene);
   }
@@ -1059,6 +1495,8 @@
     $("#btn-archive").onclick = () => { sfx("click"); openArchive("screen-title"); };
     $("#btn-title-help").onclick = () => { sfx("click"); openModal("modal-help"); };
     $("#btn-title-bgm").onclick = () => { audio.toggle(); };
+    $("#btn-title-gm").onclick = () => { openGm(); }; // v2.0 GM (타이틀 상시)
+    $("#btn-gm").onclick = () => { openGm(); };       // v2.0 GM (헤더 상시)
 
     // 인트로
     $("#screen-intro").onclick = (e) => { if (e.target.closest("button")) return; introNext(); };
@@ -1066,10 +1504,34 @@
     $("#btn-intro-start").onclick = (e) => { e.stopPropagation(); sfx("click"); startNewRun(); };
 
     // HUD
-    $("#btn-shop").onclick = () => { sfx("click"); openShop(); };
-    $("#btn-channel").onclick = () => { sfx("click"); openChannel(); };
     $("#btn-bgm").onclick = () => { audio.toggle(); };
     $("#btn-menu").onclick = () => { sfx("click"); openModal("modal-menu"); };
+
+    // v2.0 하단 RPG 네비게이션바
+    $$("#bottom-nav button").forEach((b) => { b.onclick = () => switchTab(b.dataset.nav); });
+
+    // v2.0 파티 탭: 대화 / 선물
+    $("#panel-party").addEventListener("click", (e) => {
+      const t = e.target.closest("[data-talk]"); if (t) { partyAction("talk", t.dataset.talk); return; }
+      const g = e.target.closest("[data-gift]"); if (g) { partyAction("gift", g.dataset.gift); }
+    });
+    // v2.0 기록 탭: 서브탭 · 아이템 사용 · 엔딩 도감 열기
+    $("#panel-record").addEventListener("click", (e) => {
+      const tb = e.target.closest("[data-rectab]"); if (tb) { recordTab = tb.dataset.rectab; sfx("click"); renderRecord(); return; }
+      const use = e.target.closest("[data-use-item]"); if (use) { useItemOutside(use.dataset.useItem); return; }
+      if (e.target.closest("#rec-open-archive")) { sfx("click"); openArchive("screen-game"); }
+    });
+    // v2.0 GM 패널 버튼 (동적 렌더링 → 이벤트 위임)
+    $("#gm-body").addEventListener("click", (e) => {
+      if (e.target.closest("#gm-pass-toggle")) {
+        prefs.gmPass = !prefs.gmPass; savePrefs(); renderGm(); applyGmUi(); sfx("click");
+        toast(prefs.gmPass ? "👑 GM 프리패스 ON — 모든 선택지 해금" : "GM 프리패스 OFF");
+        return;
+      }
+      if (e.target.closest("#gm-warp-go")) { gmWarpTo($("#gm-warp-select").value); return; }
+      const a = e.target.closest("[data-gm]"); if (a) { gmAction(a.dataset.gm); return; }
+      const en = e.target.closest("[data-gm-ending]"); if (en) { previewEnding(en.dataset.gmEnding); }
+    });
 
     // 오버레이 닫기 (배경 클릭 or X)
     $$(".overlay").forEach((ov) => {
@@ -1165,7 +1627,19 @@
     STORY.endingOrder.forEach((e) => { if (!scenes[e]) errs.push("ending scene missing: " + e); if (!endingsReach.has(e)) errs.push("ending unreachable: " + e); });
     const unreach = [...ids].filter((id) => !seen.has(id));
     if (unreach.length) errs.push("unreachable scenes: " + unreach.join(", "));
-    return { scenes: ids.size, reachable: seen.size, endingsReachable: [...endingsReach], errors: errs };
+    // v2.0 대사 버블 매핑 점검
+    let qTotal = 0, qMapped = 0; const qUnmapped = [];
+    Object.values(scenes).forEach((sc) => {
+      (sc.text || []).concat(sc.res ? [sc.res] : []).forEach((p) => {
+        const re = /“([^”]+)”/g; let m;
+        while ((m = re.exec(p))) {
+          qTotal++; const q = m[1].trim();
+          if (STORY.dialogueSpeakers && STORY.dialogueSpeakers[q] && STORY.speakers[STORY.dialogueSpeakers[q]]) qMapped++;
+          else qUnmapped.push(q);
+        }
+      });
+    });
+    return { scenes: ids.size, reachable: seen.size, endingsReachable: [...endingsReach], errors: errs, dialogueQuotes: qTotal, dialogueMapped: qMapped, dialogueUnmapped: qUnmapped };
   };
 
   /* ───────────── 부트 ───────────── */

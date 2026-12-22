@@ -1,7 +1,7 @@
 {
   "name": "멸망의 각본: 마지막 독자",
   "short_name": "마지막 독자",
-  "description": "서울이 하나의 무대로 바뀐 밤. 선택으로 강해지고, 성좌의 후원을 받으며, 5막 42장면과 7개의 엔딩을 향해 나아가는 오리지널 선택형 인터랙티브 RPG.",
+  "description": "서울이 하나의 무대로 바뀐 밤. 동료 4인의 일러스트와 신뢰 시스템, GM 모드, 성좌 라이브 피드와 함께 5막 42장면·7개의 엔딩을 향해 나아가는 오리지널 선택형 인터랙티브 RPG.",
   "start_url": "./index.html?app=1",
   "scope": "./",
   "display": "standalone",
@@ -9,7 +9,10 @@
   "background_color": "#05040b",
   "theme_color": "#05040b",
   "lang": "ko",
-  "categories": ["games", "entertainment"],
+  "categories": [
+    "games",
+    "entertainment"
+  ],
   "icons": [
     {
       "src": "assets/app-icon-192.png",
