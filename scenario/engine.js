@@ -362,7 +362,7 @@
       const card = el("div", "sponsor-card");
       card.style.setProperty("--c", c.color);
       card.innerHTML = `
-        <div class="sp-head"><span class="sp-glyph">${c.glyph}</span><div><div class="sp-name">${esc(c.name)}</div><div class="sp-tag">${esc(c.tag)} · ${esc(c.likes)}</div></div></div>
+        <div class="sp-head"><span class="sp-glyph">${c.glyph}</span><div><div class="sp-name">${esc(c.name)}</div><div class="sp-tag">${esc(c.tag)} · 좋아하는 것: ${esc(c.likes)}</div></div></div>
         <p class="sp-desc">${esc(c.desc)}</p>
         <div class="sp-contract"><div class="sp-cname">계약 「${esc(c.contract.name)}」</div><div class="sp-cdesc">${esc(c.contract.desc)}</div></div>
         <button class="btn primary wide sp-sign">이 계약서에 서명한다</button>`;
@@ -816,7 +816,7 @@
     const rw = c.def.reward || {};
     const got = rw.coin ? addCoin(rw.coin) : 0;
     c.ehp = 0;
-    cbLog(`🏆 승리! ${c.def.name}을(를) 쓰러뜨렸다.${got ? ` (+${got} 코인)` : ""}`, "win");
+    cbLog(`🏆 승리! ${c.def.name} 격파!${got ? ` (+${got} 코인)` : ""}`, "win");
     sfx("win");
     updateCombatUi();
     audio.play("main");
@@ -853,6 +853,7 @@
     showEnding(endingId, sc);
   }
   function showEnding(endingId, sc) {
+    sc = sc || STORY.scenes[endingId];
     const e = STORY.endings[endingId];
     if (!e || !sc) { console.error("[last-reader] ending missing:", endingId); return; }
     const prev = archive.endings[endingId];
@@ -1084,8 +1085,9 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") { $$(".overlay").forEach((m) => { if (m.id !== "combat-layer") m.classList.add("hidden"); }); }
       if ($("#screen-game").classList.contains("active") && !combat && st) {
-        const btns = $$("#choice-list .choice-btn:not([disabled])");
-        if (/^[1-9]$/.test(e.key) && btns[+e.key - 1]) btns[+e.key - 1].click();
+        const all = $$("#choice-list .choice-btn");
+        const target = /^[1-9]$/.test(e.key) ? all[+e.key - 1] : null;
+        if (target && !target.disabled) target.click();
         else if (e.key === "Enter" && !$("#btn-continue-result").classList.contains("hidden")) $("#btn-continue-result").click();
       }
     });
@@ -1127,7 +1129,7 @@
         const tag = `${id}[${i}]`;
         if (c.next) { if (!ids.has(c.next)) errs.push(`${tag} next missing: ${c.next}`); else q.push(c.next); }
         if (c.combat) { const e = STORY.enemies[c.combat]; if (!e) errs.push(`${tag} enemy missing: ${c.combat}`); else { q.push(e.winNext); q.push(e.loseNext); } }
-        if (c.ending) { if (!STORY.endings[c.ending]) errs.push(`${tag} ending missing: ${c.ending}`); }
+        if (c.ending) { if (!STORY.endings[c.ending]) errs.push(`${tag} ending missing: ${c.ending}`); else q.push(c.ending); }
         if (c.sponsor && !STORY.constellations[c.sponsor]) errs.push(`${tag} sponsor missing: ${c.sponsor}`);
         if (c.fx && c.fx.skills) c.fx.skills.forEach((s) => { if (!STORY.skills[s]) errs.push(`${tag} skill missing: ${s}`); });
         if (c.fx && c.fx.items) Object.keys(c.fx.items).forEach((n) => { if (!STORY.items[n] && !/각본 파편|펜|빈 페이지|가면의 조각/.test(n)) errs.push(`${tag} item missing: ${n}`); });
