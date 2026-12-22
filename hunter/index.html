@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>그림자 각성 v5.0 — BGM·7등급 가챠·랭킹·길드·스토리 헌터 RPG</title>
+  <title>그림자 각성 v6.0 — 대형 UI 리뉴얼 (상점·길드·랭킹·자동공격·BGM)</title>
   <meta name="description" content="에픽 BGM, 주인공 vs 보스 실시간 공방, 7등급 21종 도감 뽑기, 확률표, 길드, 랭킹, 상점 데모, 6장 스토리까지 갖춘 방치형 헌터 RPG!" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -61,9 +61,13 @@
     .skill-btn b { display:block; font-size:11px; } .skill-btn small { font-size:9.5px; color:#C4B5FD; }
     .cd-overlay { position:absolute; inset:0; background:rgba(0,0,0,0.74); display:flex; align-items:center; justify-content:center; font-weight:900; font-size:14px; color:var(--gold); }
 
-    .tabs { display:grid; grid-template-columns:repeat(6,1fr); gap:4px; margin-bottom:8px; }
-    .tab { border:1px solid var(--line); background:var(--panel); color:var(--muted); font-family:inherit; font-weight:700; font-size:10.5px; padding:8px 1px; border-radius:9px; cursor:pointer; }
-    .tab.active { color:#fff; border-color:var(--blue); background:rgba(56,189,248,0.18); }
+    .tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:10px; }
+    .tab { border:1.5px solid var(--line); background:#131B31; color:#E2E8F0; font-family:inherit; font-weight:800; font-size:12.5px; padding:11px 6px; border-radius:12px; cursor:pointer; }
+    .tab.active { color:#05111F; border-color:var(--gold); background:linear-gradient(135deg,#FACC15,#38BDF8); box-shadow:0 0 14px rgba(56,189,248,0.45); }
+    .action-row { display:grid; grid-template-columns:1fr auto auto; gap:6px; margin-top:8px; }
+    .atk-btn { border:0; cursor:pointer; font-family:inherit; font-weight:800; font-size:14px; padding:12px 10px; border-radius:12px; background:linear-gradient(135deg,#2563EB,#9333EA); color:#fff; }
+    .auto-big { border:1.5px solid var(--green); background:rgba(74,222,128,0.14); color:var(--green); font-family:inherit; font-weight:800; font-size:11.5px; padding:0 10px; border-radius:12px; cursor:pointer; white-space:nowrap; }
+    .auto-big.on { background:var(--green); color:#052E16; box-shadow:0 0 14px rgba(74,222,128,0.5); }
     .panel { display:none; background:var(--panel); border:1px solid var(--line); border-radius:15px; padding:12px; }
     .panel.active { display:block; }
 
@@ -180,7 +184,8 @@
       <div class="bar bar-boss" id="bossTimerBarWrap" style="display:none;height:5px;margin-top:3px;"><div class="bar-fill" id="bossTimerBar" style="width:100%"></div></div>
       <div style="text-align:center;font-size:10.5px;color:var(--red);font-weight:800;" id="bossTimer"></div>
       <div class="action-row">
-        <button class="atk-btn" id="atkBtn" type="button">⚔️ 일격 가하기</button>
+        <button class="atk-btn" id="atkBtn" type="button">⚔️ 일격</button>
+        <button class="auto-big" id="autoBtnBig" type="button">🤖 자동 OFF</button>
         <button class="boss-btn" id="bossBtn" type="button">🔥 보스전</button>
       </div>
     </div>
@@ -192,12 +197,12 @@
     </div>
 
     <div class="tabs">
-      <button class="tab active" data-t="equip">🛡️장비</button>
-      <button class="tab" data-t="gacha">💎뽑기</button>
-      <button class="tab" data-t="stat">스탯</button>
-      <button class="tab" data-t="shadow">군단</button>
-      <button class="tab" data-t="shop">🛒상점</button>
-      <button class="tab" data-t="comm">🏆길드</button>
+      <button class="tab active" data-t="equip">🛡️ 장비</button>
+      <button class="tab" data-t="gacha">💎 뽑기</button>
+      <button class="tab" data-t="shop">🛒 상점</button>
+      <button class="tab" data-t="comm">🏆 길드·랭킹</button>
+      <button class="tab" data-t="stat">📊 스탯·강화</button>
+      <button class="tab" data-t="shadow">🌑 그림자군단</button>
     </div>
 
     <div class="panel active" id="p-equip"></div>
@@ -342,7 +347,7 @@
       {id:"dragon",name:"흑염의 비룡",emoji:"🐉",dps:400,cost:2600}
     ];
 
-    const KEY = "shadow_hunter_v5";
+    const KEY = "shadow_hunter_v6";
     const DEF = {
       lv:1, xp:0, gold:0, gems:0, sp:0, stage:1, maxStage:1, kills:0, clicks:0,
       str:1, vit:1, agi:1, luk:1, weapon:0, prestige:0, lastRank:"E급",
@@ -481,7 +486,8 @@
       document.getElementById("bossTimerBarWrap").style.display=bossMode?"block":"none";
       if(bossMode) document.getElementById("bossTimerBar").style.width=`${Math.max(0,bossTimeLeft/12*100)}%`;
 
-      const ab=document.getElementById("autoBtn"); ab.classList.toggle("on",!!s.autoBattle); ab.textContent=s.autoBattle?"🤖 자동사냥 ON":"🤖 자동사냥 OFF";
+      const ab=document.getElementById("autoBtn"); if(ab){ab.classList.toggle("on",!!s.autoBattle); ab.textContent=s.autoBattle?"🤖 자동사냥 ON":"🤖 자동사냥 OFF";}
+      const abb=document.getElementById("autoBtnBig"); if(abb){abb.classList.toggle("on",!!s.autoBattle); abb.textContent=s.autoBattle?"🤖 자동 ON":"🤖 자동 OFF";}
       skCd.forEach((c,i)=>{const b=document.getElementById("sk"+i);b.disabled=c>0;let ov=b.querySelector(".cd-overlay");if(c>0){if(!ov){ov=document.createElement("div");ov.className="cd-overlay";b.appendChild(ov);}ov.textContent=c.toFixed(1)+"s";}else if(ov)ov.remove();});
     }
 
@@ -548,6 +554,7 @@
     document.getElementById("atkBtn").addEventListener("click",tap);
     document.getElementById("bossImg").addEventListener("click",tap);
     document.getElementById("autoBtn").addEventListener("click",()=>{s.autoBattle=!s.autoBattle;toast(s.autoBattle?"🤖 자동사냥 ON":"⏸️ 자동사냥 OFF");save();renderTop();});
+    document.getElementById("autoBtnBig").addEventListener("click",()=>{s.autoBattle=!s.autoBattle;toast(s.autoBattle?"🤖 자동공격 ON":"⏸️ 자동공격 OFF");save();renderTop();});
     document.getElementById("sndBtn").addEventListener("click",function(){sndOn=!sndOn;this.textContent=sndOn?"🔊":"🔇";});
     document.getElementById("bossBtn").addEventListener("click",()=>{if(bossMode)return;bossMode=true;bossTimeLeft=12;curHp=monMaxHp();curHeroHp=heroMaxHp();toast("⚠️ 보스 12초전 시작!");renderTop();});
     document.getElementById("sk0").addEventListener("click",()=>{if(skCd[0]>0)return;skCd[0]=skMax[0];for(let i=0;i<3;i++)setTimeout(()=>heroAttack(atkDmg()*1.5,{skill:"난무!"}),i*85);});
