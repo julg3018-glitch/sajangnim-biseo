@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>그림자 각성 : E급에서 S급까지 — 방치형 헌터 RPG</title>
+  <meta name="description" content="일일 퀘스트, 스탯 배분, 게이트 보스전, 그림자 소환으로 E급에서 국가권력급 헌터까지 성장하는 무료 웹 RPG!" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg: #07090F;
+      --panel: #101420;
+      --line: rgba(96, 165, 250, 0.22);
+      --blue: #38BDF8;
+      --purple: #A855F7;
+      --gold: #FACC15;
+      --red: #FB7185;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", system-ui, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #1E1B4B 0%, #07090F 55%);
+      color: var(--text);
+      min-height: 100vh;
+      word-break: keep-all;
+    }
+    .app { max-width: 520px; margin: 0 auto; padding: 14px 14px 36px; }
+
+    /* Top System Window */
+    .sys-top {
+      background: rgba(16, 20, 32, 0.92);
+      border: 1px solid var(--blue);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.22);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .rank-badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px; font-weight: 800; font-size: 12px;
+      background: linear-gradient(135deg, #38BDF8, #A855F7); color: #fff;
+    }
+    .lvl { font-size: 19px; font-weight: 800; }
+    .res { font-size: 13px; color: var(--gold); font-weight: 700; }
+    .bar { height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #38BDF8, #A855F7); transition: width 0.2s; }
+    .bar-hp .bar-fill { background: linear-gradient(90deg, #FB7185, #F97316); }
+
+    /* Arena */
+    .arena {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 20px;
+      padding: 18px; text-align: center; position: relative; overflow: hidden; margin-bottom: 12px;
+    }
+    .gate-tag { font-size: 12px; font-weight: 800; color: var(--blue); letter-spacing: 0.04em; }
+    .boss-emoji {
+      font-size: 76px; margin: 10px 0 4px; display: inline-block; cursor: pointer;
+      transition: transform 0.08s; user-select: none;
+      filter: drop-shadow(0 0 24px rgba(168, 85, 247, 0.55));
+    }
+    .boss-emoji:active { transform: scale(0.86); }
+    .boss-name { font-size: 18px; font-weight: 800; }
+    .dmg-float {
+      position: absolute; font-weight: 800; font-size: 20px; color: var(--gold);
+      pointer-events: none; animation: rise 0.6s ease forwards; text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+    }
+    @keyframes rise { to { transform: translateY(-48px); opacity: 0; } }
+
+    .atk-btn {
+      width: 100%; margin-top: 12px; border: 0; cursor: pointer; font-family: inherit;
+      font-weight: 800; font-size: 16px; padding: 14px; border-radius: 14px;
+      background: linear-gradient(135deg, #2563EB, #9333EA); color: #fff;
+      box-shadow: 0 8px 24px rgba(147, 51, 234, 0.35);
+    }
+    .atk-btn:active { transform: scale(0.98); }
+
+    /* Tabs */
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .tab {
+      border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+      font-family: inherit; font-weight: 700; font-size: 12.5px; padding: 10px 4px; border-radius: 11px; cursor: pointer;
+    }
+    .tab.active { color: #fff; border-color: var(--blue); background: rgba(56, 189, 248, 0.16); }
+
+    .panel { display: none; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+    .panel.active { display: block; }
+
+    .item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .item:last-child { border-bottom: 0; }
+    .item b { font-size: 14.5px; }
+    .item small { display: block; font-size: 12px; color: var(--muted); }
+    .btn-sm {
+      border: 0; cursor: pointer; font-family: inherit; font-weight: 800; font-size: 12.5px;
+      padding: 8px 12px; border-radius: 10px; background: var(--blue); color: #05111F; white-space: nowrap;
+    }
+    .btn-sm:disabled { opacity: 0.38; cursor: not-allowed; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-gold { background: var(--gold); color: #261B00; }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.96); border: 1px solid var(--gold); color: var(--gold);
+      padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 13px;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s;
+    }
+    .toast.show { opacity: 1; }
+    .foot { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="sys-top">
+      <div class="row">
+        <div>
+          <span class="rank-badge" id="rankBadge">E급 헌터</span>
+          <div class="lvl" id="lvlText">Lv.1 그림자 각성자</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="res" id="goldText">💰 0 G</div>
+          <div style="font-size:12px;color:#C084FC;font-weight:700;" id="spText">잔여 스탯: 0</div>
+        </div>
+      </div>
+      <div class="bar"><div class="bar-fill" id="xpFill" style="width:0%"></div></div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:4px;" class="row">
+        <span id="xpText">EXP 0 / 50</span>
+        <span id="dpsText">공격력 10 · 자동 DPS 0</span>
+      </div>
+    </div>
+
+    <div class="arena" id="arena">
+      <div class="gate-tag" id="gateTag">STAGE 1 · E급 균열 게이트</div>
+      <div class="boss-emoji" id="bossEmoji">🐺</div>
+      <div class="boss-name" id="bossName">균열의 늑대</div>
+      <div class="bar bar-hp" style="margin-top:10px;"><div class="bar-fill" id="hpFill" style="width:100%"></div></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;" id="hpText">HP 60 / 60</div>
+      <button class="atk-btn" id="atkBtn" type="button">⚔️ 일격 가하기 (터치!)</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-t="stat">스탯</button>
+      <button class="tab" data-t="shadow">그림자 군단</button>
+      <button class="tab" data-t="quest">일일 퀘스트</button>
+      <button class="tab" data-t="gear">장비 강화</button>
+    </div>
+
+    <div class="panel active" id="p-stat"></div>
+    <div class="panel" id="p-shadow"></div>
+    <div class="panel" id="p-quest"></div>
+    <div class="panel" id="p-gear"></div>
+
+    <div class="foot">
+      오리지널 팬메이드 감성 성장형 웹 RPG 프로토타입 (자동 저장) · <a href="../" style="color:var(--blue);">사장님 비서 허브</a>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const RANKS = [
+      { min: 1, name: "E급 헌터" }, { min: 5, name: "D급 헌터" }, { min: 10, name: "C급 헌터" },
+      { min: 16, name: "B급 헌터" }, { min: 24, name: "A급 헌터" }, { min: 34, name: "S급 헌터" },
+      { min: 48, name: "국가권력급" }
+    ];
+    const MONSTERS = [
+      ["🐺","균열의 늑대"],["👹","붉은 고블린 대장"],["🕷️","심연의 거미 여왕"],
+      ["🗿","고대 석상 수호자"],["🐉","화염의 와이번"],["👑","그림자 군주의 망령"]
+    ];
+    const SHADOWS = [
+      { id: "wolf", name: "그림자 송곳니", emoji: "🐺", dps: 6, cost: 40 },
+      { id: "knight", name: "흑기사단 병사", emoji: "🗡️", dps: 22, cost: 180 },
+      { id: "mage", name: "심연의 마도사", emoji: "🔮", dps: 75, cost: 620 },
+      { id: "dragon", name: "흑염의 비룡", emoji: "🐉", dps: 260, cost: 2200 }
+    ];
+
+    const DEF = {
+      lv: 1, xp: 0, gold: 0, sp: 3, stage: 1, kills: 0, clicks: 0,
+      str: 1, agi: 1, luk: 1, weapon: 0,
+      shadows: { wolf: 0, knight: 0, mage: 0, dragon: 0 },
+      qClaimed: { q1: false, q2: false, q3: false }
+    };
+    let s = Object.assign({}, DEF, JSON.parse(localStorage.getItem("shadow_hunter_v1") || "{}"));
+    s.shadows = Object.assign({}, DEF.shadows, s.shadows || {});
+    s.qClaimed = Object.assign({}, DEF.qClaimed, s.qClaimed || {});
+
+    const save = () => localStorage.setItem("shadow_hunter_v1", JSON.stringify(s));
+    const maxXp = () => Math.floor(45 * Math.pow(1.28, s.lv - 1));
+    const atkDmg = () => Math.floor((8 + s.str * 5 + s.weapon * 9) * (1 + s.lv * 0.08));
+    const critChance = () => Math.min(60, 5 + s.luk * 3);
+    const autoDps = () => Math.floor(
+      (s.shadows.wolf * 6 + s.shadows.knight * 22 + s.shadows.mage * 75 + s.shadows.dragon * 260) * (1 + s.agi * 0.12)
+    );
+    const monsterHpMax = () => Math.floor(55 * Math.pow(1.36, s.stage - 1));
+
+    let curHp = monsterHpMax();
+    const toast = (msg) => {
+      const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1600);
+    };
+    function getRank() {
+      let r = RANKS[0].name;
+      for (const x of RANKS) if (s.lv >= x.min) r = x.name;
+      return r;
+    }
+    function floatDmg(val, crit) {
+      const el = document.createElement("div");
+      el.className = "dmg-float";
+      el.style.left = (35 + Math.random() * 30) + "%";
+      el.style.top = "36%";
+      el.style.color = crit ? "#FACC15" : "#F8FAFC";
+      el.textContent = (crit ? "CRIT! -" : "-") + val.toLocaleString();
+      document.getElementById("arena").appendChild(el);
+      setTimeout(() => el.remove(), 600);
+    }
+
+    function dealDamage(dmg, isClick=false) {
+      let crit = isClick && Math.random() * 100 < critChance();
+      const total = crit ? dmg * 2 : dmg;
+      curHp -= total;
+      if (isClick) { s.clicks++; floatDmg(total, crit); }
+      if (curHp <= 0) {
+        s.kills++;
+        const goldGain = Math.floor(16 * Math.pow(1.28, s.stage - 1));
+        const xpGain = Math.floor(20 * Math.pow(1.22, s.stage - 1));
+        s.gold += goldGain; s.xp += xpGain;
+        while (s.xp >= maxXp()) {
+          s.xp -= maxXp(); s.lv++; s.sp += 3;
+          toast(`⚡ 레벨 업! Lv.${s.lv} (+3 스탯 포인트)`);
+        }
+        if (s.kills % 2 === 0) s.stage++;
+        curHp = monsterHpMax();
+        save();
+      }
+      renderTop();
+    }
+
+    function renderTop() {
+      document.getElementById("rankBadge").textContent = getRank();
+      document.getElementById("lvlText").textContent = `Lv.${s.lv} 그림자 각성자`;
+      document.getElementById("goldText").textContent = `💰 ${Math.floor(s.gold).toLocaleString()} G`;
+      document.getElementById("spText").textContent = `잔여 스탯: ${s.sp}`;
+      const mx = maxXp();
+      document.getElementById("xpFill").style.width = `${Math.min(100, s.xp / mx * 100)}%`;
+      document.getElementById("xpText").textContent = `EXP ${s.xp} / ${mx}`;
+      document.getElementById("dpsText").textContent = `공격력 ${atkDmg()} · 자동 DPS ${autoDps()}`;
+      const m = MONSTERS[(s.stage - 1) % MONSTERS.length];
+      document.getElementById("gateTag").textContent = `STAGE ${s.stage} · ${getRank()} 게이트`;
+      document.getElementById("bossEmoji").textContent = m[0];
+      document.getElementById("bossName").textContent = m[1];
+      const hm = monsterHpMax();
+      document.getElementById("hpFill").style.width = `${Math.max(0, curHp / hm * 100)}%`;
+      document.getElementById("hpText").textContent = `HP ${Math.max(0, Math.ceil(curHp)).toLocaleString()} / ${hm.toLocaleString()}`;
+    }
+
+    function renderPanels() {
+      // Stats
+      document.getElementById("p-stat").innerHTML = [
+        ["STR (근력)", s.str, "클릭 공격력 +5 증가", "str"],
+        ["AGI (민첩)", s.agi, "그림자 군단 DPS +12% 증가", "agi"],
+        ["LUK (행운)", s.luk, `치명타 확률 +3% (현재 ${critChance()}%)`, "luk"]
+      ].map(([n, v, d, k]) => `
+        <div class="item">
+          <div><b>${n} · ${v}</b><small>${d}</small></div>
+          <button class="btn-sm" ${s.sp <= 0 ? "disabled" : ""} onclick="addStat('${k}')">+1 투자</button>
+        </div>`).join("");
+
+      // Shadows
+      document.getElementById("p-shadow").innerHTML = SHADOWS.map(sh => {
+        const cnt = s.shadows[sh.id];
+        const cost = Math.floor(sh.cost * Math.pow(1.45, cnt));
+        return `<div class="item">
+          <div><b>${sh.emoji} ${sh.name} ×${cnt}</b><small>기본 초당 피해 +${sh.dps}</small></div>
+          <button class="btn-sm btn-purple" ${s.gold < cost ? "disabled" : ""} onclick="buyShadow('${sh.id}', ${cost})">일어나라 (${cost.toLocaleString()}G)</button>
+        </div>`;
+      }).join("");
+
+      // Quests
+      const qs = [
+        { id:"q1", name:"공격 훈련 30회", cur:s.clicks, max:30, rew:80 },
+        { id:"q2", name:"몬스터 10마리 처치", cur:s.kills, max:10, rew:150 },
+        { id:"q3", name:"Lv.5 달성하기", cur:s.lv, max:5, rew:300 }
+      ];
+      document.getElementById("p-quest").innerHTML = qs.map(q => {
+        const done = q.cur >= q.max;
+        const cl = s.qClaimed[q.id];
+        return `<div class="item">
+          <div><b>${q.name}</b><small>진행 ${Math.min(q.cur,q.max)}/${q.max} · 보상 ${q.rew}G</small></div>
+          <button class="btn-sm btn-gold" ${(!done || cl) ? "disabled" : ""} onclick="claimQ('${q.id}', ${q.rew})">${cl ? "수령 완료" : done ? "보상 받기" : "진행 중"}</button>
+        </div>`;
+      }).join("");
+
+      // Gear
+      const wCost = Math.floor(50 * Math.pow(1.6, s.weapon));
+      document.getElementById("p-gear").innerHTML = `
+        <div class="item">
+          <div><b>⚔️ 그림자 단검 +${s.weapon}</b><small>강화당 공격력 +9 영구 증가</small></div>
+          <button class="btn-sm btn-gold" ${s.gold < wCost ? "disabled" : ""} onclick="upWeapon(${wCost})">강화 (${wCost.toLocaleString()}G)</button>
+        </div>
+        <div class="item">
+          <div><b>🔄 데이터 초기화</b><small>처음 E급부터 다시 시작</small></div>
+          <button class="btn-sm" style="background:#334155;color:#fff;" onclick="resetGame()">초기화</button>
+        </div>`;
+    }
+
+    window.addStat = (k) => { if (s.sp > 0) { s.sp--; s[k]++; save(); renderTop(); renderPanels(); } };
+    window.buyShadow = (id, cost) => { if (s.gold >= cost) { s.gold -= cost; s.shadows[id]++; toast("🌑 그림자 병사 소환 성공!"); save(); renderTop(); renderPanels(); } };
+    window.claimQ = (id, rew) => { if (!s.qClaimed[id]) { s.qClaimed[id] = true; s.gold += rew; toast(`🎁 퀘스트 보상 +${rew}G!`); save(); renderTop(); renderPanels(); } };
+    window.upWeapon = (cost) => { if (s.gold >= cost) { s.gold -= cost; s.weapon++; toast(`⚔️ 단검 +${s.weapon} 강화 성공!`); save(); renderTop(); renderPanels(); } };
+    window.resetGame = () => { if (confirm("정말 처음부터 초기화할까요?")) { localStorage.removeItem("shadow_hunter_v1"); location.reload(); } };
+
+    document.getElementById("atkBtn").addEventListener("click", () => { dealDamage(atkDmg(), true); renderPanels(); });
+    document.getElementById("bossEmoji").addEventListener("click", () => { dealDamage(atkDmg(), true); renderPanels(); });
+
+    document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === t));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "p-" + t.dataset.t));
+    }));
+
+    // Auto battle loop (every 0.5s)
+    setInterval(() => {
+      const d = autoDps();
+      if (d > 0) { dealDamage(d / 2, false); renderPanels(); }
+    }, 500);
+
+    renderTop(); renderPanels();
+  </script>
+</body>
+</html>
