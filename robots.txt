@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://julg3018-glitch.github.io/sajangnim-biseo/sitemap.xml
