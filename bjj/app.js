@@ -84,7 +84,7 @@
       const panel = $('#panel-' + t);
       if (panel) panel.hidden = t !== tab;
     });
-    if (opts && opts.scroll !== false) {
+    if (!opts || opts.scroll !== false) {
       const panel = $('#panel-' + tab);
       const target = () => {
         const stickyBottom = $('.tabbar').getBoundingClientRect().bottom;
