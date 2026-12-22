@@ -307,8 +307,8 @@
         last = re.lastIndex;
       }
       const tail = p.slice(last);
-      if (tail.trim()) wrap.appendChild(el("p", "narr", esc(tail.trim())));
       if (!has) { const d = el("p"); d.textContent = p; wrap.appendChild(d); }
+      else if (tail.trim()) wrap.appendChild(el("p", "narr", esc(tail.trim())));
       wrap.classList.toggle("plain", !has);
       frag.appendChild(wrap);
     });
@@ -872,6 +872,7 @@
     sfx("coin"); updateHud(); refreshChoicesAfterChange(); saveGame(); renderGm();
     if (activeTab === "party") renderParty();
     if (activeTab === "record") renderRecord();
+    if (combat && !combat.over) { renderCombatParty(); renderCombatActions(); updateCombatUi(); }
   }
   function gmWarpTo(id) {
     if (!STORY.scenes[id]) { toast("없는 장면입니다: " + id); return; }
