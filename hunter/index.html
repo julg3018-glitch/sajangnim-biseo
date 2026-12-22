@@ -2,7 +2,14 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="그림자 각성" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#05070E" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/app-icon.png" />
   <title>그림자 각성 v10.0 — 오프닝 인트로·10등급·케미 시너지·모바일 RPG</title>
   <meta name="description" content="에픽 BGM, 주인공 vs 보스 실시간 공방, 7등급 21종 도감 뽑기, 확률표, 길드, 랭킹, 상점 데모, 6장 스토리까지 갖춘 방치형 헌터 RPG!" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
@@ -14,7 +21,7 @@
       --text:#F8FAFC; --muted:#94A3B8;
     }
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-    body { margin:0; font-family:"Pretendard",system-ui,sans-serif; background:radial-gradient(circle at 50% 0%,#21144D 0%,#05070E 58%); color:var(--text); min-height:100vh; overflow-x:hidden; word-break:keep-all; }
+    body { margin:0; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); font-family:"Pretendard",system-ui,sans-serif; background:radial-gradient(circle at 50% 0%,#21144D 0%,#05070E 58%); color:var(--text); min-height:100vh; overflow-x:hidden; word-break:keep-all; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; overscroll-behavior:none; }
     .app { max-width:520px; margin:0 auto; padding:10px 11px 46px; }
 
     .sys-top { background:rgba(14,19,34,0.94); border:1px solid var(--blue); box-shadow:0 0 22px rgba(56,189,248,0.2); border-radius:15px; padding:10px 12px; margin-bottom:9px; }
@@ -880,6 +887,7 @@
       beep(880,0.22);
     });
 
+    if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(()=>{}); }
     let tick=0;
     setInterval(()=>{
       tick++;
