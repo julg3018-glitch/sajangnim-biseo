@@ -1,0 +1,1165 @@
+/* ============================================================
+   멸망의 각본: 마지막 독자 — 게임 엔진
+   ============================================================ */
+(function () {
+  "use strict";
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const el = (tag, cls, html) => { const d = document.createElement(tag); if (cls) d.className = cls; if (html !== undefined) d.innerHTML = html; return d; };
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  const LS_SAVE = "lr_save_v2";
+  const LS_ARCH = "lr_archive_v2";
+  const LS_PREFS = "lr_prefs_v1";
+  const TOTAL_ENDINGS = STORY.endingOrder.length;
+
+  let st = null;            // 현재 게임 상태
+  let archive = { endings: {}, runs: 0, actsSeen: {} };
+  let prefs = { bgm: true };
+  let hasSave = false;
+  let lastAct = 0;          // 막 배너용
+  let shopTab = "stat";
+  let combat = null;
+  let archiveFrom = "screen-title";
+  let introIdx = 0;
+  let introOpen = false;
+  const NUMERALS = ["①", "②", "③", "④", "⑤", "⑥", "⑦"];
+
+  /* ───────────── 저장소 ───────────── */
+  function loadArchive() {
+    try { const a = JSON.parse(localStorage.getItem(LS_ARCH) || "null"); if (a && typeof a === "object") return Object.assign({ endings: {}, runs: 0, actsSeen: {} }, a); } catch (e) {}
+    return { endings: {}, runs: 0, actsSeen: {} };
+  }
+  function saveArchive() { try { localStorage.setItem(LS_ARCH, JSON.stringify(archive)); } catch (e) {} }
+  function loadPrefs() { try { const p = JSON.parse(localStorage.getItem(LS_PREFS) || "null"); if (p && typeof p === "object") return Object.assign({ bgm: true }, p); } catch (e) {} return { bgm: true }; }
+  function savePrefs() { try { localStorage.setItem(LS_PREFS, JSON.stringify(prefs)); } catch (e) {} }
+  function saveGame() { if (!st) return; try { localStorage.setItem(LS_SAVE, JSON.stringify({ v: 2, at: Date.now(), st })); hasSave = true; } catch (e) {} }
+  function readSave() {
+    try { const o = JSON.parse(localStorage.getItem(LS_SAVE) || "null"); if (o && o.v === 2 && o.st && STORY.scenes[o.st.scene]) return o.st; } catch (e) {}
+    return null;
+  }
+  function clearSave() { try { localStorage.removeItem(LS_SAVE); } catch (e) {} hasSave = false; }
+
+  /* ───────────── 오디오 ───────────── */
+  const audio = {
+    main: null, battle: null, current: "main",
+    init() {
+      audio.main = new Audio("assets/bgm-main.mp3");
+      audio.battle = new Audio("assets/bgm-battle.mp3");
+      audio.main.loop = true; audio.battle.loop = true;
+      audio.main.volume = 0.32; audio.battle.volume = 0.34;
+      audio.main.preload = "auto"; audio.battle.preload = "auto";
+    },
+    play(which) {
+      if (!audio.main) return;
+      audio.current = which;
+      if (!prefs.bgm) return;
+      const a = which === "battle" ? audio.battle : audio.main;
+      const b = which === "battle" ? audio.main : audio.battle;
+      try { b.pause(); } catch (e) {}
+      try { a.currentTime = a.currentTime > 1 ? a.currentTime : 0; a.play().catch(() => {}); } catch (e) {}
+      updateBgmButtons();
+    },
+    pauseAll() { try { audio.main && audio.main.pause(); audio.battle && audio.battle.pause(); } catch (e) {} },
+    toggle() {
+      prefs.bgm = !prefs.bgm; savePrefs();
+      if (prefs.bgm) audio.play(audio.current); else audio.pauseAll();
+      updateBgmButtons();
+      toast(prefs.bgm ? "🎵 BGM 켜짐" : "🔇 BGM 꺼짐");
+    }
+  };
+  let sfxReady = false, actx = null;
+  function sfx(kind) {
+    try {
+      if (!prefs.bgm) return;
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+      const t = actx.currentTime;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.connect(g); g.connect(actx.destination);
+      const map = {
+        click: [660, 0.06, "sine", 0.04],
+        coin: [1320, 0.12, "triangle", 0.05],
+        hit: [180, 0.1, "square", 0.06],
+        crit: [320, 0.16, "sawtooth", 0.06],
+        heal: [880, 0.2, "sine", 0.05],
+        star: [990, 0.22, "sine", 0.05],
+        win: [1046, 0.35, "triangle", 0.06]
+      };
+      const [f, d, type, v] = map[kind] || map.click;
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      if (kind === "coin" || kind === "win" || kind === "heal") o.frequency.exponentialRampToValueAtTime(f * 1.5, t + d);
+      if (kind === "hit" || kind === "crit") o.frequency.exponentialRampToValueAtTime(f * 0.4, t + d);
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.start(t); o.stop(t + d + 0.02);
+      sfxReady = true;
+    } catch (e) {}
+  }
+
+  /* ───────────── 토스트 / 배너 ───────────── */
+  function toast(msg, ms = 2300) {
+    const w = $("#toast-wrap"); if (!w) return;
+    const d = el("div", "toast", esc(msg));
+    w.appendChild(d);
+    setTimeout(() => d.classList.add("out"), ms);
+    setTimeout(() => d.remove(), ms + 400);
+  }
+  function showActBanner(actN) {
+    const a = STORY.acts[actN - 1]; if (!a) return;
+    const b = $("#act-banner");
+    b.innerHTML = `<div class="ab-sub">${esc(a.sub)}</div><div class="ab-name">${esc(a.name)}</div><div class="ab-line"></div>`;
+    b.classList.remove("show"); void b.offsetWidth; b.classList.add("show");
+    setTimeout(() => b.classList.remove("show"), 2400);
+  }
+
+  /* ───────────── 화면 전환 ───────────── */
+  function showScreen(id) {
+    $$(".screen").forEach((s) => s.classList.toggle("active", s.id === id));
+    document.body.classList.remove("in-combat");
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function openModal(id) { const m = $("#" + id); if (m) m.classList.remove("hidden"); }
+  function closeModal(id) { const m = $("#" + id); if (m) m.classList.add("hidden"); }
+  function closeAllModals() { $$(".overlay").forEach((m) => { if (m.id !== "combat-layer" && !m.classList.contains("persist")) m.classList.add("hidden"); }); }
+
+  /* ───────────── 상태 / 요구조건 / 효과 ───────────── */
+  function newState() {
+    const s = STORY.meta.startStats;
+    return {
+      scene: STORY.meta.startScene, act: 1,
+      hp: s.hp, hpMax: s.hpMax, san: s.san, sanMax: s.sanMax,
+      coin: 0, str: s.str, agi: s.agi, know: s.know, insight: s.insight,
+      trust: { seoha: 5, dojin: 5, miso: 5, hyunwoo: 5 },
+      interest: { night: 10, judge: 10, scale: 10, mask: 10 },
+      items: {}, skills: ["s_edit"], flags: {}, sponsor: null,
+      channelLog: [],
+      shopStat: { str: 0, agi: 0, know: 0, insight: 0 }, shopHp: 0, shopSan: 0,
+      visited: {}, kills: 0
+    };
+  }
+  function trustSum(s = st) { return Object.values(s.trust).reduce((a, b) => a + b, 0); }
+  function checkReq(req, s = st) {
+    if (!req) return true;
+    for (const k of Object.keys(req)) {
+      const v = req[k];
+      switch (k) {
+        case "str": case "agi": case "know": case "insight": case "hp": case "san": case "coin":
+          if (s[k] < v) return false; break;
+        case "trust": for (const c of Object.keys(v)) if ((s.trust[c] || 0) < v[c]) return false; break;
+        case "trustSum": if (trustSum(s) < v) return false; break;
+        case "trustAll": for (const c of Object.keys(s.trust)) { if (s.trust[c] < v) return false; } break;
+        case "interest": for (const c of Object.keys(v)) if ((s.interest[c] || 0) < v[c]) return false; break;
+        case "flag": if (!s.flags[v]) return false; break;
+        case "allFlags": if (!v.every((f) => s.flags[f])) return false; break;
+        case "anyFlag": if (!v.some((f) => s.flags[f])) return false; break;
+        case "notFlag": if (s.flags[v]) return false; break;
+        case "item": if (!((s.items[v] || 0) > 0)) return false; break;
+        case "skill": if (!s.skills.includes(v)) return false; break;
+        case "sponsor": if (s.sponsor !== v) return false; break;
+        case "anyReq": if (!v.some((r) => checkReq(r, s))) return false; break;
+        case "allReq": if (!v.every((r) => checkReq(r, s))) return false; break;
+        default: break;
+      }
+    }
+    return true;
+  }
+  function addCoin(n) {
+    if (n > 0 && st.sponsor === "scale") n = Math.round(n * 1.2);
+    st.coin = Math.max(0, st.coin + n);
+    return n;
+  }
+  function applyFx(fx) {
+    if (!fx) return;
+    if (fx.hp) st.hp = clamp(st.hp + fx.hp, 0, st.hpMax);
+    if (fx.hpMax) { st.hpMax += fx.hpMax; st.hp = clamp(st.hp + fx.hpMax, 0, st.hpMax); }
+    if (fx.san) st.san = clamp(st.san + fx.san, 0, st.sanMax);
+    if (fx.sanMax) { st.sanMax += fx.sanMax; st.san = clamp(st.san + fx.sanMax, 0, st.sanMax); }
+    if (fx.coin) addCoin(fx.coin);
+    ["str", "agi", "know", "insight"].forEach((k) => { if (fx[k]) st[k] += fx[k]; });
+    if (fx.trust) for (const c of Object.keys(fx.trust)) st.trust[c] = clamp((st.trust[c] || 0) + fx.trust[c], 0, 100);
+    if (fx.interest) for (const c of Object.keys(fx.interest)) st.interest[c] = clamp((st.interest[c] || 0) + fx.interest[c], 0, 100);
+    if (fx.items) for (const n of Object.keys(fx.items)) st.items[n] = (st.items[n] || 0) + fx.items[n];
+    if (fx.removeItems) for (const n of Object.keys(fx.removeItems)) st.items[n] = Math.max(0, (st.items[n] || 0) - fx.removeItems[n]);
+    if (fx.skills) fx.skills.forEach((s) => { if (!st.skills.includes(s)) st.skills.push(s); });
+    if (fx.flags) fx.flags.forEach((f) => { st.flags[f] = true; });
+  }
+  function grantStars(list) {
+    if (!list || !list.length) return [];
+    const out = [];
+    list.forEach((s) => {
+      const c = STORY.constellations[s.id];
+      if (!c) return;
+      let got = 0;
+      if (s.coin) got = addCoin(s.coin);
+      if (s.int) st.interest[s.id] = clamp((st.interest[s.id] || 0) + s.int, 0, 100);
+      const msg = { id: s.id, text: s.text, coin: got, name: c.name, glyph: c.glyph, color: c.color };
+      st.channelLog.unshift(msg);
+      out.push(msg);
+    });
+    st.channelLog = st.channelLog.slice(0, 40);
+    return out;
+  }
+
+  /* ───────────── HUD ───────────── */
+  function updateHud() {
+    if (!st) return;
+    const act = STORY.acts[st.act - 1] || STORY.acts[0];
+    $("#hud-act-sub").textContent = act.sub;
+    $("#hud-act-name").textContent = act.name;
+    $("#hud-hp-fill").style.width = Math.round((st.hp / st.hpMax) * 100) + "%";
+    $("#hud-hp-fill").classList.toggle("low", st.hp / st.hpMax <= 0.3);
+    $("#hud-hp-text").textContent = `${st.hp}/${st.hpMax}`;
+    $("#hud-san-fill").style.width = Math.round((st.san / st.sanMax) * 100) + "%";
+    $("#hud-san-fill").classList.toggle("low", st.san / st.sanMax <= 0.3);
+    $("#hud-san-text").textContent = `${st.san}/${st.sanMax}`;
+    $("#hud-coin").textContent = "🪙 " + st.coin;
+    $("#hud-str").textContent = "💪 " + st.str;
+    $("#hud-agi").textContent = "🌀 " + st.agi;
+    $("#hud-know").textContent = "📚 " + st.know;
+    $("#hud-insight").textContent = "👁️ " + st.insight;
+    const sp = $("#hud-sponsor");
+    if (st.sponsor) { const c = STORY.constellations[st.sponsor]; sp.textContent = c.glyph + " " + c.name; sp.style.color = c.color; sp.classList.remove("hidden"); }
+    else sp.classList.add("hidden");
+  }
+
+  /* ───────────── 장면 렌더링 ───────────── */
+  function renderScene(id) {
+    const sc = STORY.scenes[id];
+    if (!sc) { console.error("[last-reader] missing scene:", id); toast("장면을 불러오지 못했습니다: " + id); return; }
+    if (sc.endingId) { showEnding(sc.endingId, sc); return; }
+    st.scene = id; st.act = sc.act;
+    st.visited[id] = true;
+    if (!archive.actsSeen[sc.act]) { archive.actsSeen[sc.act] = true; saveArchive(); }
+    showScreen("screen-game");
+    $("#combat-layer").classList.add("hidden");
+    updateHud();
+    setSceneContent(sc);
+    renderChoices(sc);
+    saveGame();
+    if (sc.act !== lastAct) { lastAct = sc.act; showActBanner(sc.act); }
+    audio.play("main");
+  }
+
+  let sceneTimer = null;
+  function setSceneContent(sc) {
+    $("#scene-img").src = sc.bg || "assets/cover.jpg";
+    $("#scene-img").alt = sc.title || "";
+    $("#scene-sub").textContent = sc.sub || "";
+    $("#scene-title").textContent = sc.title || "";
+    const sys = $("#scene-system"); sys.innerHTML = "";
+    (sc.system || []).forEach((t, i) => {
+      const d = el("div", "sys-card"); d.style.animationDelay = (i * 0.16) + "s"; d.textContent = t; sys.appendChild(d);
+    });
+    const tx = $("#scene-text"); tx.innerHTML = "";
+    (sc.text || []).forEach((p) => { const d = el("p"); d.textContent = p; tx.appendChild(d); });
+    $("#result-panel").classList.add("hidden");
+    $("#result-panel").innerHTML = "";
+    $("#star-panel").innerHTML = "";
+    $("#choice-list").classList.remove("hidden");
+    $("#btn-continue-result").classList.add("hidden");
+    const ss = $("#story-scroll");
+    ss.scrollTop = 0;
+    // hero fade
+    const hero = $("#scene-hero");
+    hero.classList.remove("fadein"); void hero.offsetWidth; hero.classList.add("fadein");
+    tx.classList.remove("fadein"); void tx.offsetWidth; tx.classList.add("fadein");
+  }
+
+  function renderChoices(sc) {
+    const list = $("#choice-list"); list.innerHTML = "";
+    list.classList.remove("hidden");
+    $("#btn-continue-result").classList.add("hidden");
+    if (sc.sponsorChoices) {
+      const b = el("button", "choice-btn sponsor-open");
+      b.innerHTML = `<span class="choice-ico">📜</span><span class="choice-main"><span class="choice-t">황혼의 계약서를 펼친다</span><span class="choice-sub">네 성좌 중 하나와 후원 계약을 맺습니다 · 계약은 되돌릴 수 없습니다</span></span>`;
+      b.onclick = () => { sfx("click"); openSponsor(sc); };
+      list.appendChild(b);
+      return;
+    }
+    (sc.choices || []).forEach((ch, idx) => {
+      const ok = checkReq(ch.req);
+      const btn = el("button", "choice-btn" + (ok ? "" : " locked"));
+      let tag = "";
+      if (ch.ending) tag = `<span class="choice-tag ending">ENDING</span>`;
+      else if (ch.combat) tag = `<span class="choice-tag battle">BATTLE</span>`;
+      else if (ch.shop && !ch.next) tag = `<span class="choice-tag shop">SHOP</span>`;
+      btn.innerHTML = `<span class="choice-ico">${NUMERALS[idx] || "▸"}</span><span class="choice-main"><span class="choice-t">${esc(ch.t)}</span>${tag}${ok ? "" : `<span class="choice-lock">${esc(ch.lock || "🔒 조건 미충족")}</span>`}</span>`;
+      if (ok) btn.onclick = () => { sfx("click"); onChoice(ch); };
+      else btn.disabled = true;
+      list.appendChild(btn);
+    });
+  }
+
+  let currentChoice = null;
+  function onChoice(ch) {
+    if (ch.shop && !ch.next && !ch.combat && !ch.ending) { openShop(); return; }
+    // 후원 계약
+    if (ch.sponsor) {
+      st.sponsor = ch.sponsor;
+      const c = STORY.constellations[ch.sponsor];
+      applyFx(c.contract.fx);
+      st.interest[ch.sponsor] = clamp((st.interest[ch.sponsor] || 0) + 0, 0, 100);
+    }
+    applyFx(ch.fx);
+    const stars = grantStars(ch.star);
+    if (stars.length) sfx("star");
+
+    // 사망 / 광기
+    if (st.hp <= 0) { finishRun("e_erased"); return; }
+    if (st.san <= 0) { finishRun("e_puppet"); return; }
+
+    currentChoice = ch;
+    updateHud();
+    showResult(ch, stars);
+    saveGame();
+  }
+
+  function showResult(ch, stars) {
+    const rp = $("#result-panel");
+    rp.classList.remove("hidden");
+    rp.innerHTML = `<div class="result-head">✦ 선택의 결과</div><p class="result-text">${esc(ch.res || "")}</p>`;
+    const sp = $("#star-panel"); sp.innerHTML = "";
+    stars.forEach((s, i) => {
+      const d = el("div", "star-card");
+      d.style.setProperty("--c", s.color);
+      d.style.animationDelay = (i * 0.16) + "s";
+      d.innerHTML = `<div class="star-ico">${s.glyph}</div><div class="star-body"><div class="star-name">성좌 ‘${esc(s.name)}’ ${s.coin ? `<span class="star-coin">+${s.coin} 🪙</span>` : ""}</div><div class="star-msg">${esc(s.text)}</div></div>`;
+      sp.appendChild(d);
+    });
+    // 선택지 숨기고 계속 버튼
+    $("#choice-list").classList.add("hidden");
+    const cont = $("#btn-continue-result");
+    if (ch.next || ch.combat || ch.ending) {
+      cont.classList.remove("hidden");
+      cont.textContent = ch.combat ? "⚔️ 전투 시작 ▸" : ch.ending ? "✦ 엔딩 보기 ▸" : "계속 ▸";
+      cont.onclick = () => continueAfterChoice(ch);
+    } else {
+      cont.classList.add("hidden");
+    }
+    setTimeout(() => {
+      const target = rp;
+      try { target.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+      const ss = $("#story-scroll");
+      if (ss) ss.scrollTo({ top: ss.scrollHeight, behavior: "smooth" });
+    }, 90);
+    if (stars.length) sfx("coin");
+  }
+
+  function continueAfterChoice(ch) {
+    if (ch.combat) { startCombat(ch.combat); return; }
+    if (ch.ending) { showEnding(ch.ending); return; }
+    if (ch.next) { renderScene(ch.next); return; }
+  }
+
+  /* ───────────── 후원 계약 모달 ───────────── */
+  function openSponsor(sc) {
+    const body = $("#sponsor-body"); body.innerHTML = "";
+    sc.choices.forEach((ch) => {
+      const c = STORY.constellations[ch.sponsor];
+      const card = el("div", "sponsor-card");
+      card.style.setProperty("--c", c.color);
+      card.innerHTML = `
+        <div class="sp-head"><span class="sp-glyph">${c.glyph}</span><div><div class="sp-name">${esc(c.name)}</div><div class="sp-tag">${esc(c.tag)} · ${esc(c.likes)}</div></div></div>
+        <p class="sp-desc">${esc(c.desc)}</p>
+        <div class="sp-contract"><div class="sp-cname">계약 「${esc(c.contract.name)}」</div><div class="sp-cdesc">${esc(c.contract.desc)}</div></div>
+        <button class="btn primary wide sp-sign">이 계약서에 서명한다</button>`;
+      card.querySelector("button").onclick = () => { sfx("click"); closeModal("modal-sponsor"); onChoice(ch); };
+      body.appendChild(card);
+    });
+    openModal("modal-sponsor");
+  }
+
+  /* ───────────── 성좌 채널 모달 ───────────── */
+  function openChannel() {
+    const body = $("#channel-body"); body.innerHTML = "";
+    const sp = st.sponsor ? STORY.constellations[st.sponsor] : null;
+    const head = el("div", "ch-sponsor");
+    head.innerHTML = sp
+      ? `<span class="ch-sp-glyph" style="color:${sp.color}">${sp.glyph}</span><div><div class="ch-sp-name">후원 계약 — ${esc(sp.contract.name)}</div><div class="ch-sp-desc">${esc(sp.name)} · ${esc(sp.contract.desc)}</div></div>`
+      : `<div class="ch-sp-name">아직 후원 계약이 없습니다</div><div class="ch-sp-desc">제1막에서 성좌와 계약을 맺게 됩니다.</div>`;
+    body.appendChild(head);
+    const grid = el("div", "ch-grid");
+    Object.values(STORY.constellations).forEach((c) => {
+      const v = st.interest[c.id] || 0;
+      const d = el("div", "ch-item");
+      d.style.setProperty("--c", c.color);
+      d.innerHTML = `<div class="ch-top"><span class="ch-glyph">${c.glyph}</span><span class="ch-name">${esc(c.name)}</span><span class="ch-val">${v}</span></div>
+        <div class="ch-track"><div class="ch-fill" style="width:${v}%"></div></div><div class="ch-likes">${esc(c.likes)}</div>`;
+      grid.appendChild(d);
+    });
+    body.appendChild(grid);
+    body.appendChild(el("div", "ch-log-title", "📡 최근 성좌 채널 메시지"));
+    if (!st.channelLog.length) body.appendChild(el("div", "ch-empty", "아직 성좌들의 반응이 없습니다. 선택을 이어가면 채널이 반응합니다."));
+    st.channelLog.slice(0, 20).forEach((m) => {
+      const d = el("div", "ch-msg");
+      d.style.setProperty("--c", m.color);
+      d.innerHTML = `<span class="ch-msg-ico">${m.glyph}</span><div class="ch-msg-body"><div class="ch-msg-name">성좌 ‘${esc(m.name)}’ ${m.coin ? `<span class="ch-msg-coin">+${m.coin} 🪙</span>` : ""}</div><div class="ch-msg-text">${esc(m.text)}</div></div>`;
+      body.appendChild(d);
+    });
+    openModal("modal-channel");
+  }
+
+  /* ───────────── 상점 ───────────── */
+  function priceOf(base) { return Math.ceil(base * (st.sponsor === "scale" ? (1 - STORY.shop.discount) : 1)); }
+  function openShop(tab) { shopTab = tab || "stat"; renderShop(); openModal("modal-shop"); }
+  function renderShop() {
+    $("#shop-coin").textContent = "🪙 " + st.coin;
+    $$("#modal-shop .shop-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === shopTab));
+    const body = $("#shop-body"); body.innerHTML = "";
+    if (shopTab === "stat") {
+      const note = el("div", "shop-note", "코인으로 능력치를 영구히 강화합니다. 구매할수록 가격이 조금씩 올라갑니다.");
+      body.appendChild(note);
+      ["str", "agi", "know", "insight"].forEach((k) => {
+        const cost = priceOf(STORY.shop.statCost(st.shopStat[k] || 0));
+        const can = st.coin >= cost;
+        const row = el("div", "shop-row");
+        row.innerHTML = `<span class="sr-ico">${STORY.shop.statIcons[k]}</span><div class="sr-body"><div class="sr-name">${STORY.shop.statNames[k]} <b>${st[k]}</b></div><div class="sr-desc">${statDesc(k)}</div></div>
+          <button class="buy-btn" data-buy="stat:${k}" ${can ? "" : "disabled"}>${cost} 🪙</button>`;
+        body.appendChild(row);
+      });
+      const hpCost = priceOf(STORY.shop.hpCost(st.shopHp || 0));
+      const r1 = el("div", "shop-row");
+      r1.innerHTML = `<span class="sr-ico">❤️</span><div class="sr-body"><div class="sr-name">최대 체력 +20 <b>(${st.hpMax})</b></div><div class="sr-desc">최대 체력이 늘고, 늘어난 만큼 체력이 회복됩니다.</div></div>
+        <button class="buy-btn" data-buy="hp" ${st.coin >= hpCost ? "" : "disabled"}>${hpCost} 🪙</button>`;
+      body.appendChild(r1);
+      const sanCost = priceOf(STORY.shop.sanCost(st.shopSan || 0));
+      const r2 = el("div", "shop-row");
+      r2.innerHTML = `<span class="sr-ico">🧠</span><div class="sr-body"><div class="sr-name">최대 멘탈 +15 <b>(${st.sanMax})</b></div><div class="sr-desc">최대 멘탈이 늘고, 늘어난 만큼 멘탈이 회복됩니다.</div></div>
+        <button class="buy-btn" data-buy="san" ${st.coin >= sanCost ? "" : "disabled"}>${sanCost} 🪙</button>`;
+      body.appendChild(r2);
+    } else if (shopTab === "skill") {
+      body.appendChild(el("div", "shop-note", "전투에서 사용하는 문장 스킬입니다. 스킬은 전투 중 쿨다운을 가지며, 조건 없이 사용할 수 있습니다."));
+      STORY.shopSkills.forEach((sid) => {
+        const sk = STORY.skills[sid];
+        const owned = st.skills.includes(sid);
+        const tierLocked = sk.tier === 2 && !(st.flags.shop_tier2 || st.sponsor === "mask" || st.flags.mask_deal);
+        const cost = priceOf(sk.price);
+        const can = !owned && !tierLocked && st.coin >= cost;
+        const row = el("div", "shop-row");
+        row.innerHTML = `<span class="sr-ico">${sk.icon}</span><div class="sr-body"><div class="sr-name">${esc(sk.name)} <span class="sr-cd">쿨다운 ${sk.cd}</span></div><div class="sr-desc">${esc(sk.desc)}</div></div>
+          ${owned ? `<span class="owned-tag">보유</span>` : tierLocked ? `<span class="locked-tag">🔒 특별 진열대</span>` : `<button class="buy-btn" data-buy="skill:${sid}" ${can ? "" : "disabled"}>${cost} 🪙</button>`}`;
+        body.appendChild(row);
+      });
+    } else {
+      body.appendChild(el("div", "shop-note", "아이템은 전투 중에 사용할 수 있습니다. ‘사용’ 버튼은 지금 바로 효과를 적용합니다."));
+      STORY.shopItems.forEach((name) => {
+        const it = STORY.items[name];
+        const cost = priceOf(it.price);
+        const own = st.items[name] || 0;
+        const row = el("div", "shop-row");
+        row.innerHTML = `<span class="sr-ico">${it.icon}</span><div class="sr-body"><div class="sr-name">${esc(name)} <span class="sr-cd">보유 ${own}</span></div><div class="sr-desc">${esc(it.desc)}</div></div>
+          <div class="sr-btns">${own > 0 && it.use !== "revive" ? `<button class="use-btn" data-use="${esc(name)}">사용</button>` : ""}<button class="buy-btn" data-buy="item:${esc(name)}" ${st.coin >= cost ? "" : "disabled"}>${cost} 🪙</button></div>`;
+        body.appendChild(row);
+      });
+    }
+  }
+  function statDesc(k) {
+    return {
+      str: "공격 피해와 근력 판정을 높입니다.",
+      agi: "회피 확률과 민첩 판정을 높입니다.",
+      know: "지식 판정과 해독 선택지를 엽니다.",
+      insight: "통찰 판정을 높여 숨겨진 문장과 선택지를 엽니다."
+    }[k];
+  }
+  function onShopClick(e) {
+    const buy = e.target.closest("[data-buy]");
+    const use = e.target.closest("[data-use]");
+    if (buy) {
+      const [kind, key] = buy.dataset.buy.split(":");
+      let cost = 0, ok = false;
+      if (kind === "stat") { cost = priceOf(STORY.shop.statCost(st.shopStat[key] || 0)); if (st.coin >= cost) { st.coin -= cost; st[key] += 1; st.shopStat[key] = (st.shopStat[key] || 0) + 1; ok = true; } }
+      else if (kind === "hp") { cost = priceOf(STORY.shop.hpCost(st.shopHp || 0)); if (st.coin >= cost) { st.coin -= cost; st.hpMax += 20; st.hp = clamp(st.hp + 20, 0, st.hpMax); st.shopHp = (st.shopHp || 0) + 1; ok = true; } }
+      else if (kind === "san") { cost = priceOf(STORY.shop.sanCost(st.shopSan || 0)); if (st.coin >= cost) { st.coin -= cost; st.sanMax += 15; st.san = clamp(st.san + 15, 0, st.sanMax); st.shopSan = (st.shopSan || 0) + 1; ok = true; } }
+      else if (kind === "skill") {
+        const sk = STORY.skills[key]; cost = priceOf(sk.price);
+        const tierLocked = sk.tier === 2 && !(st.flags.shop_tier2 || st.sponsor === "mask" || st.flags.mask_deal);
+        if (!st.skills.includes(key) && !tierLocked && st.coin >= cost) { st.coin -= cost; st.skills.push(key); ok = true; }
+      }
+      else if (kind === "item") { const it = STORY.items[key]; cost = priceOf(it.price); if (st.coin >= cost) { st.coin -= cost; st.items[key] = (st.items[key] || 0) + 1; ok = true; } }
+      if (ok) { sfx("coin"); toast(`구매 완료 — ${kind === "stat" ? STORY.shop.statNames[key] + " +1" : kind === "hp" ? "최대 체력 +20" : kind === "san" ? "최대 멘탈 +15" : kind === "skill" ? STORY.skills[key].name : key}`); updateHud(); renderShop(); saveGame(); }
+    } else if (use) {
+      const name = use.dataset.use; const it = STORY.items[name];
+      if ((st.items[name] || 0) <= 0) return;
+      if (it.use === "heal") { if (st.hp >= st.hpMax) { toast("이미 체력이 가득합니다."); return; } st.items[name]--; const h = Math.round(st.hpMax * 0.4); st.hp = clamp(st.hp + h, 0, st.hpMax); sfx("heal"); toast(`체력 +${h}`); }
+      else if (it.use === "san") { if (st.san >= st.sanMax) { toast("이미 멘탈이 안정적입니다."); return; } st.items[name]--; st.san = clamp(st.san + 25, 0, st.sanMax); sfx("heal"); toast("멘탈 +25"); }
+      updateHud(); renderShop(); saveGame();
+    }
+  }
+
+  /* ───────────── 전투 ───────────── */
+  function cbLog(text, cls) {
+    const box = $("#cb-log");
+    const d = el("div", "cb-line " + (cls || ""), esc(text));
+    box.appendChild(d);
+    box.scrollTop = box.scrollHeight;
+    while (box.children.length > 60) box.removeChild(box.firstChild);
+  }
+  function floatNum(text, crit) {
+    const box = $("#cb-floaters");
+    const d = el("div", "floater" + (crit ? " crit" : ""), text);
+    d.style.left = (35 + Math.random() * 30) + "%";
+    box.appendChild(d);
+    setTimeout(() => d.remove(), 950);
+  }
+  function enemyFx(kind) {
+    const img = $("#cb-enemy-img");
+    img.classList.remove("fx-hit", "fx-crit");
+    void img.offsetWidth;
+    img.classList.add(kind === "crit" ? "fx-crit" : "fx-hit");
+    if (kind === "crit") { $("#combat-layer").classList.add("shake"); setTimeout(() => $("#combat-layer").classList.remove("shake"), 320); }
+    setTimeout(() => img.classList.remove("fx-hit", "fx-crit"), 420);
+  }
+  function playerFx() {
+    const card = $("#cb-player-card");
+    card.classList.remove("fx-hurt"); void card.offsetWidth; card.classList.add("fx-hurt");
+    setTimeout(() => card.classList.remove("fx-hurt"), 400);
+  }
+
+  function startCombat(enemyId) {
+    const def = STORY.enemies[enemyId];
+    if (!def) { console.error("[last-reader] missing enemy:", enemyId); return; }
+    let hpMult = 1, atkDelta = 0; const notes = [];
+    (def.mods || []).forEach((m) => { if (st.flags[m.flag]) { if (m.hpMult) hpMult *= m.hpMult; if (m.atkDelta) atkDelta += m.atkDelta; if (m.note) notes.push(m.note); } });
+    const ehpMax = Math.max(1, Math.round(def.hp * hpMult));
+    combat = {
+      def, id: enemyId, ehp: ehpMax, ehpMax, eatk: def.atk + atkDelta, edef: def.def,
+      turn: 1, cds: {}, usedComp: {}, exposed: 0, stun: 0, guard: false, dodgeNext: false,
+      atkBonus: 0, atkDownTurns: 0, busy: false, phased: false, revived: false, over: false
+    };
+    $("#combat-layer").classList.remove("hidden");
+    $("#combat-layer").style.setProperty("--ec", def.color || "#ff7a4d");
+    document.body.classList.add("in-combat");
+    $("#cb-enemy-name").textContent = def.name;
+    $("#cb-enemy-title").textContent = def.title || "";
+    $("#cb-enemy-img").src = def.img;
+    $("#cb-enemy-img").alt = def.name;
+    $("#cb-log").innerHTML = "";
+    $("#cb-floaters").innerHTML = "";
+    audio.play("battle");
+    cbLog("── " + def.intro, "sys");
+    notes.forEach((n) => cbLog("▲ " + n, "buff"));
+    cbLog(`—— 전투 시작 — ${def.name} (HP ${ehpMax} · 공격 ${combat.eatk}) ——`, "turn");
+    updateCombatUi();
+  }
+  function closeCombat() {
+    $("#combat-layer").classList.add("hidden");
+    document.body.classList.remove("in-combat");
+    combat = null;
+    audio.play("main");
+  }
+
+  function updateCombatUi() {
+    if (!combat) return;
+    const c = combat;
+    $("#cb-enemy-fill").style.width = Math.round((c.ehp / c.ehpMax) * 100) + "%";
+    $("#cb-enemy-hp").textContent = `${c.ehp} / ${c.ehpMax}`;
+    $("#cb-player-hp-fill").style.width = Math.round((st.hp / st.hpMax) * 100) + "%";
+    $("#cb-player-hp-text").textContent = `${st.hp}/${st.hpMax}`;
+    $("#cb-player-san-fill").style.width = Math.round((st.san / st.sanMax) * 100) + "%";
+    $("#cb-player-san-text").textContent = `${st.san}/${st.sanMax}`;
+    // 상태 칩
+    const chips = [];
+    if (c.exposed > 0) chips.push(`🎯 약점 노출 ${c.exposed}턴`);
+    if (c.stun > 0) chips.push(`💫 기절 ${c.stun}턴`);
+    if (c.atkDownTurns > 0) chips.push(`⬇️ 적 공격 -30% ${c.atkDownTurns}턴`);
+    if (c.guard) chips.push("🛡️ 방어 태세");
+    if (c.dodgeNext) chips.push("🎭 회피 태세");
+    if (c.atkBonus > 0) chips.push("⚡ 다음 공격 +25%");
+    if (c.phased) chips.push("🔥 각본가 격노");
+    const sb = $("#cb-status"); sb.innerHTML = chips.map((t) => `<span class="cb-chip">${esc(t)}</span>`).join("");
+    if (!c.over) renderCombatActions();
+  }
+
+  function mkAct(icon, name, sub, color) {
+    const b = el("button", "cb-act");
+    if (color) b.style.setProperty("--ac", color);
+    b.innerHTML = `<span class="cb-act-ico">${icon}</span><span class="cb-act-body"><span class="cb-act-name">${esc(name)}</span><span class="cb-act-sub">${esc(sub)}</span></span>`;
+    return b;
+  }
+  function renderCombatActions() {
+    const box = $("#cb-actions"); box.innerHTML = "";
+    const c = combat;
+    box.appendChild(el("div", "act-label", "— 공격 · 스킬 —"));
+    const row1 = el("div", "act-row");
+    const bAtk = mkAct("⚔️", "기본 공격", `${Math.round((8 + st.str * 2))} 위력`, "#ff8a4c");
+    bAtk.onclick = () => actBasic();
+    row1.appendChild(bAtk);
+    st.skills.forEach((sid) => {
+      const sk = STORY.skills[sid]; const cd = c.cds[sid] || 0;
+      const sub = cd > 0 ? `쿨다운 ${cd}` : sk.type === "attack" ? `${Math.round(sk.mult * 100)}% 피해` : sk.type === "heal" ? "체력 30% 회복" : sk.type === "guard" ? "피해 -65%" : sk.type === "dodge" ? "회피 + 반격" : sk.type === "expose" ? "노출 2턴" : "보조";
+      const b = mkAct(sk.icon, sk.name, sub);
+      if (cd > 0) b.disabled = true;
+      b.onclick = () => actSkill(sid);
+      row1.appendChild(b);
+    });
+    box.appendChild(row1);
+    // 동료
+    const compIds = Object.keys(STORY.companions).filter((cid) => st.trust[cid] >= STORY.companions[cid].assist.need);
+    if (compIds.length) {
+      box.appendChild(el("div", "act-label", "— 동료 지원 (전투당 1회) —"));
+      const row2 = el("div", "act-row");
+      compIds.forEach((cid) => {
+        const cp = STORY.companions[cid]; const used = !!c.usedComp[cid];
+        const b = mkAct(cp.glyph, cp.assist.name, used ? "사용됨" : `${cp.name} · 신뢰 ${st.trust[cid]}`, cp.color);
+        b.disabled = used || c.busy;
+        b.onclick = () => actCompanion(cid);
+        row2.appendChild(b);
+      });
+      box.appendChild(row2);
+    }
+    // 아이템
+    const items = Object.keys(st.items).filter((n) => st.items[n] > 0 && STORY.items[n] && (STORY.items[n].use === "heal" || STORY.items[n].use === "san"));
+    if (items.length) {
+      box.appendChild(el("div", "act-label", "— 아이템 —"));
+      const row3 = el("div", "act-row");
+      items.forEach((n) => {
+        const it = STORY.items[n];
+        const b = mkAct(it.icon, n, `×${st.items[n]}`);
+        b.onclick = () => actItem(n);
+        row3.appendChild(b);
+      });
+      box.appendChild(row3);
+    }
+  }
+
+  function playerDamage(mult, pierce) {
+    let base = 8 + st.str * 2;
+    const critChance = 0.04 + st.agi * 0.004 + st.insight * 0.002 + (st.sponsor === "night" ? 0.10 : 0);
+    const crit = Math.random() < critChance;
+    let dmg = base * (mult || 1) * (0.9 + Math.random() * 0.2);
+    if (crit) dmg *= 1.6;
+    if (st.sponsor === "judge") dmg *= 1.12;
+    if (combat.atkBonus > 0) { dmg *= (1 + combat.atkBonus); combat.atkBonus = 0; }
+    if (combat.exposed > 0) dmg *= 1.6;
+    const effDef = combat.edef * (1 - (pierce || 0));
+    dmg = Math.max(1, Math.round(dmg - effDef));
+    return { dmg, crit };
+  }
+  function hitEnemy(dmg, crit, label) {
+    const c = combat;
+    c.ehp = Math.max(0, c.ehp - dmg);
+    cbLog(`⚔ ${label} — ${c.def.name}에게 ${dmg} 피해${crit ? "! (치명타)" : ""}`, crit ? "crit" : "dmg");
+    floatNum(String(dmg) + (crit ? "!" : ""), crit);
+    enemyFx(crit ? "crit" : "hit");
+    sfx(crit ? "crit" : "hit");
+    updateCombatUi();
+    const d = c.def;
+    if (d.phaseAt && !c.phased && c.ehp > 0 && c.ehp <= Math.round(c.ehpMax * d.phaseAt)) {
+      c.phased = true; c.eatk += d.phaseAtk || 0;
+      cbLog("🔥 " + (d.phaseLine || "적이 격노한다!"), "sys");
+      enemyFx("crit");
+    }
+    if (c.ehp <= 0) { setTimeout(winCombat, 480); return true; }
+    return false;
+  }
+
+  function actBasic() {
+    if (!combat || combat.busy || combat.over) return;
+    combat.busy = true; renderCombatActions();
+    const r = playerDamage(1, 0);
+    const dead = hitEnemy(r.dmg, r.crit, "기본 공격");
+    if (!dead) setTimeout(enemyTurn, 680);
+  }
+
+  function actSkill(sid) {
+    if (!combat || combat.busy || combat.over) return;
+    const sk = STORY.skills[sid];
+    if (!sk || (combat.cds[sid] || 0) > 0) return;
+    combat.busy = true;
+    combat.cds[sid] = sk.cd;
+    renderCombatActions();
+    if (sk.type === "attack" || sk.type === "expose") {
+      if (sk.type === "expose") { combat.exposed = 2; }
+      cbLog(`${sk.icon} ${sk.name}!` + (sk.type === "expose" ? " — 약점을 드러냈다! (2턴)" : ""), "skill");
+      const r = playerDamage(sk.mult, sk.pierce || 0);
+      const dead = hitEnemy(r.dmg, r.crit, sk.name);
+      if (!dead) setTimeout(enemyTurn, 680);
+    } else if (sk.type === "guard") {
+      combat.guard = true; combat.atkBonus = Math.max(combat.atkBonus, 0.25);
+      st.san = clamp(st.san + 5, 0, st.sanMax);
+      cbLog("🛡️ 방어의 문장 — 이번 턴 피해 -65%, 다음 공격 +25%", "skill");
+      updateCombatUi();
+      setTimeout(enemyTurn, 580);
+    } else if (sk.type === "heal") {
+      const heal = Math.round(st.hpMax * 0.30);
+      st.hp = clamp(st.hp + heal, 0, st.hpMax); st.san = clamp(st.san + 6, 0, st.sanMax);
+      cbLog(`💉 응급 처치 — 체력 +${heal}`, "heal");
+      floatNum("+" + heal); sfx("heal");
+      updateCombatUi();
+      setTimeout(enemyTurn, 580);
+    } else if (sk.type === "dodge") {
+      combat.dodgeNext = true;
+      cbLog("🎭 가면의 한 걸음 — 자세를 낮추고 상대의 문장을 읽는다.", "skill");
+      updateCombatUi();
+      setTimeout(enemyTurn, 520);
+    }
+  }
+
+  function actCompanion(cid) {
+    if (!combat || combat.busy || combat.over || combat.usedComp[cid]) return;
+    const cp = STORY.companions[cid];
+    if (st.trust[cid] < cp.assist.need) return;
+    combat.busy = true; combat.usedComp[cid] = true;
+    renderCombatActions();
+    let dead = false;
+    if (cid === "dojin") {
+      const dmg = Math.max(1, Math.round((10 + st.str * 2.2) * (0.9 + Math.random() * 0.2) - combat.edef * 0.5));
+      cbLog(`🔥 도진의 강철 주먹! — ${dmg} 피해`, "skill");
+      dead = hitEnemy(dmg, false, "강철 주먹");
+    } else if (cid === "seoha") {
+      const heal = Math.round(st.hpMax * 0.28);
+      st.hp = clamp(st.hp + heal, 0, st.hpMax); st.san = clamp(st.san + 8, 0, st.sanMax);
+      cbLog(`🩺 서하의 응급 처치 — 체력 +${heal}, 멘탈 +8`, "heal");
+      floatNum("+" + heal); sfx("heal");
+      updateCombatUi();
+    } else if (cid === "miso") {
+      combat.stun = 1; combat.exposed = 2;
+      cbLog("📓 미소의 해독 — 가면의 진짜 얼굴을 읽었다! 적 1턴 기절 · 약점 노출(2턴)", "skill");
+      updateCombatUi();
+    } else if (cid === "hyunwoo") {
+      combat.atkDownTurns = 2; addCoin(30);
+      cbLog("🖋️ 현우의 한 수 앞의 수 — 적 공격 -30%(2턴), 코인 +30", "skill");
+      updateCombatUi();
+    }
+    if (!dead) setTimeout(enemyTurn, 650);
+  }
+
+  function actItem(name) {
+    if (!combat || combat.busy || combat.over) return;
+    const it = STORY.items[name];
+    if (!it || (st.items[name] || 0) <= 0) return;
+    if (it.use !== "heal" && it.use !== "san") return;
+    combat.busy = true; st.items[name]--;
+    if (it.use === "heal") {
+      const heal = Math.round(st.hpMax * 0.40);
+      st.hp = clamp(st.hp + heal, 0, st.hpMax);
+      cbLog(`🧰 응급키트 — 체력 +${heal}`, "heal");
+      floatNum("+" + heal); sfx("heal");
+    } else {
+      st.san = clamp(st.san + 25, 0, st.sanMax);
+      cbLog("💊 안정제 — 멘탈 +25", "heal");
+      sfx("heal");
+    }
+    renderCombatActions(); updateCombatUi();
+    setTimeout(enemyTurn, 600);
+  }
+
+  function enemyTurn() {
+    if (!combat || combat.over) return;
+    const c = combat, d = c.def;
+    if (c.stun > 0) {
+      c.stun = Math.max(0, c.stun - 1);
+      cbLog(`💫 ${d.name}이(가) 기절해 움직이지 못한다!`, "buff");
+      endRound(); return;
+    }
+    const isSpecial = d.specialEvery && c.turn % d.specialEvery === 0;
+    if (isSpecial) cbLog(`⚡ ${d.name}의 필살기 — ${d.specialName}!`, "sys");
+    let atk = c.eatk * (c.atkDownTurns > 0 ? 0.7 : 1);
+    if (isSpecial) atk *= (d.specialMult || 1.5);
+    // 회피 태세
+    if (c.dodgeNext) {
+      c.dodgeNext = false;
+      cbLog("🎭 가면의 한 걸음 — 공격을 흘려보내고 반격한다!", "skill");
+      const r = playerDamage(1.2, 0);
+      const dead = hitEnemy(r.dmg, r.crit, "가면의 반격");
+      if (!dead) endRound();
+      return;
+    }
+    // 자연 회피
+    const evade = 0.02 + st.agi * 0.004 + (st.sponsor === "mask" ? 0.10 : 0);
+    if (Math.random() < evade) {
+      cbLog(`💨 ${d.name}의 공격을 아슬아슬하게 피했다!`, "buff");
+      endRound(); return;
+    }
+    let dmg = atk * (0.85 + Math.random() * 0.3) - st.agi * 0.4;
+    if (c.guard) { dmg *= 0.35; c.guard = false; cbLog("🛡️ 방어의 문장이 공격을 막아냈다!", "buff"); }
+    dmg = Math.max(1, Math.round(dmg));
+    st.hp -= dmg;
+    cbLog(`💥 ${d.name}의 공격 — 체력 -${dmg}`, "enemy");
+    playerFx(); sfx("hit");
+    updateCombatUi();
+    if (st.hp <= 0) {
+      if ((st.items["여분의 페이지"] || 0) > 0 && !c.revived) {
+        st.items["여분의 페이지"]--; c.revived = true;
+        st.hp = Math.round(st.hpMax * 0.35);
+        cbLog("📄 여분의 페이지가 타올라, 당신을 다시 세웠다! (체력 35%)", "heal");
+        sfx("heal");
+        updateCombatUi();
+      } else {
+        setTimeout(loseCombat, 480);
+        return;
+      }
+    }
+    endRound();
+  }
+
+  function endRound() {
+    if (!combat || combat.over) return;
+    const c = combat;
+    for (const k of Object.keys(c.cds)) c.cds[k] = Math.max(0, c.cds[k] - 1);
+    if (c.exposed > 0) c.exposed--;
+    if (c.atkDownTurns > 0) c.atkDownTurns--;
+    c.turn++;
+    c.busy = false;
+    updateCombatUi();
+    renderCombatActions();
+  }
+
+  function winCombat() {
+    if (!combat || combat.over) return;
+    const c = combat;
+    c.over = true; c.busy = true;
+    st.kills = (st.kills || 0) + 1;
+    const rw = c.def.reward || {};
+    const got = rw.coin ? addCoin(rw.coin) : 0;
+    c.ehp = 0;
+    cbLog(`🏆 승리! ${c.def.name}을(를) 쓰러뜨렸다.${got ? ` (+${got} 코인)` : ""}`, "win");
+    sfx("win");
+    updateCombatUi();
+    audio.play("main");
+    const box = $("#cb-actions"); box.innerHTML = "";
+    const b = el("button", "btn primary wide", "계속 ▸");
+    b.id = "btn-combat-continue";
+    b.onclick = () => { const next = c.def.winNext; closeCombat(); renderScene(next); };
+    box.appendChild(b);
+    updateHud();
+    saveGame();
+  }
+
+  function loseCombat() {
+    if (!combat || combat.over) return;
+    const c = combat;
+    c.over = true; c.busy = true;
+    st.hp = Math.max(12, Math.round(st.hpMax * 0.25));
+    st.san = Math.max(1, st.san - 12);
+    cbLog("💀 쓰러졌다… 그러나 이야기는 아직 끝나지 않았다.", "enemy");
+    updateCombatUi();
+    audio.play("main");
+    const box = $("#cb-actions"); box.innerHTML = "";
+    const b = el("button", "btn primary wide", "정신을 차린다 ▸");
+    b.id = "btn-combat-continue";
+    b.onclick = () => { const next = c.def.loseNext; closeCombat(); renderScene(next); };
+    box.appendChild(b);
+    updateHud();
+    saveGame();
+  }
+
+  /* ───────────── 엔딩 ───────────── */
+  function finishRun(endingId) {
+    const sc = STORY.scenes[endingId];
+    showEnding(endingId, sc);
+  }
+  function showEnding(endingId, sc) {
+    const e = STORY.endings[endingId];
+    if (!e || !sc) { console.error("[last-reader] ending missing:", endingId); return; }
+    const prev = archive.endings[endingId];
+    archive.endings[endingId] = { count: (prev?.count || 0) + 1, first: prev?.first || Date.now(), last: Date.now() };
+    saveArchive();
+    clearSave();
+    const found = Object.keys(archive.endings).length;
+    const isNew = !prev;
+    const screen = $("#screen-ending");
+    const sp = st.sponsor ? STORY.constellations[st.sponsor] : null;
+    const trustLine = Object.keys(STORY.companions).map((c) => `${STORY.companions[c].glyph} ${STORY.companions[c].name} ${st.trust[c]}`).join(" · ");
+    screen.innerHTML = `
+      <div class="ending-bg" style="background-image:url('${e.img}')"></div>
+      <div class="ending-shade"></div>
+      <div class="ending-scroll">
+        <div class="ending-top">
+          <span class="ending-seal" style="--c:${e.color}">${esc(e.seal)}</span>
+          ${isNew ? `<span class="ending-new">NEW</span>` : `<span class="ending-owned">도감 ${e.no} / ${TOTAL_ENDINGS}</span>`}
+        </div>
+        <div class="ending-no">ENDING ${String(e.no).padStart(2, "0")} / ${String(TOTAL_ENDINGS).padStart(2, "0")}</div>
+        <h1 class="ending-name" style="--c:${e.color}">${esc(e.name)}</h1>
+        <div class="ending-type">${esc(e.type)}</div>
+        <div class="ending-text">${(sc.text || []).map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+        <div class="ending-summary">
+          <div class="es-row"><span>진행 회차</span><b>${archive.runs}회차</b></div>
+          <div class="es-row"><span>최종 스탯</span><b>💪${st.str} 🌀${st.agi} 📚${st.know} 👁️${st.insight}</b></div>
+          <div class="es-row"><span>후원 성좌</span><b>${sp ? sp.glyph + " " + esc(sp.name) : "없음"}</b></div>
+          <div class="es-row"><span>동료 신뢰</span><b class="es-trust">${trustLine}</b></div>
+          <div class="es-row"><span>발견한 엔딩</span><b>${found} / ${TOTAL_ENDINGS}</b></div>
+        </div>
+        <div class="ending-btns">
+          <button class="btn primary wide" id="btn-ending-regress">🔄 회귀 — 새 이야기 시작</button>
+          <div class="row2">
+            <button class="btn ghost" id="btn-ending-archive">🏆 엔딩 도감</button>
+            <button class="btn ghost" id="btn-ending-title">🏠 타이틀</button>
+          </div>
+        </div>
+        <div class="ending-foot">— 멸망의 각본: 마지막 독자 —</div>
+      </div>`;
+    $("#btn-ending-regress").onclick = () => { sfx("click"); startNewRun(); };
+    $("#btn-ending-archive").onclick = () => { sfx("click"); openArchive("screen-ending"); };
+    $("#btn-ending-title").onclick = () => { sfx("click"); goTitle(); };
+    showScreen("screen-ending");
+    audio.play("main");
+    updateTitleProgress();
+    try { $("#screen-ending .ending-scroll").scrollTop = 0; } catch (err) {}
+  }
+  function goTitle() {
+    archive = loadArchive();
+    updateTitleProgress();
+    hasSave = !!readSave();
+    $("#btn-continue").classList.toggle("hidden", !hasSave);
+    if (hasSave) { const s = readSave(); const a = STORY.acts[s.act - 1] || STORY.acts[0]; $("#btn-continue").textContent = `▶ 이어하기 — ${a.sub} ${a.name}`; }
+    showScreen("screen-title");
+    audio.play("main");
+  }
+
+  /* ───────────── 엔딩 도감 ───────────── */
+  function updateTitleProgress() {
+    const found = STORY.endingOrder.filter((id) => archive.endings[id]).length;
+    const elp = $("#title-progress"); if (elp) elp.textContent = `🏆 발견한 엔딩 ${found} / ${TOTAL_ENDINGS} · ${archive.runs || 0}회차`;
+  }
+  function openArchive(from) {
+    archiveFrom = from || "screen-title";
+    archive = loadArchive();
+    renderArchive();
+    showScreen("screen-archive");
+  }
+  function renderArchive() {
+    const found = STORY.endingOrder.filter((id) => archive.endings[id]).length;
+    const body = $("#archive-body");
+    let html = `
+      <div class="arch-progress">
+        <div class="ap-num"><b>${found}</b> / ${TOTAL_ENDINGS}</div>
+        <div class="ap-label">발견한 엔딩 · ${archive.runs || 0}회차 진행</div>
+        <div class="ap-track"><div class="ap-fill" style="width:${Math.round((found / TOTAL_ENDINGS) * 100)}%"></div></div>
+      </div>
+      <div class="arch-title">✦ 엔딩 도감</div>
+      <div class="ending-grid">`;
+    STORY.endingOrder.forEach((id) => {
+      const e = STORY.endings[id]; const got = archive.endings[id];
+      html += `<div class="ecard ${got ? "got" : "locked"}" style="--c:${e.color}">
+        ${got ? `<div class="ecard-img" style="background-image:url('${e.img}')"></div>` : `<div class="ecard-img locked-img"><span>?</span></div>`}
+        <div class="ecard-body">
+          <div class="ecard-top"><span class="ecard-no">${String(e.no).padStart(2, "0")}</span><span class="ecard-seal">${esc(got ? e.tag : e.seal)}</span></div>
+          <div class="ecard-name">${got ? esc(e.name) : "？？？"}</div>
+          <div class="ecard-desc">${got ? esc(e.desc) : esc("힌트 — " + e.hint)}</div>
+          ${got ? `<div class="ecard-meta">${esc(e.type)} · ${got.count}회 달성</div>` : `<div class="ecard-meta locked">미발견</div>`}
+        </div>
+      </div>`;
+    });
+    html += `</div>
+      <div class="arch-title">🗺️ 각본 경로 지도</div>
+      <div class="route-map">`;
+    STORY.routeMap.forEach((rm) => {
+      const seen = !!archive.actsSeen[rm.act];
+      html += `<div class="rm-act ${seen ? "seen" : ""}">
+        <div class="rm-head"><span class="rm-no">ACT ${rm.act}</span><b>${esc(rm.title)}</b>${seen ? '<span class="rm-seen">열람</span>' : '<span class="rm-unseen">미열람</span>'}</div>
+        <div class="rm-nodes">${rm.nodes.map((n) => `<span class="rm-node">${esc(n)}</span>`).join('<i>›</i>')}</div>
+      </div>`;
+    });
+    html += `</div>
+      <div class="arch-help">
+        <p>· 엔딩은 7개입니다. 각 회차의 선택과 신뢰도에 따라 다른 결말이 열립니다.</p>
+        <p>· <b>회귀</b>하면 발견한 엔딩 1개당 50 코인(최대 250)의 회귀 보너스로 새 이야기를 시작합니다.</p>
+        <p>· 진 엔딩은 <b>각본 파편 3장 · 각본가의 속내 · 전원 신뢰 30+</b>, 숨겨진 엔딩은 <b>무대 뒤의 진실 · 빈 페이지의 해독</b>이 필요합니다.</p>
+      </div>
+      <div class="arch-btns"><button class="btn primary wide" id="btn-arch-regress">🔄 회귀 — 새 이야기 시작</button></div>`;
+    body.innerHTML = html;
+    $("#btn-arch-regress").onclick = () => { sfx("click"); startNewRun(); };
+    body.scrollTop = 0;
+  }
+
+  /* ───────────── 새 이야기 / 인트로 ───────────── */
+  function startNewRun() {
+    archive = loadArchive();
+    archive.runs = (archive.runs || 0) + 1;
+    saveArchive();
+    const prevFound = Object.keys(archive.endings || {}).length;
+    st = newState();
+    const bonus = Math.min(250, prevFound * 50);
+    if (bonus > 0) { st.coin += bonus; setTimeout(() => toast(`🔄 회귀 보너스 +${bonus} 코인 (발견한 엔딩 ${prevFound}개)`), 900); }
+    lastAct = 0;
+    $("#combat-layer").classList.add("hidden");
+    renderScene(STORY.meta.startScene);
+  }
+
+  function playIntro() {
+    showScreen("screen-intro");
+    introIdx = 0; introOpen = true;
+    $("#intro-titlecard").classList.add("hidden");
+    renderIntroStep();
+  }
+  function renderIntroStep() {
+    const step = STORY.intro[introIdx];
+    if (!step) { showIntroTitle(); return; }
+    const bg = $("#intro-bg");
+    bg.style.backgroundImage = `url('${step.bg}')`;
+    bg.classList.remove("fadein"); void bg.offsetWidth; bg.classList.add("fadein");
+    $("#intro-tag").textContent = step.tag;
+    const tx = $("#intro-text"); tx.textContent = step.text;
+    tx.classList.remove("fadein"); void tx.offsetWidth; tx.classList.add("fadein");
+    $("#intro-step").textContent = `${introIdx + 1} / ${STORY.intro.length}`;
+    sfx("click");
+  }
+  function introNext() {
+    if (!introOpen) return;
+    if (!$("#intro-titlecard").classList.contains("hidden")) return;
+    introIdx++;
+    if (introIdx >= STORY.intro.length) showIntroTitle();
+    else renderIntroStep();
+  }
+  function showIntroTitle() {
+    $("#intro-titlecard").classList.remove("hidden");
+    introOpen = false;
+  }
+
+  /* ───────────── 메뉴 / 도움말 / 확인 ───────────── */
+  let confirmCb = null;
+  function uiConfirm(title, msg, yesText, cb) {
+    confirmCb = cb;
+    $("#confirm-title").textContent = title;
+    $("#confirm-msg").textContent = msg;
+    $("#confirm-yes").textContent = yesText || "확인";
+    openModal("modal-confirm");
+  }
+
+  /* ───────────── 이벤트 바인딩 ───────────── */
+  function bind() {
+    // 타이틀
+    $("#btn-new").onclick = () => {
+      sfx("click");
+      if (hasSave) uiConfirm("새 이야기", "기존 진행 상황이 사라집니다. 처음부터 새 이야기를 시작할까요?", "새로 시작", () => { closeModal("modal-confirm"); playIntro(); });
+      else playIntro();
+    };
+    $("#btn-continue").onclick = () => {
+      sfx("click");
+      const s = readSave();
+      if (!s) { toast("저장된 진행이 없습니다."); return; }
+      st = s; lastAct = s.act;
+      renderScene(s.scene);
+    };
+    $("#btn-archive").onclick = () => { sfx("click"); openArchive("screen-title"); };
+    $("#btn-title-help").onclick = () => { sfx("click"); openModal("modal-help"); };
+    $("#btn-title-bgm").onclick = () => { audio.toggle(); };
+
+    // 인트로
+    $("#screen-intro").onclick = (e) => { if (e.target.closest("button")) return; introNext(); };
+    $("#btn-intro-skip").onclick = (e) => { e.stopPropagation(); showIntroTitle(); };
+    $("#btn-intro-start").onclick = (e) => { e.stopPropagation(); sfx("click"); startNewRun(); };
+
+    // HUD
+    $("#btn-shop").onclick = () => { sfx("click"); openShop(); };
+    $("#btn-channel").onclick = () => { sfx("click"); openChannel(); };
+    $("#btn-bgm").onclick = () => { audio.toggle(); };
+    $("#btn-menu").onclick = () => { sfx("click"); openModal("modal-menu"); };
+
+    // 오버레이 닫기 (배경 클릭 or X)
+    $$(".overlay").forEach((ov) => {
+      ov.addEventListener("click", (e) => { if (e.target === ov && ov.id !== "combat-layer") ov.classList.add("hidden"); });
+    });
+    $$("[data-close]").forEach((b) => { b.onclick = () => closeModal(b.dataset.close); });
+
+    // 상점
+    $$("#modal-shop .shop-tabs button").forEach((b) => { b.onclick = () => { shopTab = b.dataset.tab; renderShop(); sfx("click"); }; });
+    $("#shop-body").addEventListener("click", onShopClick);
+
+    // 메뉴
+    $("#menu-resume").onclick = () => { closeModal("modal-menu"); };
+    $("#menu-archive").onclick = () => { closeModal("modal-menu"); openArchive("screen-game"); };
+    $("#menu-help").onclick = () => { closeModal("modal-menu"); openModal("modal-help"); };
+    $("#menu-bgm").onclick = () => { audio.toggle(); };
+    $("#menu-title").onclick = () => {
+      closeModal("modal-menu");
+      uiConfirm("타이틀로", "현재 진행은 저장되어 있습니다. 타이틀 화면으로 돌아갈까요?", "타이틀로", () => { closeModal("modal-confirm"); goTitle(); });
+    };
+
+    // 확인 모달
+    $("#confirm-yes").onclick = () => { const cb = confirmCb; closeModal("modal-confirm"); if (cb) cb(); };
+    $("#confirm-no").onclick = () => { closeModal("modal-confirm"); };
+
+    // 도감 뒤로
+    $("#btn-archive-back").onclick = () => { sfx("click"); if (archiveFrom === "screen-ending") { showScreen("screen-ending"); } else if (archiveFrom === "screen-game" && st) { showScreen("screen-game"); } else goTitle(); };
+
+    // 결과 계속 버튼
+    // (동적 바인딩)
+
+    // 키보드 (데스크톱 편의)
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { $$(".overlay").forEach((m) => { if (m.id !== "combat-layer") m.classList.add("hidden"); }); }
+      if ($("#screen-game").classList.contains("active") && !combat && st) {
+        const btns = $$("#choice-list .choice-btn:not([disabled])");
+        if (/^[1-9]$/.test(e.key) && btns[+e.key - 1]) btns[+e.key - 1].click();
+        else if (e.key === "Enter" && !$("#btn-continue-result").classList.contains("hidden")) $("#btn-continue-result").click();
+      }
+    });
+
+    // 첫 상호작용에 오디오 잠금 해제
+    document.addEventListener("pointerdown", () => { if (prefs.bgm) audio.play(audio.current); }, { once: true });
+  }
+
+  function updateBgmButtons() {
+    const label = prefs.bgm ? "🎵" : "🔇";
+    const t = $("#btn-title-bgm"); if (t) t.textContent = prefs.bgm ? "🎵 BGM ON" : "🔇 BGM OFF";
+    const g = $("#btn-bgm"); if (g) g.innerHTML = `${label}<span>BGM</span>`;
+    const m = $("#menu-bgm"); if (m) m.textContent = prefs.bgm ? "🔇 BGM 끄기" : "🎵 BGM 켜기";
+  }
+
+  /* ───────────── PWA ───────────── */
+  function registerSW() {
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+  }
+
+  /* ───────────── 스토리 검증 유틸 ───────────── */
+  window.validateStory = function () {
+    const errs = []; const scenes = STORY.scenes;
+    const ids = new Set(Object.keys(scenes));
+    const seen = new Set(); const q = [STORY.meta.startScene]; const endingsReach = new Set();
+    while (q.length) {
+      const id = q.shift(); if (seen.has(id)) continue;
+      const sc = scenes[id];
+      if (!sc) { errs.push("missing scene: " + id); continue; }
+      seen.add(id);
+      if (sc.endingId) { endingsReach.add(sc.endingId); if (!STORY.endings[sc.endingId]) errs.push("unknown endingId " + sc.endingId); continue; }
+      if (!sc.choices || !sc.choices.length) { errs.push("no choices: " + id); continue; }
+      if (!sc.sponsorChoices && !sc.choices.some((c) => !c.req)) errs.push("no unconditional choice: " + id);
+      sc.choices.forEach((c, i) => {
+        const tag = `${id}[${i}]`;
+        if (c.next) { if (!ids.has(c.next)) errs.push(`${tag} next missing: ${c.next}`); else q.push(c.next); }
+        if (c.combat) { const e = STORY.enemies[c.combat]; if (!e) errs.push(`${tag} enemy missing: ${c.combat}`); else { q.push(e.winNext); q.push(e.loseNext); } }
+        if (c.ending) { if (!STORY.endings[c.ending]) errs.push(`${tag} ending missing: ${c.ending}`); }
+        if (c.sponsor && !STORY.constellations[c.sponsor]) errs.push(`${tag} sponsor missing: ${c.sponsor}`);
+        if (c.fx && c.fx.skills) c.fx.skills.forEach((s) => { if (!STORY.skills[s]) errs.push(`${tag} skill missing: ${s}`); });
+        if (c.fx && c.fx.items) Object.keys(c.fx.items).forEach((n) => { if (!STORY.items[n] && !/각본 파편|펜|빈 페이지|가면의 조각/.test(n)) errs.push(`${tag} item missing: ${n}`); });
+      });
+    }
+    Object.entries(STORY.enemies).forEach(([k, e]) => {
+      if (!ids.has(e.winNext)) errs.push(`enemy ${k} winNext missing: ${e.winNext}`);
+      if (!ids.has(e.loseNext)) errs.push(`enemy ${k} loseNext missing: ${e.loseNext}`);
+      if (!ids.has("e_" + k)) { /* noop */ }
+    });
+    STORY.endingOrder.forEach((e) => { if (!scenes[e]) errs.push("ending scene missing: " + e); if (!endingsReach.has(e)) errs.push("ending unreachable: " + e); });
+    const unreach = [...ids].filter((id) => !seen.has(id));
+    if (unreach.length) errs.push("unreachable scenes: " + unreach.join(", "));
+    return { scenes: ids.size, reachable: seen.size, endingsReachable: [...endingsReach], errors: errs };
+  };
+
+  /* ───────────── 부트 ───────────── */
+  function boot() {
+    archive = loadArchive();
+    prefs = loadPrefs();
+    audio.init();
+    bind();
+    updateBgmButtons();
+    const s = readSave();
+    hasSave = !!s;
+    if (hasSave) { const a = STORY.acts[s.act - 1] || STORY.acts[0]; $("#btn-continue").classList.remove("hidden"); $("#btn-continue").textContent = `▶ 이어하기 — ${a.sub} ${a.name}`; }
+    updateTitleProgress();
+    showScreen("screen-title");
+    registerSW();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+
+})();
