@@ -927,7 +927,7 @@ window.BJJ_DATA = {
     { term: '마운트', en: 'Mount', def: '상대 몸통 위에 올라타는 최상위 포지션. IBJJF 4점.' },
     { term: '백 컨트롤', en: 'Back Control', def: '상대 등 뒤에서 후크와 시트벨트로 통제하는 포지션. IBJJF 4점.' },
     { term: '니온벨리', en: 'Knee on Belly', def: '무릎으로 상대 복부·갈비뼈를 누르는 압박 포지션. IBJJF 2점.' },
-    { term: '터틀', en: 'Turtle', def: '무릎과 손으로 바닥을 짚고 등의 목을 보호하는 방어 자세.' },
+    { term: '터틀', en: 'Turtle', def: '무릎과 손으로 바닥을 짚고 등과 목을 보호하는 방어 자세.' },
     { term: '리어네이키드 초크 (RNC)', en: 'Rear Naked Choke', def: '등 뒤에서 팔로 목을 감아 조르는 대표 초크.' },
     { term: '암바', en: 'Armbar', def: '상대 팔꿈치를 내 엉덩이 위에 대고 팔을 펴서 꺾는 관절기.' },
     { term: '트라이앵글 초크', en: 'Triangle Choke', def: '다리로 상대 목과 한쪽 팔을 삼각형으로 감아 조르는 초크.' },

@@ -52,6 +52,14 @@ body {
   overflow-x: hidden;
 }
 body.modal-open { overflow: hidden; }
+body { scrollbar-color: #3A4356 #0A0C10; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #0A0C10; }
+::-webkit-scrollbar-thumb { background: #333B4C; border-radius: 999px; border: 2px solid #0A0C10; }
+.modal-body { scrollbar-color: #3A4356 transparent; }
+.modal-body::-webkit-scrollbar { width: 8px; }
+.modal-body::-webkit-scrollbar-track { background: transparent; }
+.modal-body::-webkit-scrollbar-thumb { background: #3A4356; border: 2px solid #131720; }
 [hidden] { display: none !important; }
 a { color: inherit; }
 
@@ -562,6 +570,11 @@ a { color: inherit; }
   background: linear-gradient(145deg, #232938, #161A23); border: 1px solid var(--line-strong);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
 }
+.result-emblem.emblem-white { background: linear-gradient(145deg, #F4F6FA, #B9C2D0); color: #0B0D12; }
+.result-emblem.emblem-blue { background: linear-gradient(145deg, #3B82F6, #1D4ED8); }
+.result-emblem.emblem-purple { background: linear-gradient(145deg, #A78BFA, #6D28D9); }
+.result-emblem.emblem-brown { background: linear-gradient(145deg, #A97142, #5C3317); }
+.result-emblem.emblem-black { background: linear-gradient(145deg, #2B2F3A, #0B0D12); border-color: var(--gold); }
 .result-title { margin: 0 0 4px; font-size: clamp(26px, 5vw, 36px); font-weight: 900; letter-spacing: -0.04em; line-height: 1.15; }
 .result-sub { margin: 0 0 10px; font-size: 14px; color: var(--muted); font-weight: 600; }
 .result-score { margin: 0 0 14px; font-size: 44px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.1; color: var(--coral-strong); }

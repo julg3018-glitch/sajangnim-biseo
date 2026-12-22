@@ -85,8 +85,10 @@
       if (panel) panel.hidden = t !== tab;
     });
     if (opts && opts.scroll !== false) {
-      const y = $('.tabbar').getBoundingClientRect().bottom + window.scrollY;
-      window.scrollTo({ top: Math.max(0, y - 1), behavior: 'auto' });
+      const panel = $('#panel-' + tab);
+      const stickyBottom = $('.tabbar').getBoundingClientRect().bottom;
+      const pTop = panel.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top: Math.max(0, pTop - stickyBottom + 4), behavior: 'auto' });
     }
     try {
       history.replaceState(null, '', '#' + tab);
@@ -528,11 +530,11 @@
   }
 
   function computeTier(score) {
-    return score >= 9 ? { key: 'black', name: '블랙벨트', icon: '⬛', title: '블랙벨트 — 룰 마스터!', desc: 'IBJJF 점수·페널티·기술 원리를 완벽에 가깝게 꿰고 있어요. 이제 매트 위에서 직접 보여줄 차례입니다.' }
-      : score >= 7 ? { key: 'brown', name: '브라운벨트', icon: '🟫', title: '브라운벨트 — 룰까지 꿰고 있어요', desc: '경기 흐름과 점수 체계를 잘 이해하고 있어요. 3초 룰과 페널티 누적만 한 번 더 확인하면 블랙벨트!' }
-      : score >= 5 ? { key: 'purple', name: '퍼플벨트', icon: '🟪', title: '퍼플벨트 — 중급자 눈이 열렸어요', desc: '기본 점수표는 확실히 잡았어요. 어드밴티지·금지 기술·연속 점수 규칙을 도감에서 복습해 보세요.' }
-      : score >= 3 ? { key: 'blue', name: '블루벨트', icon: '🟦', title: '블루벨트 — 기본기는 충실해요', desc: '기본 용어와 점수 감각이 잡혀가고 있어요. 틀린 문제의 해설을 다시 읽고 도감에서 해당 기술을 찾아보세요.' }
-      : { key: 'white', name: '화이트벨트', icon: '⬜', title: '화이트벨트 — 이제 막 매트에 발을 디뎠어요', desc: '괜찮아요! 점수표와 용어만 익혀도 금방 올라갑니다. 도감의 화이트벨트 기술부터 하나씩 훑어보세요.' };
+    return score >= 9 ? { key: 'black', name: '블랙벨트', icon: '🥋', title: '룰 마스터!', desc: 'IBJJF 점수·페널티·기술 원리를 완벽에 가깝게 꿰고 있어요. 이제 매트 위에서 직접 보여줄 차례입니다.' }
+      : score >= 7 ? { key: 'brown', name: '브라운벨트', icon: '🥋', title: '룰까지 꿰고 있어요', desc: '경기 흐름과 점수 체계를 잘 이해하고 있어요. 3초 룰과 페널티 누적만 한 번 더 확인하면 블랙벨트!' }
+      : score >= 5 ? { key: 'purple', name: '퍼플벨트', icon: '🥋', title: '중급자 눈이 열렸어요', desc: '기본 점수표는 확실히 잡았어요. 어드밴티지·금지 기술·연속 점수 규칙을 도감에서 복습해 보세요.' }
+      : score >= 3 ? { key: 'blue', name: '블루벨트', icon: '🥋', title: '기본기는 충실해요', desc: '기본 용어와 점수 감각이 잡혀가고 있어요. 틀린 문제의 해설을 다시 읽고 도감에서 해당 기술을 찾아보세요.' }
+      : { key: 'white', name: '화이트벨트', icon: '🥋', title: '이제 막 매트에 발을 디뎠어요', desc: '괜찮아요! 점수표와 용어만 익혀도 금방 올라갑니다. 도감의 화이트벨트 기술부터 하나씩 훑어보세요.' };
   }
 
   function updateBestLabels() {
@@ -649,7 +651,7 @@
     quizStage.innerHTML =
       '<div class="result-card' + (tier.key === 'black' || tier.key === 'brown' ? ' gold' : '') + '">' +
         '<p class="result-kicker">IBJJF RULE QUIZ RESULT</p>' +
-        '<div class="result-emblem" aria-hidden="true">' + tier.icon + '</div>' +
+        '<div class="result-emblem emblem-' + tier.key + '" aria-hidden="true">' + tier.icon + '</div>' +
         '<h3 class="result-title">' + esc(tier.name) + '</h3>' +
         '<p class="result-sub">' + esc(tier.title) + '</p>' +
         '<p class="result-score">' + quiz.score + ' / ' + total + '<span> 정답</span></p>' +
