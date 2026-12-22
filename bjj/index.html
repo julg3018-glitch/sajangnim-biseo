@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>🥋 주짓수 기술·포지션 도감 &amp; 퀴즈 — 초보자용 BJJ 가이드 | 사장님 비서</title>
+  <meta name="description" content="브라질리언 주짓수(BJJ) 초보자를 위한 기술 도감 63선, 포지션 흐름 맵, IBJJF 점수표·용어 사전, 그리고 내 주짓수 스타일을 알려주는 바이럴 퀴즈까지 무료로." />
+  <meta property="og:title" content="🥋 주짓수 기술·포지션 도감 &amp; 퀴즈" />
+  <meta property="og:description" content="가드·패스·스윕·서브미션 63개 기술 도감 + 포지션 흐름 맵 + 내 주짓수 스타일 테스트. 초보자용 BJJ 필드 가이드." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://julg3018-glitch.github.io/sajangnim-biseo/bjj/" />
+  <meta property="og:image" content="https://julg3018-glitch.github.io/sajangnim-biseo/bjj/assets/hero.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0B0D12" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23FF4D3D'/%3E%3Ctext x='50' y='72' font-size='60' text-anchor='middle'%3E%F0%9F%A5%8B%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="BJJ 도감 홈">
+        <span class="brand-mark" aria-hidden="true">🥋</span>
+        <span class="brand-text">BJJ 도감<small>사장님 비서</small></span>
+      </a>
+      <nav class="top-links" aria-label="바로가기">
+        <a class="top-link" href="https://julg3018-glitch.github.io/sajangnim-biseo/" target="_blank" rel="noopener">사장님 비서 웹툴 허브 ↗</a>
+        <button class="btn btn-small btn-primary" type="button" data-goto="quiz" id="topQuizBtn">퀴즈 도전</button>
+      </nav>
+    </div>
+  </header>
+
+  <nav class="tabbar" aria-label="주요 메뉴">
+    <div class="tabbar-inner" role="tablist" aria-label="콘텐츠 탭">
+      <button class="tab is-active" role="tab" aria-selected="true" data-tab="dex" id="tab-dex" aria-controls="panel-dex" type="button">
+        <span class="tab-ic" aria-hidden="true">📚</span><span>기술 도감</span>
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="map" id="tab-map" aria-controls="panel-map" type="button">
+        <span class="tab-ic" aria-hidden="true">🗺️</span><span>포지션 맵</span>
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="quiz" id="tab-quiz" aria-controls="panel-quiz" type="button">
+        <span class="tab-ic" aria-hidden="true">🎯</span><span>퀴즈</span>
+      </button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="ref" id="tab-ref" aria-controls="panel-ref" type="button">
+        <span class="tab-ic" aria-hidden="true">📊</span><span>점수·용어</span>
+      </button>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="top">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span>BJJ FIELD GUIDE · 초보자용</p>
+          <h1>주짓수,<br /><span class="hl">한눈에 도감</span>으로<br />배운다.</h1>
+          <p class="hero-sub">가드·패스·스윕·서브미션 <strong>63개 기술</strong>을 검색하고, 포지션 흐름을 잡고, 내 주짓수 스타일까지 알아보는 초보자용 필드 가이드.</p>
+          <div class="hero-cta">
+            <button class="btn btn-primary btn-lg" type="button" data-goto="dex" id="heroDexBtn">기술 도감 열기 <span aria-hidden="true">→</span></button>
+            <button class="btn btn-ghost btn-lg" type="button" data-goto="quiz" id="heroQuizBtn">내 스타일 테스트 🥋</button>
+          </div>
+          <dl class="hero-stats">
+            <div><dt>핵심 기술</dt><dd>63<span>개</span></dd></div>
+            <div><dt>서브미션</dt><dd>19<span>개</span></dd></div>
+            <div><dt>필수 용어</dt><dd>30<span>+</span></dd></div>
+            <div><dt>퀴즈</dt><dd>10<span>문항</span></dd></div>
+          </dl>
+        </div>
+        <div class="hero-visual">
+          <figure class="hero-card">
+            <picture>
+              <source srcset="assets/hero.webp" type="image/webp" />
+              <img src="assets/hero.jpg" alt="도복을 입은 두 주짓수 선수가 매트 위에서 가드 스윕을 하는 역동적인 일러스트" width="1344" height="756" />
+            </picture>
+            <figcaption class="hero-tag">
+              <span class="hero-tag-k">오늘의 한 수</span>
+              <span class="hero-tag-v">클로즈드 가드 → 시저 스윕 → 마운트</span>
+            </figcaption>
+          </figure>
+          <div class="hero-chip hero-chip-a" aria-hidden="true"><span>가드 패스</span><b>3점</b></div>
+          <div class="hero-chip hero-chip-b" aria-hidden="true"><span>마운트</span><b>4점</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB: DEX ============ -->
+    <section class="panel" id="panel-dex" role="tabpanel" aria-labelledby="tab-dex">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-num">01 / TECHNIQUE DEX</p>
+          <h2>기술 도감</h2>
+          <p class="section-desc">화이트벨트 필수기에서 블루·퍼플 핵심 기술까지. 카드를 누르면 핵심 포인트·IBJJF 점수·주의사항·연계기가 펼쳐집니다.</p>
+        </div>
+
+        <div class="search-wrap">
+          <span class="search-ic" aria-hidden="true">🔍</span>
+          <input type="search" id="dexSearch" class="search-input" placeholder="기술 이름·영문·키워드 검색 (예: 트라이앵글, 패스, 백)" aria-label="기술 검색" autocomplete="off" />
+          <button type="button" class="search-clear" id="dexClear" aria-label="검색어 지우기" hidden>✕</button>
+        </div>
+
+        <div class="filters" id="dexFilters">
+          <div class="filter-row">
+            <span class="filter-label">분류</span>
+            <div class="chips" data-filter="cat" role="group" aria-label="카테고리 필터"></div>
+          </div>
+          <div class="filter-row">
+            <span class="filter-label">난이도</span>
+            <div class="chips" data-filter="level" role="group" aria-label="난이도 필터"></div>
+          </div>
+          <div class="filter-row">
+            <span class="filter-label">복장</span>
+            <div class="chips" data-filter="mode" role="group" aria-label="복장 필터"></div>
+            <button type="button" class="fav-toggle" id="favToggle" aria-pressed="false"><span aria-hidden="true">★</span> 즐겨찾기만</button>
+          </div>
+        </div>
+
+        <div class="result-bar">
+          <p id="dexCount" class="result-count" aria-live="polite"></p>
+          <button type="button" class="text-btn" id="dexReset" hidden>필터 초기화</button>
+        </div>
+
+        <div class="tech-grid" id="techGrid"></div>
+        <div class="empty" id="dexEmpty" hidden>
+          <p class="empty-ic" aria-hidden="true">🥋</p>
+          <p class="empty-title">조건에 맞는 기술이 없어요.</p>
+          <p class="empty-sub">검색어를 바꾸거나 필터를 초기화해 보세요.</p>
+          <button class="btn btn-ghost" type="button" id="emptyReset">필터 초기화</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB: MAP ============ -->
+    <section class="panel" id="panel-map" role="tabpanel" aria-labelledby="tab-map" hidden>
+      <div class="container">
+        <div class="section-head">
+          <p class="section-num">02 / POSITION FLOW MAP</p>
+          <h2>포지션 흐름 맵</h2>
+          <p class="section-desc">서 있는 순간부터 서브미션까지, 주짓수 한 판의 큰 그림. 각 단계에서 누가 유리한지, 무엇을 노려야 하는지 한눈에 정리했습니다.</p>
+        </div>
+
+        <ol class="flow" id="flowMap" aria-label="주짓수 포지션 흐름"></ol>
+
+        <div class="map-legend">
+          <span class="legend-item"><i class="dot dot-top"></i>상위(탑)이 유리</span>
+          <span class="legend-item"><i class="dot dot-bot"></i>하위(바텀)이 유리</span>
+          <span class="legend-item"><i class="dot dot-even"></i>팽팽한 승부</span>
+          <span class="legend-note">※ IBJJF 성인 규정 기준</span>
+        </div>
+
+        <div class="pos-grid" id="posGrid"></div>
+
+        <div class="tip-banner">
+          <span class="tip-ic" aria-hidden="true">💡</span>
+          <p><strong>포지션을 외우는 순서:</strong> ① 가드에서 스윕·서브미션 → ② 가드 패스로 사이드 → ③ 마운트/백 → ④ 서브미션. 각 카드의 <em>주요 기술</em> 칩을 누르면 도감 상세로 이어집니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB: QUIZ ============ -->
+    <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+      <div class="container">
+        <div class="section-head">
+          <p class="section-num">03 / QUIZ</p>
+          <h2>주짓수 퀴즈</h2>
+          <p class="section-desc">IBJJF 룰·기술 상식 퀴즈로 내 벨트를 확인하거나, 7문항 테스트로 내 주짓수 플레이 스타일을 알아보세요. 결과는 단톡방·인스타에 바로 공유!</p>
+        </div>
+
+        <!-- mode select -->
+        <div id="quizHome">
+          <div class="quiz-modes">
+            <article class="quiz-mode-card qm-knowledge">
+              <div class="qm-top">
+                <span class="qm-ic" aria-hidden="true">📜</span>
+                <div>
+                  <p class="qm-kicker">MODE A · 10문항 랜덤</p>
+                  <h3>IBJJF 룰·기술 상식 퀴즈</h3>
+                </div>
+              </div>
+              <p class="qm-desc">테이크다운 2점? 가드 패스 3점? IBJJF 점수·페널티·기술 원리를 10문제로 점검하고 <strong>화이트~블랙벨트 등급 카드</strong>를 받아보세요.</p>
+              <ul class="qm-points">
+                <li>문제마다 즉시 해설</li>
+                <li>점수별 벨트 등급 + 공유 텍스트</li>
+              </ul>
+              <div class="qm-foot">
+                <p class="qm-best" id="knowledgeBest"></p>
+                <button class="btn btn-primary" type="button" id="startKnowledge" data-quiz="knowledge">도전하기 <span aria-hidden="true">→</span></button>
+              </div>
+            </article>
+
+            <article class="quiz-mode-card qm-style">
+              <div class="qm-top">
+                <span class="qm-ic" aria-hidden="true">🎭</span>
+                <div>
+                  <p class="qm-kicker">MODE B · 7문항</p>
+                  <h3>내 주짓수 플레이 스타일 테스트</h3>
+                </div>
+              </div>
+              <p class="qm-desc">가드 플레이어? 탑 압박러? 백테이커? 서브미션 헌터? 평소 끌리는 선택 7가지만 고르면 <strong>내 스타일 유형 + 시그니처 기술</strong>이 나옵니다.</p>
+              <ul class="qm-points">
+                <li>4가지 스타일 유형 카드</li>
+                <li>추천 시그니처 기술 3선</li>
+              </ul>
+              <div class="qm-foot">
+                <p class="qm-best" id="styleBest"></p>
+                <button class="btn btn-gold" type="button" id="startStyle" data-quiz="style">테스트 시작 <span aria-hidden="true">→</span></button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- quiz play / result -->
+        <div id="quizStage" hidden></div>
+      </div>
+    </section>
+
+    <!-- ============ TAB: REF ============ -->
+    <section class="panel" id="panel-ref" role="tabpanel" aria-labelledby="tab-ref" hidden>
+      <div class="container">
+        <div class="section-head">
+          <p class="section-num">04 / SCORE &amp; GLOSSARY</p>
+          <h2>IBJJF 점수표 &amp; 용어 사전</h2>
+          <p class="section-desc">경기 점수 체계를 알면 내 주짓수가 정리됩니다. 점수표·페널티·경기 시간과 초보자 필수 용어를 한 곳에 모았습니다.</p>
+        </div>
+
+        <div class="ref-grid">
+          <section class="ref-card" aria-labelledby="scoreTitle">
+            <header class="ref-head">
+              <h3 id="scoreTitle">IBJJF 점수표</h3>
+              <span class="ref-badge">성인 · 룰북 v6.1 (2024.6)</span>
+            </header>
+            <div class="table-wrap">
+              <table class="score-table">
+                <thead>
+                  <tr><th scope="col">동작·포지션</th><th scope="col">점수</th><th scope="col">인정 조건</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>테이크다운</td><td><span class="pt pt-2">2점</span></td><td>서서 상대를 바닥에 넘어뜨리고 상위 통제 3초</td></tr>
+                  <tr><td>스윕</td><td><span class="pt pt-2">2점</span></td><td>가드·하프에서 상대를 뒤집고 상위 유지 3초</td></tr>
+                  <tr><td>니온벨리</td><td><span class="pt pt-2">2점</span></td><td>무릎을 복부에 대고 반대 발이 바닥, 3초</td></tr>
+                  <tr><td>가드 패스</td><td><span class="pt pt-3">3점</span></td><td>다리를 넘어 사이드·노스사우스 통제 3초</td></tr>
+                  <tr><td>마운트</td><td><span class="pt pt-4">4점</span></td><td>하프가드 없이 상대 몸통 위에서 3초</td></tr>
+                  <tr><td>백 컨트롤</td><td><span class="pt pt-4">4점</span></td><td>양 뒤꿈치를 허벅지 안쪽에, 다리 교차 없이 3초</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul class="score-notes">
+              <li><strong>3초 룰:</strong> 모든 점수 포지션은 3초 이상 안정적으로 유지해야 인정됩니다. 못 버티면 <em>어드밴티지</em>가 될 수 있습니다.</li>
+              <li><strong>연속 점수:</strong> 가드 패스(3) 직후 마운트(4)까지 가면 합계 7점처럼 이어서 쌓입니다.</li>
+              <li><strong>리버설:</strong> 스윕이 아닌 단순 역전(마운트에서 업아 등)은 점수 없음.</li>
+              <li><strong>보디 트라이앵글·다리 교차·한쪽 후크만</strong> 등은 백 컨트롤 4점 대신 어드밴티지.</li>
+              <li><strong>50/50 가드</strong>에서 시작해 끝난 스윕은 점수 없음.</li>
+            </ul>
+          </section>
+
+          <section class="ref-card" aria-labelledby="etcTitle">
+            <header class="ref-head">
+              <h3 id="etcTitle">어드밴티지 · 페널티 · 경기 시간</h3>
+            </header>
+            <div class="mini-block">
+              <h4>어드밴티지 <span class="mini-tag">ADV</span></h4>
+              <p>점수 포지션에 거의 도달했거나 서브미션으로 상대를 위험에 빠뜨린 경우에 주어지는 보조 점수. <strong>점수가 동점이면 어드밴티지가 많은 선수가 승리</strong>하고, 그것도 같으면 심판 판정.</p>
+            </div>
+            <div class="mini-block">
+              <h4>페널티 누적 <span class="mini-tag warn">v6.1</span></h4>
+              <ol class="penalty-ladder">
+                <li><span>1차</span>기록만 (상대 점수 없음)</li>
+                <li><span>2차</span>상대에게 어드밴티지 1개</li>
+                <li><span>3차</span>상대에게 2점</li>
+                <li class="danger"><span>4차</span>실격 (DQ)</li>
+              </ol>
+              <p class="mini-note">스톨링(소극적 경기)과 일반 반칙은 같은 누적에 합산됩니다. 고의적 슬램·금지 기술은 즉시 실격(severe foul).</p>
+            </div>
+            <div class="mini-block">
+              <h4>성인 경기 시간</h4>
+              <ul class="time-list">
+                <li><span>화이트</span><b>5분</b></li>
+                <li><span>블루</span><b>6분</b></li>
+                <li><span>퍼플</span><b>7분</b></li>
+                <li><span>브라운</span><b>8분</b></li>
+                <li><span>블랙</span><b>10분</b></li>
+              </ul>
+            </div>
+            <div class="rule-alert">
+              <p class="rule-alert-title">⚠️ 2027년 1월 1일 룰 변경 예고</p>
+              <p>IBJJF 2027 룰부터 <strong>성인 화이트벨트·청소년(16~17세)의 스트레이트 앤클락이 금지</strong>됩니다. 블루·퍼플 벨트는 스트레이트 풋락에서 공격받지 않는 발 방향으로 도는 것이 허용됩니다. (현재 적용 룰북 v6.1: 성인 화이트벨트 스트레이트 앤클락 허용)</p>
+            </div>
+            <div class="mini-block">
+              <h4>벨트별 금지 기술 요약 <span class="mini-tag">성인</span></h4>
+              <ul class="legal-list">
+                <li><span class="ok">허용</span> 암바·키무라·아메리카나·오모플라타, 일반 초크, 스트레이트 앤클락(화이트 허용, 2027년부터 금지)</li>
+                <li><span class="no">금지</span> 힐훅·무릎 비틀기(기), 니바·토홀드·캘프 슬라이서(블루·퍼플 이하), 리핑(기 전 벨트)</li>
+                <li><span class="no">실격</span> 슬램, 금지 기술 사용, 심한 반칙</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <section class="ref-card glossary-card" aria-labelledby="glossaryTitle">
+          <header class="ref-head">
+            <h3 id="glossaryTitle">필수 용어 사전</h3>
+            <span class="ref-badge" id="glossaryCount"></span>
+          </header>
+          <div class="search-wrap search-wrap-small">
+            <span class="search-ic" aria-hidden="true">🔍</span>
+            <input type="search" id="glossarySearch" class="search-input" placeholder="용어 검색 (예: 가드, 스윕, 어드밴티지)" aria-label="용어 검색" autocomplete="off" />
+          </div>
+          <div class="glossary-grid" id="glossaryGrid"></div>
+          <p class="empty-sub" id="glossaryEmpty" hidden>해당하는 용어가 없어요. 다른 검색어로 찾아보세요.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="foot-disclaimer">
+        <p class="foot-title">🥋 안전 안내 &amp; 면책</p>
+        <p>주짓수는 관절·목 부상 위험이 있는 격투기입니다. 모든 기술은 <strong>자격 있는 지도자·코치의 지도 아래</strong> 안전한 매트에서 단계적으로 연습하세요. 상대가 탭하면 즉시 멈추고, 통증이 있으면 무리하지 마세요. 본 사이트의 내용은 일반 정보 제공용이며 공식 경기 규정은 주최 기관(IBJJF 등)의 최신 룰북과 대회 규정을 확인하세요. 본 사이트는 IBJJF와 무관합니다.</p>
+      </div>
+      <div class="foot-bottom">
+        <div class="foot-brand">
+          <span class="brand-mark" aria-hidden="true">🥋</span>
+          <div>
+            <p class="foot-name">BJJ 도감 — 주짓수 기술·포지션 가이드 &amp; 퀴즈</p>
+            <p class="foot-sub">사장님 비서 무료 웹툴 중 하나 · 문의 <a href="mailto:julg489@naver.com">julg489@naver.com</a></p>
+          </div>
+        </div>
+        <div class="foot-links">
+          <a class="btn btn-ghost btn-small" href="https://julg3018-glitch.github.io/sajangnim-biseo/" target="_blank" rel="noopener">사장님 비서 웹툴 허브 ↗</a>
+          <a class="btn btn-ghost btn-small" href="mailto:julg489@naver.com">문의 메일 ✉</a>
+        </div>
+      </div>
+      <p class="foot-copy">© 2026 사장님 비서 · 무료로 즐기고 필요한 사람에게 공유하세요.</p>
+    </div>
+  </footer>
+
+  <!-- ============ MODAL ============ -->
+  <div class="modal" id="techModal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <div class="modal-head">
+        <div class="modal-head-text">
+          <p class="modal-kicker" id="modalKicker"></p>
+          <h2 class="modal-title" id="modalTitle"></h2>
+          <p class="modal-en" id="modalEn"></p>
+        </div>
+        <button type="button" class="icon-btn modal-close" data-close-modal aria-label="상세 닫기">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-fav" id="modalFavBtn" aria-pressed="false"><span aria-hidden="true">★</span> <span id="modalFavLabel">즐겨찾기</span></button>
+        <button type="button" class="btn btn-primary" data-close-modal>닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
