@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>그림자 각성 v6.0 — 대형 UI 리뉴얼 (상점·길드·랭킹·자동공격·BGM)</title>
+  <title>그림자 각성 v7.0 — 소환레벨 확률업·AI 헌터 마을·7등급 가챠·BGM</title>
   <meta name="description" content="에픽 BGM, 주인공 vs 보스 실시간 공방, 7등급 21종 도감 뽑기, 확률표, 길드, 랭킹, 상점 데모, 6장 스토리까지 갖춘 방치형 헌터 RPG!" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -62,6 +62,14 @@
     .cd-overlay { position:absolute; inset:0; background:rgba(0,0,0,0.74); display:flex; align-items:center; justify-content:center; font-weight:900; font-size:14px; color:var(--gold); }
 
     .tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:10px; }
+    .village-map { position:relative; height:190px; background:radial-gradient(circle at 50% 45%,#1B2A4A 0%,#0B1222 100%); border:1.5px solid var(--blue); border-radius:14px; overflow:hidden; margin-bottom:8px; }
+    .v-prop { position:absolute; font-size:11px; color:rgba(226,232,240,0.72); font-weight:700; pointer-events:none; }
+    .npc { position:absolute; transform:translate(-50%,-50%); transition:left 1.8s ease,top 1.8s ease; text-align:center; font-size:20px; cursor:pointer; z-index:2; }
+    .npc span { display:block; font-size:9px; font-weight:800; color:#E2E8F0; background:rgba(0,0,0,0.65); padding:1px 4px; border-radius:5px; white-space:nowrap; }
+    .npc-bub { position:absolute; bottom:100%; left:50%; transform:translateX(-50%); background:#fff; color:#0F172A; font-size:9.5px; font-weight:700; padding:3px 6px; border-radius:8px; white-space:nowrap; margin-bottom:3px; box-shadow:0 4px 12px rgba(0,0,0,0.45); max-width:130px; overflow:hidden; text-overflow:ellipsis; }
+    .v-log { max-height:110px; overflow-y:auto; background:rgba(255,255,255,0.04); border-radius:10px; padding:7px 9px; font-size:11px; line-height:1.55; margin-bottom:7px; }
+    .v-input { display:flex; gap:6px; }
+    .v-input input { flex:1; border:1px solid var(--line); background:var(--panel2); color:#fff; border-radius:9px; padding:8px 10px; font-family:inherit; font-size:12px; outline:none; }
     .tab { border:1.5px solid var(--line); background:#131B31; color:#E2E8F0; font-family:inherit; font-weight:800; font-size:12.5px; padding:11px 6px; border-radius:12px; cursor:pointer; }
     .tab.active { color:#05111F; border-color:var(--gold); background:linear-gradient(135deg,#FACC15,#38BDF8); box-shadow:0 0 14px rgba(56,189,248,0.45); }
     .action-row { display:grid; grid-template-columns:1fr auto auto; gap:6px; margin-top:8px; }
@@ -199,18 +207,18 @@
     <div class="tabs">
       <button class="tab active" data-t="equip">🛡️ 장비</button>
       <button class="tab" data-t="gacha">💎 뽑기</button>
+      <button class="tab" data-t="village">🏘️ 마을</button>
       <button class="tab" data-t="shop">🛒 상점</button>
       <button class="tab" data-t="comm">🏆 길드·랭킹</button>
-      <button class="tab" data-t="stat">📊 스탯·강화</button>
-      <button class="tab" data-t="shadow">🌑 그림자군단</button>
+      <button class="tab" data-t="stat">📊 스탯·군단</button>
     </div>
 
     <div class="panel active" id="p-equip"></div>
     <div class="panel" id="p-gacha"></div>
-    <div class="panel" id="p-stat"></div>
-    <div class="panel" id="p-shadow"></div>
+    <div class="panel" id="p-village"></div>
     <div class="panel" id="p-shop"></div>
     <div class="panel" id="p-comm"></div>
+    <div class="panel" id="p-stat"></div>
 
     <div class="foot">그림자 각성 v5.0 · 오리지널 IP · 상점/랭킹은 데모(실제 결제·서버 저장 없음) · <a href="../" style="color:var(--blue);">허브로</a></div>
   </div>
@@ -253,7 +261,7 @@
       <button class="btn-sm btn-gem" id="gmGemBtn" type="button">💎 마석 +99,999 충전</button>
       <button class="btn-sm btn-purple" id="gmGoldBtn" type="button">💰 골드 +999,999 충전</button>
       <button class="btn-sm" id="gmLvBtn" type="button">⚡ 레벨 +5 (+15 SP)</button>
-      <button class="btn-sm btn-red" id="gmUnlockStory" type="button">📖 스토리 전 6장 해금</button>
+      <button class="btn-sm btn-red" id="gmUnlockStory" type="button">📖 스토리 전 26장 (1~1,000층) 해금</button>
       <button class="btn-sm" style="background:#334155;color:#fff;" onclick="closeModal('gmModal')">닫기</button>
     </div>
   </div></div>
@@ -331,12 +339,32 @@
     ];
 
     const STORY = [
-      {req:1,title:"제1장 · 최하위 E급의 밤",speaker:"[SYSTEM · 각성 알림]",text:"0골드, 0마석. 가장 밑바닥 E급 헌터.\n쓰러진 당신 앞에 푸른 시스템 창이 열렸습니다.\n\n「성장 제한 해제. 지금부터 올라가세요.」"},
-      {req:2,title:"제2장 · 첫 반격, 살아남다",speaker:"나 (각성 헌터)",text:"몬스터도 반격한다. 방심하면 쓰러진다.\n하지만 내 칼끝엔 이제 빛이 깃든다."},
+      {req:1,title:"제1장 · 최하위 E급의 밤",speaker:"[SYSTEM]",text:"0골드, 0마석. 가장 밑바닥 E급 헌터.\n쓰러진 당신 앞에 푸른 시스템 창이 열렸습니다.\n「성장 제한 해제. 지금부터 1,000층까지 올라가세요.」"},
+      {req:2,title:"제2장 · 첫 반격",speaker:"나 (각성 헌터)",text:"몬스터도 반격한다. 방심하면 쓰러진다.\n하지만 내 칼끝엔 이제 빛이 깃든다."},
       {req:4,title:"제3장 · 붉은 경보, 보스 게이트",speaker:"헌터 협회",text:"D급 이상만 버틸 수 있는 붉은 게이트!\n장비와 장신구를 정비하고 12초 보스전에 도전하세요."},
-      {req:7,title:"제4장 · 그림자 군단",speaker:"그림자 각성자",text:"「일어나라.」\n쓰러진 적들이 이제 내 그림자가 되어 싸운다."},
-      {req:10,title:"제5장 · 차원 보스 카르간",speaker:"군주급 보스 · 카르간",text:"「하찮은 인간이 감히…」\n압도적인 암흑 오라가 아레나를 집어삼킨다."},
-      {req:15,title:"제6장 · 국가권력급의 탄생",speaker:"[SYSTEM · 최종 경지]",text:"세상의 모든 균열이 당신 앞에 침묵합니다.\nE급에서 시작해, 마침내 정점에 섰습니다."}
+      {req:7,title:"제4장 · 그림자 군단의 탄생",speaker:"그림자 각성자",text:"「일어나라.」\n쓰러진 적들이 이제 내 그림자가 되어 싸운다."},
+      {req:10,title:"제5장 · 차원 보스 카르간",speaker:"보스 · 카르간",text:"「하찮은 인간이 감히…」\n압도적인 암흑 오라가 아레나를 집어삼킨다."},
+      {req:15,title:"제6장 · [1부 완] C급 각성",speaker:"[SYSTEM]",text:"이제 시작에 불과합니다.\n더 깊은 2부 균열의 문이 열렸습니다."},
+      {req:20,title:"제7장 · 헌터 마을의 소문",speaker:"대장장이",text:"최근 광장에서 E급이 보스를 찢고 다닌다는 소문이 퍼졌다.\n모두 당신을 지켜보고 있다."},
+      {req:28,title:"제8장 · 소환 제단의 비밀",speaker:"심연 술사",text:"소환을 반복할수록 차원의 문이 넓어진다.\n더 높은 등급의 신화와 초월이 깨어나는 중이다."},
+      {req:38,title:"제9장 · 백호 길드장의 시험",speaker:"백호 길드장",text:"「네가 진짜라면 내 앞에서 살아남아 봐라.」\n진짜 S급들의 세계가 드러났다."},
+      {req:50,title:"제10장 · [2부 완] B급 돌파",speaker:"[SYSTEM]",text:"50층 돌파! 이제 그림자 기사단은 하나의 국가급 전력이 되었습니다."},
+      {req:70,title:"제11장 · 잊혀진 지하 신전",speaker:"고대 비석",text:"태초의 군주가 남긴 세 가지 인장 중 첫 번째가 발견됐다.\n그 힘은 인간의 상식을 초월한다."},
+      {req:95,title:"제12장 · 성좌의 시선",speaker:"하늘의 목소리",text:"「흥미롭군. 저 작은 필멸자를 주목하라.」\n성좌들이 당신의 전투를 관전하기 시작했다."},
+      {req:125,title:"제13장 · 붉은 달의 대침공",speaker:"헌터 연합 사령부",text:"전국 12개 S급 게이트가 동시 개방됐다!\n모든 길드가 당신의 명령만 기다린다."},
+      {req:160,title:"제14장 · 칠흑의 배신자",speaker:"검성 진호",text:"「힘을 너무 오래 다루면, 결국 괴물이 되는 법이지.」\n가장 믿었던 동료와의 피할 수 없는 결투."},
+      {req:200,title:"제15장 · [3부 완] S급 등극",speaker:"[SYSTEM]",text:"200층 달성! 전 세계 뉴스에 당신의 이름이 도배되었습니다.\n하지만 아직 절반도 오지 않았습니다."},
+      {req:250,title:"제16장 · 바다 건너 균열",speaker:"국제 헌터 청",text:"대양 한가운데 초대형 초월 게이트가 열렸다.\n이제 무대는 지구를 넘어선다."},
+      {req:310,title:"제17장 · 흑염룡의 둥지",speaker:"흑염룡 카르",text:"「내 비늘에 흠집이라도 낼 수 있다면 복종하겠다.」\n전설의 용을 그림자로 거두는 시련."},
+      {req:380,title:"제18장 · 시간의 회랑",speaker:"[SYSTEM]",text:"과거의 당신과 미래의 당신이 동시에 칼을 겨눈다.\n한계를 부수고 다음 차원으로 넘어가라."},
+      {req:450,title:"제19장 · 군주의 파편",speaker:"태초의 그림자",text:"「네가 사용하는 힘은 애초에 내 것이었다.」\n진정한 기원이 밝혀지기 시작했다."},
+      {req:520,title:"제20장 · [4부 완] 국가권력급",speaker:"[SYSTEM]",text:"520층! 인류 역사상 단 한 명뿐인 국가권력급 헌터의 탄생!"},
+      {req:600,title:"제21장 · 성좌 전쟁 개막",speaker:"전쟁의 성좌",text:"신들의 영역이 갈라지고 있다.\n이제 몬스터가 아니라 '신'을 베어야 할 시간."},
+      {req:680,title:"제22장 · 차원의 끝자락",speaker:"심연의 수호자",text:"이곳을 넘으면 되돌아갈 수 없다.\n그림자 군단 100만이 일제히 무릎을 꿇었다."},
+      {req:760,title:"제23장 · 영원의 왕좌",speaker:"차원 군주",text:"수만 년 동안 아무도 닿지 못한 옥좌가 모습을 드러냈다."},
+      {req:840,title:"제24장 · 마지막 결전의 전야",speaker:"나 (각성 헌터)",text:"「여기까지 오는 데 정말 길었군.」\n모든 장비·장신구·동료가 마지막 빛을 발한다."},
+      {req:920,title:"제25장 · 신들의 붕괴",speaker:"[SYSTEM]",text:"성좌들이 하나씩 침묵한다.\n당신의 검끝이 새로운 법칙을 새긴다."},
+      {req:1000,title:"제26장 · [대단원] 그림자의 주인",speaker:"[SYSTEM · 전설 달성]",text:"1,000층 완전 정복!\nE급 밑바닥 0원에서 시작한 소년이, 마침내 모든 차원의 군주가 되었습니다."}
     ];
     const RANKS = [{min:1,name:"E급"},{min:5,name:"D급"},{min:10,name:"C급"},{min:16,name:"B급"},{min:24,name:"A급"},{min:34,name:"S급"},{min:48,name:"국가권력급"}];
     const MON_NAMES = ["균열의 그림자 늑대","붉은 고블린 대장","심연의 집행자","고대 석상 수호자","흑염의 와이번","차원 균열의 군주"];
@@ -352,7 +380,7 @@
       lv:1, xp:0, gold:0, gems:0, sp:0, stage:1, maxStage:1, kills:0, clicks:0,
       str:1, vit:1, agi:1, luk:1, weapon:0, prestige:0, lastRank:"E급",
       gmInf:false, unlockedStory:1, autoBattle:false, guild:null, guildClaimed:false,
-      pity:{weapon:0,acc:0,comp:0}, owned:{}, eq:{weapon:null,acc:null,comp:null},
+      pity:{weapon:0,acc:0,comp:0}, summonLv:1, summonExp:0, owned:{}, eq:{weapon:null,acc:null,comp:null},
       shadows:{wolf:0,knight:0,mage:0,dragon:0}
     };
     let s = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || "{}"));
@@ -436,13 +464,43 @@
     document.getElementById("storyBtn").addEventListener("click",()=>openStory(Math.max(0,s.unlockedStory-1)));
     document.getElementById("stNextBtn").addEventListener("click",()=>{if(curStoryIdx+1<s.unlockedStory)openStory(curStoryIdx+1);else closeModal("storyModal");});
 
+    // Dynamic summon probabilities scaled by Summon Lv.1~10!
+    function getDynamicRates() {
+      const lv = Math.min(10, s.summonLv || 1);
+      const boost = lv - 1;
+      const g = Math.max(0.4, +(0.4 + boost * 0.45).toFixed(2));
+      const ch = Math.max(1.6, +(1.6 + boost * 1.1).toFixed(2));
+      const my = +(4 + boost * 1.6).toFixed(1);
+      const le = +(8 + boost * 2.1).toFixed(1);
+      const ep = +(15 + boost * 1.4).toFixed(1);
+      const ra = Math.max(10, +(27 - boost * 1.4).toFixed(1));
+      const co = Math.max(4, +(100 - (g+ch+my+le+ep+ra)).toFixed(2));
+      return [
+        {grade:"일반",rate:co},{grade:"희귀",rate:ra},{grade:"영웅",rate:ep},
+        {grade:"전설",rate:le},{grade:"신화",rate:my},{grade:"초월",rate:ch},{grade:"군주",rate:g}
+      ];
+    }
+    const summonNeed = () => (s.summonLv || 1) * 12;
+
     function rollOne(k){
       const b=BANNERS[k]; s.pity[k]=(s.pity[k]||0)+1;
+      s.summonExp = (s.summonExp || 0) + 1;
+      if (s.summonExp >= summonNeed() && (s.summonLv || 1) < 10) {
+        s.summonExp -= summonNeed(); s.summonLv = (s.summonLv || 1) + 1;
+        toast(`✨ 소환 레벨 UP! Lv.${s.summonLv} (고등급 확률 대폭 상승!)`);
+        villageSay("시스템", `[전체] 헌터님이 소환 Lv.${s.summonLv} 달성! 부럽다ㄷㄷ`);
+      }
+      const dyn = getDynamicRates();
       let pick=b.pool[0];
-      if(s.pity[k]>=30){s.pity[k]=0;pick=Math.random()<0.3?b.pool[4]:b.pool[3];}
-      else{let r=Math.random()*100,acc=0;for(const it of b.pool){acc+=it.rate;if(r<=acc){pick=it;break;}}if(["전설","신화","초월","군주"].includes(pick.grade))s.pity[k]=0;}
+      if(s.pity[k]>=30){s.pity[k]=0;pick=Math.random()<0.35?b.pool[4]:b.pool[3];}
+      else{
+        let r=Math.random()*100,acc=0;
+        for(let i=0;i<b.pool.length;i++){acc+=dyn[i].rate;if(r<=acc){pick=b.pool[i];break;}}
+        if(["전설","신화","초월","군주"].includes(pick.grade))s.pity[k]=0;
+      }
       s.owned[pick.id]=(s.owned[pick.id]||0)+1;
       if(!s.eq[k]||pick.bonus>s.eq[k].bonus) s.eq[k]=pick;
+      if(["초월","군주"].includes(pick.grade)) villageSay("시스템", `🔥 누가 방금 [${pick.grade}] ${pick.name} 뽑았어!!`);
       return pick;
     }
     window.doPull=(cnt)=>{
@@ -499,20 +557,39 @@
         <div class="slot-grid">${slot('weapon','무기','assets/icon-weapon.jpg')}${slot('acc','장신구','assets/icon-accessory.jpg')}${slot('comp','동료','assets/icon-companion.jpg')}</div>
         <div style="font-size:11px;color:var(--muted);text-align:center;">총 도감 수집: <b>${Object.keys(s.owned).length} / 21종</b> · 터치해 교체 가능</div>`;
 
-      // Gacha
-      const b=BANNERS[curBanner];
+      // Gacha (Dynamic Summon Lv + Shifting Probability!)
+      const b=BANNERS[curBanner], dyn=getDynamicRates(), sn=summonNeed();
       document.getElementById("p-gacha").innerHTML=`
         <div class="banner-tabs">${Object.keys(BANNERS).map(k=>`<button class="b-tab ${k===curBanner?'active':''}" onclick="setBanner('${k}')">${BANNERS[k].label}</button>`).join("")}</div>
+        <div style="background:rgba(56,189,248,0.1);border:1px solid var(--blue);border-radius:10px;padding:7px 9px;margin-bottom:8px;">
+          <div class="row" style="font-size:11.5px;"><b>✨ 소환 Lv.${s.summonLv||1} / 10</b><span style="color:var(--gold);">${s.summonExp||0} / ${sn} (뽑을수록 확률 UP!)</span></div>
+          <div class="bar" style="margin-top:4px;"><div class="bar-fill" style="width:${Math.min(100,(s.summonExp||0)/sn*100)}%"></div></div>
+        </div>
         <div class="gacha-hero"><img src="${b.img}" alt="${b.label}"/><div style="flex:1;"><div style="font-size:14px;font-weight:800;">${b.label}</div><div style="font-size:10.5px;color:var(--muted);">${b.desc}</div><div style="font-size:10.5px;color:var(--gold);font-weight:700;">천장 ${s.pity[curBanner]||0}/30 (전설+ 확정)</div><div class="gacha-btns"><button class="btn-sm btn-gem" onclick="doPull(1)">1회 (${s.gmInf?'무료':'15💎'})</button><button class="btn-sm btn-gold" onclick="doPull(10)">10연차 (${s.gmInf?'무료':'150💎'})</button></div></div></div>
-        <div class="prob-bar">📊 <b>확률표</b>: ${RATES.map(r=>`<span class="g-${r.grade}">${r.grade} ${r.rate}%</span>`).join(" · ")}</div>
-        <div class="codex-grid">${b.pool.map(it=>{const isEq=s.eq[curBanner]&&s.eq[curBanner].id===it.id;return `<div class="codex-card ${s.owned[it.id]?'owned':''} ${isEq?'equipped':''} ${s.owned[it.id]?'b-'+it.grade:''}" onclick="equipItem('${curBanner}','${it.id}')"><b class="g-${it.grade}">[${it.grade}]</b> ${it.name} ${isEq?'⭐':''}<br/><small style="color:var(--muted);">보유 ${s.owned[it.id]||0} · +${Math.round(it.bonus*100)}%</small></div>`;}).join("")}</div>`;
+        <div class="prob-bar">📊 <b>현재 소환 Lv.${s.summonLv||1} 확률표</b>: ${dyn.map(r=>`<span class="g-${r.grade}">${r.grade} ${r.rate}%</span>`).join(" · ")}</div>
+        <div class="codex-grid">${b.pool.map((it,idx)=>{const isEq=s.eq[curBanner]&&s.eq[curBanner].id===it.id;return `<div class="codex-card ${s.owned[it.id]?'owned':''} ${isEq?'equipped':''} ${s.owned[it.id]?'b-'+it.grade:''}" onclick="equipItem('${curBanner}','${it.id}')"><b class="g-${it.grade}">[${it.grade}]</b> ${it.name} ${isEq?'⭐':''}<br/><small style="color:var(--muted);">보유 ${s.owned[it.id]||0} · +${Math.round(it.bonus*100)}% (${dyn[idx].rate}%)</small></div>`;}).join("")}</div>`;
 
-      // Stats
+      // Living AI Hunter Village
+      document.getElementById("p-village").innerHTML=`
+        <div class="row" style="margin-bottom:6px;"><b style="font-size:12.5px;">🏘️ 헌터 마을 광장 (AI 유저 ${V_NPCS.length}명 활동 중)</b><button class="mini-btn" onclick="npcRandomAction()">🎲 이벤트</button></div>
+        <div class="village-map" id="villageMap">
+          <div class="v-prop" style="top:8px;left:10px;">⚒️ 대장간</div>
+          <div class="v-prop" style="top:8px;right:12px;">🍺 주점</div>
+          <div class="v-prop" style="bottom:8px;left:12px;">🌀 게이트 입구</div>
+          <div class="v-prop" style="bottom:8px;right:12px;">⛲ 분수대</div>
+          ${V_NPCS.map(n=>`<div class="npc" id="npc-${n.id}" style="left:${n.x}%;top:${n.y}%;" onclick="talkNpc('${n.id}')">${n.say?`<div class="npc-bub">${n.say}</div>`:""}${n.emoji}<span>${n.name}(${n.rank})</span></div>`).join("")}
+        </div>
+        <div class="v-log" id="vLog">${vLogs.slice(-6).map(l=>`<div>${l}</div>`).join("")}</div>
+        <div class="v-input"><input id="vMsg" type="text" placeholder="마을 채팅에 말 걸어보기 (AI들이 대답해요!)" maxlength="40"/><button class="btn-sm btn-gold" onclick="sendVillageChat()">전송</button></div>`;
+
+      // Combined Stats + Shadow Army
       const wc=Math.floor(45*Math.pow(1.55,s.weapon));
-      document.getElementById("p-stat").innerHTML=[["STR(근력)",s.str,"공격력 +7","str"],["VIT(체력)",s.vit,"최대 HP +35","vit"],["AGI(민첩)",s.agi,"군단 DPS +14%","agi"],["LUK(행운)",s.luk,`치명타 ${critChance().toFixed(0)}%`,"luk"]].map(([n,v,d,k])=>`<div class="item"><div><b>${n} · ${v}</b><small>${d}</small></div><button class="btn-sm" ${s.sp<=0?"disabled":""} onclick="addStat('${k}')">+1</button></div>`).join("")+`<div class="item"><div><b>⚔️ 단검 강화 +${s.weapon}</b><small>기본 공격력 +11</small></div><button class="btn-sm btn-gold" ${s.gold<wc?"disabled":""} onclick="upWeapon()">강화 (${wc.toLocaleString()}G)</button></div>`;
-
-      // Shadows
-      document.getElementById("p-shadow").innerHTML=SHADOWS.map(sh=>{const cnt=s.shadows[sh.id],c=Math.floor(sh.cost*Math.pow(1.44,cnt));return `<div class="item"><div><b>${sh.emoji} ${sh.name} ×${cnt}</b><small>DPS +${sh.dps}</small></div><button class="btn-sm btn-purple" ${s.gold<c?"disabled":""} onclick="buyShadow('${sh.id}',${c})">소환 (${c.toLocaleString()}G)</button></div>`;}).join("");
+      document.getElementById("p-stat").innerHTML=
+        `<div style="font-size:12px;font-weight:800;margin-bottom:5px;color:var(--blue);">📊 스탯 & 단검 강화</div>`+
+        [["STR(근력)",s.str,"공격력 +7","str"],["VIT(체력)",s.vit,"최대 HP +35","vit"],["AGI(민첩)",s.agi,"군단 DPS +14%","agi"],["LUK(행운)",s.luk,`치명타 ${critChance().toFixed(0)}%`,"luk"]].map(([n,v,d,k])=>`<div class="item"><div><b>${n} · ${v}</b><small>${d}</small></div><button class="btn-sm" ${s.sp<=0?"disabled":""} onclick="addStat('${k}')">+1</button></div>`).join("")+
+        `<div class="item"><div><b>⚔️ 단검 강화 +${s.weapon}</b><small>기본 공격력 +11</small></div><button class="btn-sm btn-gold" ${s.gold<wc?"disabled":""} onclick="upWeapon()">강화 (${wc.toLocaleString()}G)</button></div>`+
+        `<div style="font-size:12px;font-weight:800;margin:10px 0 5px;color:var(--purple);">🌑 그림자 군단 소환</div>`+
+        SHADOWS.map(sh=>{const cnt=s.shadows[sh.id],c=Math.floor(sh.cost*Math.pow(1.44,cnt));return `<div class="item"><div><b>${sh.emoji} ${sh.name} ×${cnt}</b><small>DPS +${sh.dps}</small></div><button class="btn-sm btn-purple" ${s.gold<c?"disabled":""} onclick="buyShadow('${sh.id}',${c})">소환 (${c.toLocaleString()}G)</button></div>`;}).join("");
 
       // Shop (DEMO — NO REAL PAYMENT!)
       document.getElementById("p-shop").innerHTML=`
@@ -548,7 +625,7 @@
     document.getElementById("gmGemBtn").addEventListener("click",()=>{s.gems+=99999;toast("💎 +99,999!");save();renderTop();});
     document.getElementById("gmGoldBtn").addEventListener("click",()=>{s.gold+=999999;toast("💰 +999,999!");save();renderTop();});
     document.getElementById("gmLvBtn").addEventListener("click",()=>{s.lv+=5;s.sp+=15;curHeroHp=heroMaxHp();checkRankUp();toast("⚡ Lv +5!");save();renderTop();renderPanels();});
-    document.getElementById("gmUnlockStory").addEventListener("click",()=>{s.unlockedStory=STORY.length;toast("📖 전 6장 해금!");save();openStory(0);});
+    document.getElementById("gmUnlockStory").addEventListener("click",()=>{s.unlockedStory=STORY.length;toast("📖 전 26장 해금!");save();openStory(0);});
 
     const tap=()=>{if(bgmOn&&bgmEl.paused)bgmEl.play().catch(()=>{});heroAttack(atkDmg(),{click:true});};
     document.getElementById("atkBtn").addEventListener("click",tap);
@@ -561,6 +638,54 @@
     document.getElementById("sk1").addEventListener("click",()=>{if(skCd[1]>0)return;skCd[1]=skMax[1];heroAttack(atkDmg()*7,{forceCrit:true,skill:"⚡번개!"});});
     document.getElementById("sk2").addEventListener("click",()=>{if(skCd[2]>0)return;skCd[2]=skMax[2];buffTimer=10;toast("🌑 군단 폭주 3×!");renderTop();});
     document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>goTab(t.dataset.t)));
+
+    // ---- Autonomous Living AI Village ----
+    const V_NPCS = [
+      {id:"n1",name:"민재",rank:"D급",emoji:"🧑‍⚔️",x:22,y:45,say:"파티 구함~"},
+      {id:"n2",name:"리아",rank:"B급",emoji:"🧙‍♀️",x:72,y:38,say:"신화 언제 뜨냐"},
+      {id:"n3",name:"혁",rank:"C급",emoji:"🛡️",x:48,y:68,say:"보스 개빡셈;;"},
+      {id:"n4",name:"지수",rank:"E급",emoji:"🧑‍🎓",x:18,y:74,say:"대장간 어디임?"},
+      {id:"n5",name:"진호",rank:"A급",emoji:"🥷",x:80,y:70,say:"소환Lv 6 찍음!"},
+      {id:"n6",name:"백호",rank:"S급",emoji:"👑",x:50,y:28,say:"길드원 모집 중"}
+    ];
+    const AI_LINES = [
+      "방금 전설 무기 떴다!! ㄷㄷ","누구 B급 보스 같이 갈 사람?","주점 맥주 한잔 하고 가야지~",
+      "소환 레벨 올리니까 확률 확 오르네","오늘 운세 대박이라 뽑기 돌림ㅋㅋ","아 HP 1 남기고 졌음 아까비",
+      "장신구 먼저 뽑는 게 꿀팁임!","님 전투력 몇임? 난 3만 넘음!"
+    ];
+    let vLogs = ["<b>[마을]</b> 헌터 광장에 오신 걸 환영합니다! NPC를 누르거나 채팅을 쳐보세요."];
+    function villageSay(who, msg){
+      vLogs.push(`<b>${who}</b>: ${msg}`);
+      if(vLogs.length>20) vLogs.shift();
+      const el=document.getElementById("vLog");
+      if(el){el.innerHTML=vLogs.slice(-6).map(l=>`<div>${l}</div>`).join("");el.scrollTop=el.scrollHeight;}
+    }
+    window.npcRandomAction=()=>{
+      const n=V_NPCS[Math.floor(Math.random()*V_NPCS.length)];
+      n.x=14+Math.random()*72; n.y=24+Math.random()*60;
+      n.say=AI_LINES[Math.floor(Math.random()*AI_LINES.length)];
+      villageSay(`${n.name}(${n.rank})`, n.say);
+      const dom=document.getElementById("npc-"+n.id);
+      if(dom){dom.style.left=n.x+"%";dom.style.top=n.y+"%";dom.innerHTML=`<div class="npc-bub">${n.say}</div>${n.emoji}<span>${n.name}(${n.rank})</span>`;}
+    };
+    window.talkNpc=(id)=>{
+      const n=V_NPCS.find(x=>x.id===id); if(!n)return;
+      const replies=[`오 ${getRank()} 헌터님! 같이 보스 패실?`,`님 장비 폼 미쳤는데요?`,`저도 얼른 소환 레벨 올려야지ㅎㅎ`,`길드 버프 받고 사냥하면 개꿀임!`];
+      const msg=replies[Math.floor(Math.random()*replies.length)];
+      n.say=msg; villageSay(`${n.name}(${n.rank})`,msg); toast(`${n.name}: "${msg}"`);
+    };
+    window.sendVillageChat=()=>{
+      const inp=document.getElementById("vMsg"); if(!inp||!inp.value.trim())return;
+      const txt=inp.value.trim(); inp.value="";
+      villageSay(`나(${getRank()})`, txt);
+      setTimeout(()=>{
+        const n=V_NPCS[Math.floor(Math.random()*V_NPCS.length)];
+        const pool=[`"${txt}" ㅇㅈㅋㅋㅋ`,`오 좋은 말인데요? 파티 ㄱㄱ`,`지금 바로 뽑기 돌려야겠다`,`님 전투력 ${myPower().toLocaleString()} 진짜 쎄시네!`];
+        const r=pool[Math.floor(Math.random()*pool.length)];
+        n.say=r; villageSay(`${n.name}(${n.rank})`, r);
+      }, 650);
+    };
+    setInterval(()=>{ if(document.getElementById("p-village")?.classList.contains("active")) npcRandomAction(); }, 3400);
 
     let tick=0;
     setInterval(()=>{
