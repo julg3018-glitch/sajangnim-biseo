@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>인스타 올인원 툴 — 영문 폰트 변환·줄바꿈·릴스 훅·해시태그 생성기</title>
+  <meta name="description" content="인스타그램 프로필 예쁜 영문 폰트 변환, 줄바꿈 투명공백 자동 변환, 글자수·해시태그(30개) 카운터, 조회수 터지는 릴스 첫 3초 훅 제목까지 1초 복사!" />
+  <meta property="og:title" content="인스타 올인원 툴 — 폰트 변환·줄바꿈·릴스 훅·해시태그" />
+  <meta property="og:description" content="인스타 바이오 꾸미기부터 릴스 떡상 첫 문장까지, 가입 없이 3초 만에 복사하세요!" />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg: #FAF6FB;
+      --surface: #FFFFFF;
+      --fill: #F3EDF5;
+      --line: #E8DCEB;
+      --text: #1A1020;
+      --muted: #66586E;
+      --grad: linear-gradient(135deg, #833AB4 0%, #FD1D1D 52%, #FCB045 100%);
+      --accent: #C13584;
+      --accent-soft: #FCEEF5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      word-break: keep-all;
+      line-height: 1.55;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 18px; }
+
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(250, 246, 251, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 10px; }
+    .logo { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 17px; }
+    .logo-badge {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: var(--grad); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px;
+    }
+    .nav-right { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+    .nav-link { color: var(--muted); padding: 7px 9px; border-radius: 8px; }
+    .nav-link:hover { background: var(--fill); color: var(--text); }
+    .share-btn {
+      border: 0; background: var(--grad); color: #fff; font-family: inherit;
+      font-weight: 700; font-size: 12.5px; padding: 8px 13px; border-radius: 999px; cursor: pointer;
+    }
+
+    .hero { padding: 40px 0 22px; text-align: center; }
+    .pill {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); font-size: 12.5px; font-weight: 800; margin-bottom: 14px;
+    }
+    .hero h1 { font-size: clamp(26px, 4.6vw, 42px); letter-spacing: -0.03em; margin: 0 0 10px; line-height: 1.2; }
+    .hero p { color: var(--muted); margin: 0 auto; max-width: 580px; font-size: 15px; }
+
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+      background: var(--surface); border: 1px solid var(--line); padding: 5px; border-radius: 14px; margin: 16px 0;
+    }
+    .tab {
+      border: 0; background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 13.5px; font-weight: 700;
+      padding: 12px 8px; border-radius: 10px; cursor: pointer;
+    }
+    .tab.active { background: var(--grad); color: #fff; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
+      padding: 22px; box-shadow: 0 12px 34px rgba(131, 58, 180, 0.06); margin-bottom: 20px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    input[type="text"], textarea, select {
+      width: 100%; border: 1.5px solid var(--line); background: var(--bg);
+      border-radius: 13px; padding: 13px 15px; font-family: inherit; font-size: 15px; outline: none;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus { border-color: var(--accent); background: #fff; }
+    textarea { min-height: 170px; line-height: 1.65; resize: vertical; }
+
+    .font-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 13px 15px; margin-top: 10px;
+    }
+    .font-meta { min-width: 0; }
+    .font-meta span { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .font-meta strong { display: block; font-size: 18px; margin-top: 2px; word-break: break-all; }
+
+    .copy-btn {
+      border: 0; background: var(--text); color: #fff; font-family: inherit;
+      font-size: 12.5px; font-weight: 700; padding: 9px 14px; border-radius: 10px;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .copy-btn.done { background: #059669; }
+    .btn-grad {
+      border: 0; background: var(--grad); color: #fff; font-family: inherit;
+      font-size: 14px; font-weight: 800; padding: 12px 20px; border-radius: 11px; cursor: pointer;
+    }
+    .btn-soft {
+      border: 1px solid var(--line); background: var(--fill); color: var(--text); font-family: inherit;
+      font-size: 13px; font-weight: 700; padding: 10px 14px; border-radius: 10px; cursor: pointer;
+    }
+
+    .stats-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; font-size: 13px; font-weight: 700; }
+    .stat-pill { background: var(--accent-soft); color: var(--accent); padding: 6px 12px; border-radius: 999px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0; }
+    .chip {
+      border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+      font-family: inherit; font-size: 13px; font-weight: 700; padding: 8px 13px; border-radius: 999px; cursor: pointer;
+    }
+    .chip.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    .hook-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--bg); border: 1px solid var(--line); border-radius: 13px; padding: 12px 14px; margin-top: 8px;
+      font-size: 14.5px; font-weight: 600;
+    }
+    .tag-box {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+      font-size: 13.5px; color: var(--accent); line-height: 1.75; margin-top: 10px; word-break: break-word;
+    }
+
+    .cross-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .xlink {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      padding: 13px 15px; font-weight: 700; font-size: 13.5px; display: flex; justify-content: space-between;
+    }
+    .legal {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+      padding: 16px 18px; font-size: 12.5px; color: var(--muted); line-height: 1.6; margin-bottom: 26px;
+    }
+    footer { padding: 8px 0 40px; text-align: center; font-size: 12.5px; color: #8C7F95; }
+
+    @media (max-width: 720px) {
+      .cross-links { grid-template-columns: 1fr; }
+      .nav-link { display: none; }
+      .tabs { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="logo">
+        <span class="logo-badge">IG</span>
+        <span>인스타 올인원 툴</span>
+      </a>
+      <div class="nav-right">
+        <a class="nav-link" href="../">사장님 비서</a>
+        <a class="nav-link" href="../reply/">답글 비서</a>
+        <button class="share-btn" id="shareBtn" type="button">친구에게 공유하기</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="pill">✨ 가입 없이 무료 · 북마크해 두고 매일 쓰기</span>
+      <h1>인스타 바이오 꾸미기부터<br />릴스 첫 3초 훅까지 1초 복사</h1>
+      <p>예쁜 영문 폰트 변환, 줄바꿈 안 깨지게 투명공백 넣기, 해시태그 30개 조합까지 한 곳에서 끝내세요.</p>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="font">영문 폰트 변환기</button>
+      <button class="tab" data-tab="break">줄바꿈 · 글자수</button>
+      <button class="tab" data-tab="hook">릴스 훅 · 해시태그</button>
+    </div>
+
+    <!-- 1. Font Converter -->
+    <section class="card panel active" id="panel-font">
+      <label style="display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px;">영문·숫자를 입력해 보세요 (프로필 이름 · 바이오 · 하이라이트용)</label>
+      <input type="text" id="fontInput" value="Daily Mood 2026" placeholder="예: Hello Seoul, My Studio..." />
+      <div id="fontResults"></div>
+    </section>
+
+    <!-- 2. Line break converter -->
+    <section class="card panel" id="panel-break">
+      <label style="display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px;">캡션 입력 (빈 줄에 투명 공백 U+2800을 자동으로 넣어 인스타에서 안 붙게 해드려요)</label>
+      <textarea id="breakInput" placeholder="예:&#10;오늘 드디어 다녀온 성수 카페 ☕&#10;&#10;햇살도 좋고 디저트도 미쳤어요&#10;&#10;#성수카페 #카페투어"></textarea>
+      <div class="stats-row">
+        <span class="stat-pill" id="cntChar">글자수: 0 / 2,200</span>
+        <span class="stat-pill" id="cntTag">해시태그: 0 / 30</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-grad" id="convertCopyBtn" type="button">줄바꿈 변환 + 복사하기</button>
+        <button class="btn-soft" id="sepBtn" type="button">감성 구분선 넣기</button>
+        <button class="btn-soft" id="clearBreakBtn" type="button">지우기</button>
+      </div>
+      <div id="breakNotice" style="margin-top:10px;font-size:13px;font-weight:700;color:#059669;"></div>
+    </section>
+
+    <!-- 3. Reels Hook & Hashtags -->
+    <section class="card panel" id="panel-hook">
+      <div style="font-size:13px;font-weight:700;color:var(--muted);">주제 선택 → 조회수 터지는 첫 3초 훅 & 추천 해시태그</div>
+      <div class="chips" id="topicChips">
+        <button class="chip active" data-t="cafe">카페 · 맛집</button>
+        <button class="chip" data-t="money">재테크 · 꿀팁</button>
+        <button class="chip" data-t="shop">쇼핑몰 · 공구</button>
+        <button class="chip" data-t="daily">일상 · 브이로그</button>
+        <button class="chip" data-t="beauty">뷰티 · 패션</button>
+      </div>
+      <div style="font-size:13px;font-weight:800;margin-top:12px;">🔥 릴스 첫 3초 훅 문장 (클릭해서 복사)</div>
+      <div id="hookList"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:8px;">
+        <div style="font-size:13px;font-weight:800;">#️⃣ 바로 쓰는 추천 해시태그 세트</div>
+        <button class="copy-btn" id="copyTagsBtn" type="button">태그 전체 복사</button>
+      </div>
+      <div class="tag-box" id="tagBox"></div>
+    </section>
+
+    <div class="cross-links">
+      <a class="xlink" href="../"><span>💼 사장님 비서</span><span>↗</span></a>
+      <a class="xlink" href="../reply/"><span>💬 리뷰·DM 답글 비서</span><span>↗</span></a>
+      <a class="xlink" href="../pay/"><span>💸 2026 급여·주휴수당</span><span>↗</span></a>
+    </div>
+
+    <section class="legal">
+      <strong>안내 및 개인정보</strong> — 입력하신 모든 문구와 캡션은 <strong>사용자 브라우저 내에서만 처리</strong>되며 서버로 저장·전송되지 않습니다. 본 도구는 인스타그램(Meta)과 공식 제휴 관계가 아닌 독립 무료 유틸리티입니다. 문의: <a href="mailto:julg489@naver.com?subject=%5B인스타%20올인원%20툴%5D%20문의" style="color:var(--accent);font-weight:700;text-decoration:underline;">julg489@naver.com</a>
+    </section>
+  </main>
+
+  <footer>© 2026 인스타 올인원 툴 · 문의: julg489@naver.com</footer>
+
+  <script>
+    const copyText = async (text, btn, okLabel = "복사 완료!") => {
+      try { await navigator.clipboard.writeText(text); } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        document.execCommand("copy"); document.body.removeChild(ta);
+      }
+      if (btn) {
+        const orig = btn.textContent;
+        btn.textContent = okLabel;
+        btn.classList.add("done");
+        setTimeout(() => { btn.textContent = orig; btn.classList.remove("done"); }, 1400);
+      }
+    };
+
+    document.getElementById("shareBtn").addEventListener("click", function() {
+      copyText(location.href, this, "링크 복사됨!");
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab").forEach(t => {
+      t.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === t));
+        document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + t.dataset.tab));
+      });
+    });
+
+    // 1. Unicode Font Mapper
+    const mapChars = (str, A, a, d0) => [...str].map(ch => {
+      const code = ch.charCodeAt(0);
+      if (A && code >= 65 && code <= 90) return String.fromCodePoint(A + code - 65);
+      if (a && code >= 97 && code <= 122) return String.fromCodePoint(a + code - 97);
+      if (d0 && code >= 48 && code <= 57) return String.fromCodePoint(d0 + code - 48);
+      return ch;
+    }).join("");
+
+    const STYLES = [
+      { name: "볼드 세리프 (깔끔 강조)", fn: s => mapChars(s, 0x1D400, 0x1D41A, 0x1D7CE) },
+      { name: "볼드 산세리프 (모던·시크)", fn: s => mapChars(s, 0x1D5D4, 0x1D5EE, 0x1D7EC) },
+      { name: "이탤릭 감성체", fn: s => mapChars(s, 0x1D434, 0x1D44E, null) },
+      { name: "필기체 · 스크립트", fn: s => mapChars(s, 0x1D4D0, 0x1D4EA, null) },
+      { name: "타자기 · 모노스페이스", fn: s => mapChars(s, 0x1D670, 0x1D68A, 0x1D7F6) },
+      { name: "동그라미 폰트 (귀여움)", fn: s => mapChars(s, 0x24B6, 0x24D0, null) },
+      { name: "자간 넓게 (감성 띄어쓰기)", fn: s => [...s].join(" ") }
+    ];
+
+    function renderFonts() {
+      const val = document.getElementById("fontInput").value || "Hello";
+      const box = document.getElementById("fontResults");
+      box.innerHTML = "";
+      STYLES.forEach(st => {
+        const out = st.fn(val);
+        const row = document.createElement("div");
+        row.className = "font-row";
+        row.innerHTML = `<div class="font-meta"><span>${st.name}</span><strong></strong></div><button class="copy-btn" type="button">복사</button>`;
+        row.querySelector("strong").textContent = out;
+        row.querySelector("button").addEventListener("click", e => copyText(out, e.currentTarget));
+        box.appendChild(row);
+      });
+    }
+    document.getElementById("fontInput").addEventListener("input", renderFonts);
+    renderFonts();
+
+    // 2. Line Break Converter
+    const bi = document.getElementById("breakInput");
+    function updateCounts() {
+      const txt = bi.value;
+      const tags = (txt.match(/#[^\s#]+/g) || []).length;
+      document.getElementById("cntChar").textContent = `글자수: ${txt.length.toLocaleString("ko-KR")} / 2,200`;
+      document.getElementById("cntTag").textContent = `해시태그: ${tags} / 30`;
+    }
+    bi.addEventListener("input", updateCounts);
+    document.getElementById("convertCopyBtn").addEventListener("click", async function() {
+      const converted = bi.value.replace(/\r\n/g, "\n").split("\n").map(line => line.trim() === "" ? "\u2800" : line).join("\n");
+      await copyText(converted, this, "변환 & 복사 완료!");
+      document.getElementById("breakNotice").textContent = "빈 줄에 투명 공백(⠀)이 들어갔어요! 인스타에 그대로 붙여넣으세요.";
+    });
+    document.getElementById("sepBtn").addEventListener("click", () => {
+      bi.value += (bi.value ? "\n\n" : "") + "────────────────\n";
+      updateCounts();
+    });
+    document.getElementById("clearBreakBtn").addEventListener("click", () => {
+      bi.value = ""; updateCounts(); document.getElementById("breakNotice").textContent = "";
+    });
+
+    // 3. Reels Hook & Hashtags
+    const HOOK_DB = {
+      cafe: {
+        hooks: [
+          "솔직히 여기 줄 서기 전에 이 영상 꼭 보고 가세요",
+          "성수에서 10곳 가보고 1등으로 다시 간 카페 공개",
+          "사장님이 말렸지만 진짜 알려주고 싶은 숨은 메뉴",
+          "주말에 여기 가면 분위기 미쳤다는 소리 듣는 이유"
+        ],
+        tags: "#카페추천 #맛집추천 #핫플 #신상카페 #데이트코스 #카페투어 #먹스타그램 #주말나들이 #서울핫플 #감성카페 #디저트맛집 #인스타맛집 #오늘뭐먹지 #카페스타그램"
+      },
+      money: {
+        hooks: [
+          "이거 몰라서 매달 20만원씩 그냥 버리고 있었어요",
+          "2030이 지금 당장 안 챙기면 손해 보는 정부지원금 3가지",
+          "통장에 돈이 안 모이는 진짜 이유 1가지만 고쳐보세요",
+          "조회 5분만 투자해서 숨은 환급금 바로 찾는 법"
+        ],
+        tags: "#재테크 #청년지원금 #돈모으기 #절약꿀팁 #사회초년생 #생활금융 #경제공부 #월급관리 #환급금 #부업추천 #통장쪼개기 #재테크공부 #금융꿀팁 #청년정책"
+      },
+      shop: {
+        hooks: [
+          "택배 뜯자마자 친구들이 어디 거냐고 난리 난 템",
+          "직접 한 달 써보고 단점까지 솔직하게 말씀드려요",
+          "이 가격에 이 퀄리티? 품절되기 전에 저장해 두세요",
+          "고민은 배송만 늦출 뿐! 베스트셀러 3종 비교"
+        ],
+        tags: "#내돈내산 #추천템 #꿀템추천 #쇼핑몰추천 #공구예고 #살림템 #자취템 #리뷰스타그램 #가성비템 #인생템 #쇼핑스타그램 #데일리템 #언박싱 #트렌드"
+      },
+      daily: {
+        hooks: [
+          "퇴근 후 딱 10분 바꿨는데 하루가 완전히 달라졌어요",
+          "아무도 안 알려주는 평범한 하루 예쁘게 찍는 구도",
+          "혼자 놀기 고수의 주말 24시간 현실 브이로그",
+          "요즘 20대들 사이에서 조용히 유행 중인 습관"
+        ],
+        tags: "#일상브이로그 #데일리룩 #소소한행복 #직장인일상 #자취일상 #루틴공유 #오늘의기록 #감성사진 #주말일상 #혼자놀기 #라이프스타일 #일상기록 #브이로그 #소통"
+      },
+      beauty: {
+        hooks: [
+          "화장 무너지는 분들 제발 이 순서만 바꿔보세요",
+          "올리브영 세일 때 이것만 사면 실패 확률 0%",
+          "퍼스널컬러 몰라도 얼굴 확 살아나는 조합 공개",
+          "피부과 가기 전에 매일 3분만 해본 현실 후기"
+        ],
+        tags: "#뷰티꿀팁 #올리브영추천 #메이크업 #스킨케어 #데일리메이크업 #패션코디 #코디추천 #뷰티스타그램 #웜톤추천 #쿨톤추천 #꾸안꾸 #오오티디 #쇼핑하울 #인생뷰티"
+      }
+    };
+
+    let curTopic = "cafe";
+    function renderTopic() {
+      const data = HOOK_DB[curTopic];
+      const hBox = document.getElementById("hookList");
+      hBox.innerHTML = "";
+      data.hooks.forEach(h => {
+        const div = document.createElement("div");
+        div.className = "hook-item";
+        div.innerHTML = `<span></span><button class="copy-btn" type="button">복사</button>`;
+        div.querySelector("span").textContent = h;
+        div.querySelector("button").addEventListener("click", e => copyText(h, e.currentTarget));
+        hBox.appendChild(div);
+      });
+      document.getElementById("tagBox").textContent = data.tags;
+    }
+    document.querySelectorAll("#topicChips .chip").forEach(ch => {
+      ch.addEventListener("click", () => {
+        curTopic = ch.dataset.t;
+        document.querySelectorAll("#topicChips .chip").forEach(x => x.classList.toggle("active", x === ch));
+        renderTopic();
+      });
+    });
+    document.getElementById("copyTagsBtn").addEventListener("click", function() {
+      copyText(HOOK_DB[curTopic].tags, this, "복사 완료!");
+    });
+    renderTopic();
+  </script>
+</body>
+</html>
