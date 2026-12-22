@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#05070E" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/app-icon.png" />
-  <title>그림자 각성 v10.0 — 오프닝 인트로·10등급·케미 시너지·모바일 RPG</title>
+  <title>그림자 각성 v11.0 — 풀스크린 멀티페이지 RPG & 챕터별 애니 엔진</title>
   <meta name="description" content="에픽 BGM, 주인공 vs 보스 실시간 공방, 7등급 21종 도감 뽑기, 확률표, 길드, 랭킹, 상점 데모, 6장 스토리까지 갖춘 방치형 헌터 RPG!" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -22,7 +22,15 @@
     }
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
     body { margin:0; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); font-family:"Pretendard",system-ui,sans-serif; background:radial-gradient(circle at 50% 0%,#21144D 0%,#05070E 58%); color:var(--text); min-height:100vh; overflow-x:hidden; word-break:keep-all; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; overscroll-behavior:none; }
-    .app { max-width:520px; margin:0 auto; padding:10px 11px 46px; }
+    .app { max-width:520px; margin:0 auto; padding:8px 10px 84px; min-height:100vh; }
+    .rpg-page { display:none; animation:pageSlide 0.22s ease; }
+    .rpg-page.active { display:block; }
+    @keyframes pageSlide { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    .bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:55; background:rgba(8,12,24,0.97); backdrop-filter:blur(12px); border-top:1.5px solid rgba(56,189,248,0.35); display:grid; grid-template-columns:repeat(6,1fr); padding:6px 4px calc(6px + env(safe-area-inset-bottom)); max-width:520px; margin:0 auto; }
+    .bnav-btn { border:0; background:transparent; color:#94A3B8; font-family:inherit; font-size:9.5px; font-weight:800; padding:6px 2px; border-radius:10px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; transition:0.15s; }
+    .bnav-btn span { font-size:17px; line-height:1; }
+    .bnav-btn.active { color:#fff; background:linear-gradient(135deg,rgba(56,189,248,0.28),rgba(168,85,247,0.32)); box-shadow:0 0 12px rgba(56,189,248,0.25); }
+    #storyCanvas { width:100%; height:130px; border-radius:12px; display:block; margin:6px 0; border:1px solid rgba(250,204,21,0.35); background:#05070E; }
 
     .sys-top { background:rgba(14,19,34,0.94); border:1px solid var(--blue); box-shadow:0 0 22px rgba(56,189,248,0.2); border-radius:15px; padding:10px 12px; margin-bottom:9px; }
     .row { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; }
@@ -207,6 +215,7 @@
       </div>
     </div>
 
+    <div class="rpg-page active" id="page-battle">
     <div class="arena" id="arena">
       <canvas id="fxCanvas"></canvas>
       <div class="row" style="margin-bottom:3px;position:relative;z-index:2;">
@@ -258,6 +267,25 @@
     <div class="panel" id="p-shop"></div>
     <div class="panel" id="p-comm"></div>
     <div class="panel" id="p-stat"></div>
+    </div> <!-- /page-battle -->
+
+    <!-- Dedicated Full-Screen Sub-Pages (v11.0 Multi-Page RPG Architecture) -->
+    <div class="rpg-page" id="page-story">
+      <div style="background:rgba(14,19,34,0.94);border:1px solid var(--gold);border-radius:14px;padding:12px;margin-bottom:10px;">
+        <div style="font-size:14px;font-weight:900;color:var(--gold);margin-bottom:6px;">📖 26장 대하 스토리 아카이브 (챕터별 고유 애니!)</div>
+        <div id="storyPageList" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;"></div>
+      </div>
+    </div>
+
+    <!-- Fixed Mobile RPG Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+      <button class="bnav-btn active" data-p="battle" onclick="goPage('battle')"><span>⚔️</span>전투</button>
+      <button class="bnav-btn" data-p="equip" onclick="goPage('equip')"><span>🛡️</span>장비·케미</button>
+      <button class="bnav-btn" data-p="stat" onclick="goPage('stat')"><span>🔥</span>강화·군단</button>
+      <button class="bnav-btn" data-p="gacha" onclick="goPage('gacha')"><span>💎</span>소환</button>
+      <button class="bnav-btn" data-p="village" onclick="goPage('village')"><span>🏘️</span>마을</button>
+      <button class="bnav-btn" data-p="comm" onclick="goPage('comm')"><span>🏆</span>길드·상점</button>
+    </nav>
 
     <div class="foot">그림자 각성 v5.0 · 오리지널 IP · 상점/랭킹은 데모(실제 결제·서버 저장 없음) · <a href="../" style="color:var(--blue);">허브로</a></div>
   </div>
@@ -314,6 +342,7 @@
   <div class="modal-bg" id="storyModal"><div class="modal story-cinematic">
     <div class="st-chapters" id="stChapters"></div>
     <div class="story-emblem" id="stEmblem">⚔️</div>
+    <canvas id="storyCanvas"></canvas>
     <div style="font-size:11.5px;font-weight:800;color:var(--blue);letter-spacing:0.08em;" id="stSpeaker">[SYSTEM]</div>
     <h3 style="margin:4px 0 0;font-size:17.5px;color:var(--gold);" id="stTitle">제1장</h3>
     <div class="story-text" id="stText"></div>
@@ -564,6 +593,7 @@
       document.getElementById("stEmblem").textContent=emblems[idx%emblems.length];
       document.getElementById("stSpeaker").textContent=ch.speaker;
       document.getElementById("stTitle").textContent=ch.title;
+      setTimeout(()=>startStoryScene(idx),40);
       document.getElementById("stChapters").innerHTML=STORY.map((c,i)=>`<button class="ch-btn ${i+1>s.unlockedStory?'locked':''} ${i===idx?'active':''}" onclick="openStory(${i})">${i+1>s.unlockedStory?'🔒':''} ${i+1}장</button>`).join("");
       const box=document.getElementById("stText"); box.textContent="";
       document.getElementById("storyModal").classList.add("show");
@@ -754,6 +784,49 @@
     }
 
     window.goTab=(t,b)=>{if(b)curBanner=b;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.t===t));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="p-"+t));renderPanels();};
+    window.goPage=(p)=>{
+      document.querySelectorAll(".bnav-btn").forEach(x=>x.classList.toggle("active",x.dataset.p===p));
+      const arena=document.getElementById("arena"), sk=document.querySelector(".skills"), tabs=document.querySelector(".tabs");
+      const isBattle=(p==="battle");
+      if(arena) arena.style.display=isBattle?"block":"none";
+      if(sk) sk.style.display=isBattle?"grid":"none";
+      if(tabs) tabs.style.display="none";
+      document.getElementById("page-battle").classList.add("active");
+      document.getElementById("page-story").classList.toggle("active",p==="story");
+      if(!isBattle && p!=="story"){
+        document.querySelectorAll(".panel").forEach(el=>el.classList.toggle("active",el.id==="p-"+p));
+        renderPanels();
+      } else if(isBattle){
+        document.querySelectorAll(".panel").forEach(el=>el.classList.remove("active"));
+      }
+      window.scrollTo({top:0,behavior:"smooth"});
+    };
+    let storyAnimRaf=null;
+    function startStoryScene(idx){
+      const cv=document.getElementById("storyCanvas"); if(!cv)return;
+      cv.width=cv.offsetWidth||320; cv.height=130;
+      const ctx=cv.getContext("2d");
+      cancelAnimationFrame(storyAnimRaf);
+      const themes=[
+        {bg:"#0B1024",col:"#60A5FA",mode:"rain"},
+        {bg:"#1E0B1A",col:"#FB7185",mode:"ember"},
+        {bg:"#120E2D",col:"#FACC15",mode:"storm"},
+        {bg:"#061A20",col:"#22D3EE",mode:"stars"}
+      ];
+      const th=themes[idx%themes.length];
+      const drops=Array.from({length:45},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,v:1.5+Math.random()*3.5,r:1+Math.random()*2.5}));
+      (function loop(){
+        ctx.fillStyle=th.bg; ctx.fillRect(0,0,cv.width,cv.height);
+        ctx.fillStyle=th.col; ctx.strokeStyle=th.col;
+        for(const d of drops){
+          if(th.mode==="rain"){d.y+=d.v*2;if(d.y>cv.height)d.y=0;ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(d.x-2,d.y+10);ctx.stroke();}
+          else if(th.mode==="ember"){d.y-=d.v*0.8;if(d.y<0)d.y=cv.height;ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,Math.PI*2);ctx.fill();}
+          else if(th.mode==="storm"){d.x+=d.v*0.3;if(d.x>cv.width)d.x=0;ctx.globalAlpha=Math.random()>0.92?1:0.35;ctx.fillRect(d.x,0,1.5,cv.height);ctx.globalAlpha=1;}
+          else{d.y+=0.2;if(d.y>cv.height)d.y=0;ctx.beginPath();ctx.arc(d.x,d.y,d.r*0.9,0,Math.PI*2);ctx.fill();}
+        }
+        storyAnimRaf=requestAnimationFrame(loop);
+      })();
+    }
     window.setBanner=(k)=>{curBanner=k;renderPanels();};
     window.addStat=(k)=>{if(s.sp>0){s.sp--;s[k]++;if(k==='vit')curHeroHp+=35;save();renderTop();renderPanels();}};
     window.upWeapon=()=>{const c=Math.floor(45*Math.pow(1.55,s.weapon));if(s.gold>=c){s.gold-=c;const rate=weaponRate(s.weapon);if(Math.random()*100<=rate){s.weapon++;beep(760,0.12);spawnBurst(200,110,22,"#FACC15");toast(`⚔️ 강화 성공! +${s.weapon} (확률 ${rate}%)`);}else{beep(210,0.15);toast(`😅 강화 실패 (확률 ${rate}%) · 파괴 없음!`);}save();renderTop();renderPanels();}};
@@ -888,6 +961,7 @@
     });
 
     if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+    setTimeout(()=>goPage("battle"),20);
     let tick=0;
     setInterval(()=>{
       tick++;
