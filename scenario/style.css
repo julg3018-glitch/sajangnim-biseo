@@ -40,6 +40,22 @@ button { font-family: inherit; }
 .hidden { display: none !important; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
+/* 얇은 스크롤바 (데스크톱에서도 깔끔하게) */
+.story-scroll, .choice-panel, .sheet-body, .combat-log, .combat-actions, .archive-body, .ending-scroll, .title-content {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(160, 140, 255, 0.38) transparent;
+}
+.story-scroll::-webkit-scrollbar, .choice-panel::-webkit-scrollbar, .sheet-body::-webkit-scrollbar,
+.combat-log::-webkit-scrollbar, .combat-actions::-webkit-scrollbar, .archive-body::-webkit-scrollbar,
+.ending-scroll::-webkit-scrollbar, .title-content::-webkit-scrollbar { width: 6px; height: 6px; }
+.story-scroll::-webkit-scrollbar-thumb, .choice-panel::-webkit-scrollbar-thumb, .sheet-body::-webkit-scrollbar-thumb,
+.combat-log::-webkit-scrollbar-thumb, .combat-actions::-webkit-scrollbar-thumb, .archive-body::-webkit-scrollbar-thumb,
+.ending-scroll::-webkit-scrollbar-thumb, .title-content::-webkit-scrollbar-thumb { background: rgba(160, 140, 255, 0.32); border-radius: 99px; }
+.story-scroll::-webkit-scrollbar-track, .choice-panel::-webkit-scrollbar-track, .sheet-body::-webkit-scrollbar-track,
+.combat-log::-webkit-scrollbar-track, .combat-actions::-webkit-scrollbar-track, .archive-body::-webkit-scrollbar-track,
+.ending-scroll::-webkit-scrollbar-track, .title-content::-webkit-scrollbar-track { background: transparent; }
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
 /* ───────────── 화면 (100dvh flex) ───────────── */
 .screen {
   display: none;

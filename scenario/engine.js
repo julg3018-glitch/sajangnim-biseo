@@ -10,6 +10,14 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const el = (tag, cls, html) => { const d = document.createElement(tag); if (cls) d.className = cls; if (html !== undefined) d.innerHTML = html; return d; };
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  // 받침 유무에 따라 조사를 고른다. kind: "이" → 이/가, "을" → 을/를
+  function josa(word, kind) {
+    const w = String(word || "").trim();
+    const last = w ? w.charCodeAt(w.length - 1) : 0;
+    const hasBatchim = last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 > 0;
+    if (kind === "을") return w + (hasBatchim ? "을" : "를");
+    return w + (hasBatchim ? "이" : "가");
+  }
 
   const LS_SAVE = "lr_save_v2";
   const LS_ARCH = "lr_archive_v2";
@@ -764,7 +772,7 @@
     const c = combat, d = c.def;
     if (c.stun > 0) {
       c.stun = Math.max(0, c.stun - 1);
-      cbLog(`💫 ${d.name}이(가) 기절해 움직이지 못한다!`, "buff");
+      cbLog(`💫 ${josa(d.name, "이")} 기절해 움직이지 못한다!`, "buff");
       endRound(); return;
     }
     const isSpecial = d.specialEvery && c.turn % d.specialEvery === 0;
