@@ -297,7 +297,7 @@
           const line = el("div", "dlg-line" + (key === "han" ? " is-hero" : ""));
           line.style.setProperty("--c", sp.color);
           const ava = sp.img
-            ? `<div class="dlg-ava"><img src="${sp.img}" alt="${esc(sp.name)}" loading="lazy" /></div>`
+            ? `<div class="dlg-ava"><img src="${sp.img}" alt="${esc(sp.name)}" decoding="sync" /></div>`
             : `<div class="dlg-ava dlg-ava-glyph"><span>${sp.glyph || "✦"}</span></div>`;
           line.innerHTML = `${ava}<div class="dlg-bubble"><div class="dlg-who"><b class="dlg-name">${esc(sp.name)}</b><span class="dlg-role">${esc(sp.role || "")}</span></div><div class="dlg-text">${esc(inner)}</div></div>`;
           wrap.appendChild(line);

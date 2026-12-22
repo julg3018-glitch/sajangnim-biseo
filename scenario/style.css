@@ -954,3 +954,14 @@ body.gm-pass-on .tool-btn.gm-tool { background: linear-gradient(135deg, rgba(255
 @media (prefers-reduced-motion: reduce) {
   .feed-item { animation-duration: 0.01ms !important; }
 }
+
+/* v2.0.3 — 타이틀 상단 한 줄 고정 · 390px 대응 */
+.chip { white-space: nowrap; }
+.title-top .pill-btn { white-space: nowrap; }
+@media (max-width: 420px) {
+  .chip { font-size: 8px; padding: 4px 8px; letter-spacing: 0.1em; }
+  .title-top .pill-btn { font-size: 10px; padding: 6px 9px; min-height: 30px; }
+  .title-top { gap: 6px; }
+  .quest-bar { gap: 5px; }
+  .qb-goal { font-size: 10px; }
+}
