@@ -3,196 +3,133 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>그림자 각성 v4.0 — 주인공·스토리·장비·보스전 헌터 RPG</title>
-  <meta name="description" content="주인공 vs 보스 실시간 공방, 6장 자연스러운 클리어 스토리, 무기·장신구·동료 장착, 10연차 가챠, GM 무한뽑기까지 갖춘 방치형 헌터 RPG!" />
+  <title>그림자 각성 v5.0 — BGM·7등급 가챠·랭킹·길드·스토리 헌터 RPG</title>
+  <meta name="description" content="에픽 BGM, 주인공 vs 보스 실시간 공방, 7등급 21종 도감 뽑기, 확률표, 길드, 랭킹, 상점 데모, 6장 스토리까지 갖춘 방치형 헌터 RPG!" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
     :root {
-      --bg: #05070E; --panel: #0E1322; --panel2: #161E34; --line: rgba(56, 189, 248, 0.25);
-      --blue: #38BDF8; --purple: #A855F7; --gold: #FACC15; --gem: #67E8F9; --red: #FB7185; --green: #4ADE80;
-      --text: #F8FAFC; --muted: #94A3B8;
+      --bg:#05070E; --panel:#0E1322; --panel2:#161E34; --line:rgba(56,189,248,0.25);
+      --blue:#38BDF8; --purple:#A855F7; --gold:#FACC15; --gem:#67E8F9; --red:#FB7185; --green:#4ADE80;
+      --text:#F8FAFC; --muted:#94A3B8;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0; font-family: "Pretendard", system-ui, sans-serif;
-      background: radial-gradient(circle at 50% 0%, #20154A 0%, #05070E 58%);
-      color: var(--text); min-height: 100vh; overflow-x: hidden; word-break: keep-all;
-    }
-    .app { max-width: 520px; margin: 0 auto; padding: 10px 11px 44px; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; font-family:"Pretendard",system-ui,sans-serif; background:radial-gradient(circle at 50% 0%,#21144D 0%,#05070E 58%); color:var(--text); min-height:100vh; overflow-x:hidden; word-break:keep-all; }
+    .app { max-width:520px; margin:0 auto; padding:10px 11px 46px; }
 
-    /* Top System Bar */
-    .sys-top {
-      background: rgba(14, 19, 34, 0.94); border: 1px solid var(--blue);
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.2); border-radius: 15px; padding: 10px 12px; margin-bottom: 9px;
-    }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .rank-badge {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: 11px;
-      background: linear-gradient(135deg, #38BDF8, #A855F7); color: #fff;
-    }
-    .gm-btn {
-      border: 1px solid var(--gold); background: rgba(250, 204, 21, 0.14); color: var(--gold);
-      font-weight: 800; font-size: 10.5px; padding: 2px 7px; border-radius: 999px; cursor: pointer; margin-left: 3px;
-    }
-    .gm-btn.on { background: var(--gold); color: #1E1400; }
-    .mini-btn {
-      border: 1px solid var(--line); background: var(--panel2); color: var(--text);
-      font-size: 10.5px; font-weight: 700; padding: 4px 7px; border-radius: 7px; cursor: pointer;
-    }
-    .lvl { font-size: 16px; font-weight: 800; margin-top: 2px; }
-    .res { font-size: 12px; font-weight: 800; }
-    .gold { color: var(--gold); } .gem { color: var(--gem); }
-    .bar { height: 7px; background: rgba(255,255,255,0.09); border-radius: 999px; overflow: hidden; margin-top: 5px; }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, #38BDF8, #A855F7); transition: width 0.14s; }
-    .bar-hp .bar-fill { background: linear-gradient(90deg, #FB7185, #F97316); }
-    .bar-hero .bar-fill { background: linear-gradient(90deg, #22C55E, #38BDF8); }
-    .bar-boss .bar-fill { background: linear-gradient(90deg, #FACC15, #EF4444); }
+    .sys-top { background:rgba(14,19,34,0.94); border:1px solid var(--blue); box-shadow:0 0 22px rgba(56,189,248,0.2); border-radius:15px; padding:10px 12px; margin-bottom:9px; }
+    .row { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; }
+    .rank-badge { display:inline-block; padding:2px 8px; border-radius:999px; font-weight:800; font-size:11px; background:linear-gradient(135deg,#38BDF8,#A855F7); color:#fff; }
+    .gm-btn { border:1px solid var(--gold); background:rgba(250,204,21,0.14); color:var(--gold); font-weight:800; font-size:10.5px; padding:2px 7px; border-radius:999px; cursor:pointer; }
+    .gm-btn.on { background:var(--gold); color:#1E1400; }
+    .mini-btn { border:1px solid var(--line); background:var(--panel2); color:var(--text); font-size:10.5px; font-weight:700; padding:4px 7px; border-radius:7px; cursor:pointer; }
+    .lvl { font-size:15.5px; font-weight:800; margin-top:2px; }
+    .res { font-size:12px; font-weight:800; }
+    .gold { color:var(--gold); } .gem { color:var(--gem); }
+    .bar { height:7px; background:rgba(255,255,255,0.09); border-radius:999px; overflow:hidden; margin-top:5px; }
+    .bar-fill { height:100%; background:linear-gradient(90deg,#38BDF8,#A855F7); transition:width 0.14s; }
+    .bar-hp .bar-fill { background:linear-gradient(90deg,#FB7185,#F97316); }
+    .bar-hero .bar-fill { background:linear-gradient(90deg,#22C55E,#38BDF8); }
+    .bar-boss .bar-fill { background:linear-gradient(90deg,#FACC15,#EF4444); }
 
-    /* VS Arena */
-    .arena {
-      background: linear-gradient(180deg, #10162A 0%, #090D19 100%);
-      border: 1.5px solid var(--line); border-radius: 20px; padding: 12px 11px 11px;
-      position: relative; overflow: hidden; margin-bottom: 9px;
-    }
-    .arena.boss-mode { border-color: var(--red); box-shadow: 0 0 28px rgba(251,113,133,0.36); }
-    .arena.shake { animation: shake 0.16s ease; }
-    @keyframes shake {
-      0%,100% { transform: translate(0, 0); } 25% { transform: translate(-5px, 2px); }
-      50% { transform: translate(5px, -2px); } 75% { transform: translate(-3px, -1px); }
-    }
-    .vs-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 8px 0 6px; }
-    .fighter { text-align: center; position: relative; }
-    .fighter img {
-      width: 100%; max-width: 128px; aspect-ratio: 1/1; object-fit: cover; border-radius: 16px;
-      transition: transform 0.08s, filter 0.08s;
-    }
-    .fighter.hero img { border: 2px solid var(--blue); box-shadow: 0 0 20px rgba(56,189,248,0.4); }
-    .fighter.boss img { border: 2px solid var(--purple); box-shadow: 0 0 22px rgba(168,85,247,0.45); cursor: pointer; }
-    .boss-mode .fighter.boss img { border-color: var(--red); box-shadow: 0 0 28px rgba(251,113,133,0.65); }
-    .fighter.hero.lunge img { transform: translateX(18px) scale(1.06); }
-    .fighter.boss.hit img { transform: scale(0.88) rotate(5deg); filter: brightness(1.7); }
-    .fighter.hero.hurt img { transform: translateX(-8px); filter: sepia(1) hue-rotate(-50deg) saturate(3); }
-    .fighter.boss.lunge img { transform: translateX(-18px) scale(1.06); }
-    .fighter-name { font-size: 11.5px; font-weight: 800; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .vs-mid { font-weight: 900; font-size: 14px; color: var(--gold); }
+    .arena { background:linear-gradient(180deg,#10162A 0%,#090D19 100%); border:1.5px solid var(--line); border-radius:20px; padding:11px; position:relative; overflow:hidden; margin-bottom:8px; }
+    .arena.boss-mode { border-color:var(--red); box-shadow:0 0 28px rgba(251,113,133,0.36); }
+    .arena.shake { animation:shake 0.15s ease; }
+    @keyframes shake { 0%,100%{transform:translate(0,0)} 25%{transform:translate(-5px,2px)} 50%{transform:translate(5px,-2px)} 75%{transform:translate(-3px,-1px)} }
+    .vs-row { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; margin:7px 0 5px; }
+    .fighter { text-align:center; position:relative; }
+    .fighter img { width:100%; max-width:124px; aspect-ratio:1/1; object-fit:cover; border-radius:15px; transition:0.08s; }
+    .fighter.hero img { border:2px solid var(--blue); box-shadow:0 0 18px rgba(56,189,248,0.4); }
+    .fighter.boss img { border:2px solid var(--purple); box-shadow:0 0 20px rgba(168,85,247,0.45); cursor:pointer; }
+    .fighter.hero.lunge img { transform:translateX(16px) scale(1.05); }
+    .fighter.boss.hit img { transform:scale(0.88) rotate(5deg); filter:brightness(1.7); }
+    .fighter.hero.hurt img { transform:translateX(-8px); filter:sepia(1) hue-rotate(-50deg) saturate(3); }
+    .fighter.boss.lunge img { transform:translateX(-16px) scale(1.05); }
+    .fighter-name { font-size:11px; font-weight:800; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .dmg-float { position:absolute; font-weight:900; font-size:16px; pointer-events:none; animation:rise 0.6s ease forwards; text-shadow:0 2px 8px rgba(0,0,0,0.95); z-index:6; }
+    @keyframes rise { to { transform:translateY(-46px); opacity:0; } }
 
-    .dmg-float {
-      position: absolute; font-weight: 900; font-size: 17px; pointer-events: none;
-      animation: rise 0.62s ease forwards; text-shadow: 0 2px 8px rgba(0,0,0,0.95); z-index: 6;
-    }
-    @keyframes rise { to { transform: translateY(-48px); opacity: 0; } }
+    .auto-btn { border:1px solid var(--line); background:var(--panel2); color:var(--muted); font-size:10.5px; font-weight:800; padding:3px 9px; border-radius:999px; cursor:pointer; }
+    .auto-btn.on { border-color:var(--green); color:var(--green); background:rgba(74,222,128,0.14); }
 
-    .auto-btn {
-      border: 1px solid var(--line); background: var(--panel2); color: var(--muted);
-      font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; cursor: pointer;
-    }
-    .auto-btn.on { border-color: var(--green); color: var(--green); background: rgba(74,222,128,0.14); }
+    .action-row { display:grid; grid-template-columns:1fr auto; gap:7px; margin-top:8px; }
+    .atk-btn { border:0; cursor:pointer; font-family:inherit; font-weight:800; font-size:15px; padding:12px; border-radius:12px; background:linear-gradient(135deg,#2563EB,#9333EA); color:#fff; }
+    .boss-btn { border:1.5px solid var(--red); cursor:pointer; font-family:inherit; font-weight:800; font-size:11.5px; padding:0 11px; border-radius:12px; background:rgba(251,113,133,0.16); color:#FECDD3; }
 
-    .action-row { display: grid; grid-template-columns: 1fr auto; gap: 7px; margin-top: 9px; }
-    .atk-btn {
-      border: 0; cursor: pointer; font-family: inherit; font-weight: 800; font-size: 15px; padding: 12px; border-radius: 12px;
-      background: linear-gradient(135deg, #2563EB, #9333EA); color: #fff;
-    }
-    .boss-btn {
-      border: 1.5px solid var(--red); cursor: pointer; font-family: inherit; font-weight: 800; font-size: 12px;
-      padding: 0 11px; border-radius: 12px; background: rgba(251,113,133,0.16); color: #FECDD3;
-    }
+    .skills { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px; }
+    .skill-btn { position:relative; border:1.5px solid var(--purple); background:linear-gradient(180deg,#1E143B,#110C24); color:#fff; font-family:inherit; border-radius:11px; padding:7px 4px; cursor:pointer; overflow:hidden; }
+    .skill-btn b { display:block; font-size:11px; } .skill-btn small { font-size:9.5px; color:#C4B5FD; }
+    .cd-overlay { position:absolute; inset:0; background:rgba(0,0,0,0.74); display:flex; align-items:center; justify-content:center; font-weight:900; font-size:14px; color:var(--gold); }
 
-    /* Skills */
-    .skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 9px; }
-    .skill-btn {
-      position: relative; border: 1.5px solid var(--purple); background: linear-gradient(180deg, #1E143B, #110C24);
-      color: #fff; font-family: inherit; border-radius: 12px; padding: 8px 4px; cursor: pointer; overflow: hidden;
+    .tabs { display:grid; grid-template-columns:repeat(6,1fr); gap:4px; margin-bottom:8px; }
+    .tab { border:1px solid var(--line); background:var(--panel); color:var(--muted); font-family:inherit; font-weight:700; font-size:10.5px; padding:8px 1px; border-radius:9px; cursor:pointer; }
+    .tab.active { color:#fff; border-color:var(--blue); background:rgba(56,189,248,0.18); }
+    .panel { display:none; background:var(--panel); border:1px solid var(--line); border-radius:15px; padding:12px; }
+    .panel.active { display:block; }
+
+    .equip-hero-card { display:flex; align-items:center; gap:11px; background:linear-gradient(135deg,#131C35,#1D1233); border:1.5px solid var(--blue); border-radius:14px; padding:10px; margin-bottom:9px; }
+    .equip-hero-card img { width:62px; height:62px; border-radius:12px; object-fit:cover; border:2px solid var(--blue); }
+    .slot-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:10px; }
+    .slot-card { background:var(--panel2); border:1.5px solid var(--line); border-radius:12px; padding:7px 5px; text-align:center; cursor:pointer; }
+    .slot-card img { width:44px; height:44px; border-radius:9px; object-fit:cover; margin-bottom:3px; }
+    .slot-card b { display:block; font-size:10.5px; } .slot-card small { display:block; font-size:9.5px; color:var(--muted); }
+
+    .g-일반{color:#CBD5E1} .g-희귀{color:#38BDF8} .g-영웅{color:#C084FC} .g-전설{color:#FACC15}
+    .g-신화{color:#FB7185} .g-초월{color:#2DD4BF;text-shadow:0 0 10px rgba(45,212,191,0.7)}
+    .g-군주{color:#FDE047;text-shadow:0 0 14px rgba(250,204,21,0.95),0 0 22px rgba(251,113,133,0.7)}
+    .b-신화{border-color:#FB7185!important;box-shadow:0 0 14px rgba(251,113,133,0.4)}
+    .b-초월{border-color:#2DD4BF!important;box-shadow:0 0 16px rgba(45,212,191,0.5)}
+    .b-군주{border-color:#FDE047!important;box-shadow:0 0 22px rgba(250,204,21,0.75)}
+    .b-전설{border-color:#FACC15!important} .b-영웅{border-color:#C084FC!important} .b-희귀{border-color:#38BDF8!important}
+
+    .item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06); }
+    .item:last-child { border-bottom:0; }
+    .item b { font-size:13px; } .item small { display:block; font-size:10.5px; color:var(--muted); }
+    .btn-sm { border:0; cursor:pointer; font-family:inherit; font-weight:800; font-size:11.5px; padding:7px 10px; border-radius:8px; background:var(--blue); color:#05111F; white-space:nowrap; }
+    .btn-sm:disabled { opacity:0.35; cursor:not-allowed; }
+    .btn-purple{background:var(--purple);color:#fff} .btn-gold{background:var(--gold);color:#261B00} .btn-gem{background:var(--gem);color:#042F2E} .btn-red{background:var(--red);color:#fff}
+
+    .banner-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-bottom:8px; }
+    .b-tab { border:1px solid var(--line); background:var(--panel2); color:var(--muted); font-family:inherit; font-weight:800; font-size:11.5px; padding:7px 3px; border-radius:9px; cursor:pointer; }
+    .b-tab.active { border-color:var(--gold); color:var(--gold); background:rgba(250,204,21,0.12); }
+    .gacha-hero { display:flex; align-items:center; gap:10px; background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:10px; margin-bottom:8px; }
+    .gacha-hero img { width:72px; height:72px; border-radius:12px; object-fit:cover; border:1.5px solid var(--gold); }
+    .gacha-btns { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px; }
+    .prob-bar { font-size:10px; color:var(--muted); background:rgba(255,255,255,0.04); padding:6px 8px; border-radius:8px; margin-bottom:8px; line-height:1.5; }
+    .codex-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:5px; margin-top:6px; }
+    .codex-card { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:9px; padding:7px; font-size:10.5px; cursor:pointer; }
+    .codex-card.owned { border-color:rgba(56,189,248,0.45); background:rgba(56,189,248,0.08); }
+    .codex-card.equipped { border-color:var(--gold); background:rgba(250,204,21,0.12); }
+
+    .rank-row { display:flex; align-items:center; justify-content:space-between; padding:8px; border-radius:10px; background:rgba(255,255,255,0.03); margin-bottom:5px; font-size:12.5px; }
+    .rank-row.me { border:1.5px solid var(--gold); background:rgba(250,204,21,0.12); }
+
+    .modal-bg { display:none; position:fixed; inset:0; background:rgba(3,6,14,0.88); backdrop-filter:blur(6px); z-index:50; align-items:center; justify-content:center; padding:16px; }
+    .modal-bg.show { display:flex; }
+    .modal { width:100%; max-width:460px; background:#0E1426; border:1.5px solid var(--blue); box-shadow:0 0 40px rgba(56,189,248,0.28); border-radius:20px; padding:18px; text-align:center; max-height:88vh; overflow-y:auto; }
+    .pull-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin:11px 0; }
+    .pull-card { background:#161E36; border:1.5px solid var(--line); border-radius:10px; padding:8px 6px; font-size:11px; animation:flipIn 0.28s ease backwards; }
+    @keyframes flipIn { from{opacity:0;transform:scale(0.75) rotateY(90deg)} to{opacity:1;transform:scale(1) rotateY(0)} }
+    .st-chapters { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-bottom:9px; }
+    .ch-btn { border:1px solid var(--line); background:var(--panel2); color:var(--text); border-radius:8px; padding:6px 3px; font-size:10.5px; font-weight:700; cursor:pointer; }
+    .ch-btn.locked { opacity:0.4; cursor:not-allowed; } .ch-btn.active { border-color:var(--gold); color:var(--gold); }
+    .story-text { font-size:14px; line-height:1.65; min-height:80px; text-align:left; background:rgba(255,255,255,0.04); padding:12px; border-radius:11px; margin:8px 0 12px; white-space:pre-line; }
+
+    .rankup-banner {
+      display:none; position:fixed; inset:0; background:rgba(5,7,14,0.82); z-index:70;
+      align-items:center; justify-content:center; flex-direction:column; text-align:center; padding:20px;
     }
-    .skill-btn b { display: block; font-size: 11.5px; } .skill-btn small { font-size: 10px; color: #C4B5FD; }
-    .cd-overlay {
-      position: absolute; inset: 0; background: rgba(0,0,0,0.72); display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 15px; color: var(--gold);
-    }
+    .rankup-banner.show { display:flex; animation:popIn 0.35s ease; }
+    @keyframes popIn { from{opacity:0;transform:scale(0.8)} to{opacity:1;transform:scale(1)} }
 
-    /* Tabs */
-    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 9px; }
-    .tab {
-      border: 1px solid var(--line); background: var(--panel); color: var(--muted);
-      font-family: inherit; font-weight: 700; font-size: 11.5px; padding: 9px 2px; border-radius: 10px; cursor: pointer;
-    }
-    .tab.active { color: #fff; border-color: var(--blue); background: rgba(56,189,248,0.18); }
-    .panel { display: none; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 13px; }
-    .panel.active { display: block; }
-
-    /* Stylish Equipment Panel */
-    .equip-hero-card {
-      display: flex; align-items: center; gap: 12px; background: linear-gradient(135deg, #131C35, #1D1233);
-      border: 1.5px solid var(--blue); border-radius: 15px; padding: 11px; margin-bottom: 10px;
-    }
-    .equip-hero-card img { width: 68px; height: 68px; border-radius: 13px; object-fit: cover; border: 2px solid var(--blue); }
-    .slot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 12px; }
-    .slot-card {
-      background: var(--panel2); border: 1.5px solid var(--line); border-radius: 13px; padding: 8px 6px; text-align: center;
-      cursor: pointer; transition: 0.15s;
-    }
-    .slot-card img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; margin-bottom: 4px; }
-    .slot-card b { display: block; font-size: 11.5px; }
-    .slot-card small { display: block; font-size: 10px; color: var(--muted); }
-    .slot-card.신화 { border-color: #FB7185; box-shadow: 0 0 18px rgba(251,113,133,0.45); }
-    .slot-card.전설 { border-color: #FACC15; box-shadow: 0 0 14px rgba(250,204,21,0.35); }
-    .slot-card.영웅 { border-color: #C084FC; }
-    .slot-card.희귀 { border-color: #38BDF8; }
-
-    .item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
-    .item:last-child { border-bottom: 0; }
-    .item b { font-size: 13.5px; } .item small { display: block; font-size: 11px; color: var(--muted); }
-    .btn-sm {
-      border: 0; cursor: pointer; font-family: inherit; font-weight: 800; font-size: 12px;
-      padding: 7px 11px; border-radius: 9px; background: var(--blue); color: #05111F; white-space: nowrap;
-    }
-    .btn-sm:disabled { opacity: 0.35; cursor: not-allowed; }
-    .btn-purple { background: var(--purple); color: #fff; }
-    .btn-gold { background: var(--gold); color: #261B00; }
-    .btn-gem { background: var(--gem); color: #042F2E; }
-    .btn-red { background: var(--red); color: #fff; }
-
-    .banner-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 9px; }
-    .b-tab {
-      border: 1px solid var(--line); background: var(--panel2); color: var(--muted); font-family: inherit;
-      font-weight: 800; font-size: 12px; padding: 7px 4px; border-radius: 9px; cursor: pointer;
-    }
-    .b-tab.active { border-color: var(--gold); color: var(--gold); background: rgba(250,204,21,0.12); }
-    .gacha-hero { display: flex; align-items: center; gap: 11px; background: var(--panel2); border: 1px solid var(--line); border-radius: 13px; padding: 11px; margin-bottom: 10px; }
-    .gacha-hero img { width: 76px; height: 76px; border-radius: 13px; object-fit: cover; border: 1.5px solid var(--gold); }
-    .gacha-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 7px; }
-    .codex-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
-    .codex-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 8px; font-size: 11px; cursor: pointer; }
-    .codex-card.owned { border-color: rgba(56,189,248,0.45); background: rgba(56,189,248,0.08); }
-    .codex-card.equipped { border-color: var(--gold); background: rgba(250,204,21,0.12); }
-
-    .g-일반 { color: #CBD5E1; } .g-희귀 { color: #38BDF8; } .g-영웅 { color: #C084FC; }
-    .g-전설 { color: #FACC15; } .g-신화 { color: #FB7185; text-shadow: 0 0 10px rgba(251,113,133,0.75); }
-
-    /* Modals */
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(3,6,14,0.88); backdrop-filter: blur(6px); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
-    .modal-bg.show { display: flex; }
-    .modal { width: 100%; max-width: 460px; background: #0E1426; border: 1.5px solid var(--blue); box-shadow: 0 0 40px rgba(56,189,248,0.28); border-radius: 22px; padding: 18px; text-align: center; max-height: 88vh; overflow-y: auto; }
-    .pull-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin: 12px 0; }
-    .pull-card { background: #161E36; border: 1.5px solid var(--line); border-radius: 11px; padding: 9px 7px; font-size: 11.5px; animation: flipIn 0.3s ease backwards; }
-    .pull-card.신화 { border-color: #FB7185; box-shadow: 0 0 18px rgba(251,113,133,0.6); }
-    .pull-card.전설 { border-color: #FACC15; box-shadow: 0 0 14px rgba(250,204,21,0.45); }
-    .pull-card.영웅 { border-color: #C084FC; }
-    @keyframes flipIn { from { opacity: 0; transform: scale(0.75) rotateY(90deg); } to { opacity: 1; transform: scale(1) rotateY(0); } }
-
-    .st-chapters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
-    .ch-btn { border: 1px solid var(--line); background: var(--panel2); color: var(--text); border-radius: 8px; padding: 6px 4px; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .ch-btn.locked { opacity: 0.4; cursor: not-allowed; }
-    .ch-btn.active { border-color: var(--gold); color: var(--gold); }
-    .story-text { font-size: 14.5px; line-height: 1.65; min-height: 84px; text-align: left; background: rgba(255,255,255,0.04); padding: 13px; border-radius: 12px; margin: 8px 0 12px; white-space: pre-line; }
-
-    .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,0.96); border: 1.5px solid var(--gold); color: var(--gold); padding: 8px 16px; border-radius: 999px; font-weight: 800; font-size: 12.5px; opacity: 0; pointer-events: none; transition: 0.2s; z-index: 60; white-space: nowrap; }
-    .toast.show { opacity: 1; }
-    .foot { text-align: center; font-size: 11px; color: var(--muted); margin-top: 14px; }
+    .toast { position:fixed; top:14px; left:50%; transform:translateX(-50%); background:rgba(15,23,42,0.96); border:1.5px solid var(--gold); color:var(--gold); padding:8px 15px; border-radius:999px; font-weight:800; font-size:12px; opacity:0; pointer-events:none; transition:0.2s; z-index:60; white-space:nowrap; }
+    .toast.show { opacity:1; }
+    .foot { text-align:center; font-size:10.5px; color:var(--muted); margin-top:14px; line-height:1.5; }
   </style>
 </head>
 <body>
+  <audio id="bgmAudio" src="assets/hunter-bgm.mp3" loop preload="auto"></audio>
+
   <div class="app">
     <div class="sys-top">
       <div class="row">
@@ -204,50 +141,47 @@
         <div style="text-align:right;">
           <div class="res gold" id="goldText">💰 0 G</div>
           <div class="res gem" id="gemText">💎 0 마석</div>
-          <div style="margin-top:3px;display:flex;gap:4px;justify-content:flex-end;">
-            <button class="mini-btn" id="storyBtn" type="button">📖 스토리</button>
-            <button class="mini-btn" id="restartBtn" type="button">🔄 처음부터</button>
+          <div style="margin-top:3px;display:flex;gap:3px;justify-content:flex-end;">
+            <button class="mini-btn" id="bgmBtn" type="button">🎵 BGM</button>
+            <button class="mini-btn" id="storyBtn" type="button">📖</button>
+            <button class="mini-btn" id="restartBtn" type="button">🔄</button>
             <button class="mini-btn" id="sndBtn" type="button">🔊</button>
           </div>
         </div>
       </div>
       <div class="bar"><div class="bar-fill" id="xpFill" style="width:0%"></div></div>
-      <div class="row" style="font-size:11px;color:var(--muted);margin-top:4px;">
-        <span id="xpText">EXP 0/45</span>
-        <span id="dpsText">ATK 12 · DPS 0</span>
-        <span style="color:#C084FC;font-weight:800;" id="spText">SP 3</span>
+      <div class="row" style="font-size:10.5px;color:var(--muted);margin-top:4px;">
+        <span id="xpText">EXP 0/48</span>
+        <span id="dpsText">전투력 0 · ATK 12</span>
+        <span style="color:#C084FC;font-weight:800;" id="spText">SP 0</span>
       </div>
     </div>
 
-    <!-- Real HERO vs BOSS Arena -->
     <div class="arena" id="arena">
-      <div class="row" style="margin-bottom:4px;">
-        <span style="font-size:11.5px;font-weight:800;color:var(--blue);" id="gateTag">STAGE 1 · E급 균열 게이트</span>
+      <div class="row" style="margin-bottom:3px;">
+        <span style="font-size:11px;font-weight:800;color:var(--blue);" id="gateTag">STAGE 1 · E급 균열 게이트</span>
         <button class="auto-btn" id="autoBtn" type="button">🤖 자동사냥 OFF</button>
       </div>
-
       <div class="vs-row">
         <div class="fighter hero" id="heroBox">
-          <img src="assets/hero-hunter.jpg" alt="주인공 헌터" />
-          <div class="fighter-name">나 (각성 헌터)</div>
+          <img src="assets/hero-hunter.jpg" alt="주인공" />
+          <div class="fighter-name" id="heroGuildName">나 (각성 헌터)</div>
           <div class="bar bar-hero"><div class="bar-fill" id="heroHpFill" style="width:100%"></div></div>
           <div style="font-size:10px;color:var(--green);font-weight:700;" id="heroHpText">HP 120/120</div>
         </div>
-        <div class="vs-mid">VS</div>
+        <div style="font-weight:900;color:var(--gold);font-size:13px;">VS</div>
         <div class="fighter boss" id="bossBox">
           <img src="assets/boss-overlord.jpg" alt="몬스터" id="bossImg" />
-          <div class="fighter-name" id="bossName">균열의 그림자 수호자</div>
+          <div class="fighter-name" id="bossName">균열의 그림자 늑대</div>
           <div class="bar bar-hp"><div class="bar-fill" id="hpFill" style="width:100%"></div></div>
-          <div style="font-size:10px;color:var(--red);font-weight:700;" id="hpText">HP 90/90</div>
+          <div style="font-size:10px;color:var(--red);font-weight:700;" id="hpText">HP 95/95</div>
         </div>
       </div>
-
-      <div class="bar bar-boss" id="bossTimerBarWrap" style="display:none;height:6px;margin-top:4px;"><div class="bar-fill" id="bossTimerBar" style="width:100%"></div></div>
-      <div style="text-align:center;font-size:11px;color:var(--red);font-weight:800;" id="bossTimer"></div>
-
+      <div class="bar bar-boss" id="bossTimerBarWrap" style="display:none;height:5px;margin-top:3px;"><div class="bar-fill" id="bossTimerBar" style="width:100%"></div></div>
+      <div style="text-align:center;font-size:10.5px;color:var(--red);font-weight:800;" id="bossTimer"></div>
       <div class="action-row">
         <button class="atk-btn" id="atkBtn" type="button">⚔️ 일격 가하기</button>
-        <button class="boss-btn" id="bossBtn" type="button">🔥 보스<br/>12초전</button>
+        <button class="boss-btn" id="bossBtn" type="button">🔥 보스전</button>
       </div>
     </div>
 
@@ -258,23 +192,32 @@
     </div>
 
     <div class="tabs">
-      <button class="tab active" data-t="equip">🛡️ 장비</button>
-      <button class="tab" data-t="gacha">💎 뽑기</button>
+      <button class="tab active" data-t="equip">🛡️장비</button>
+      <button class="tab" data-t="gacha">💎뽑기</button>
       <button class="tab" data-t="stat">스탯</button>
       <button class="tab" data-t="shadow">군단</button>
-      <button class="tab" data-t="quest">퀘스트</button>
+      <button class="tab" data-t="shop">🛒상점</button>
+      <button class="tab" data-t="comm">🏆길드</button>
     </div>
 
     <div class="panel active" id="p-equip"></div>
     <div class="panel" id="p-gacha"></div>
     <div class="panel" id="p-stat"></div>
     <div class="panel" id="p-shadow"></div>
-    <div class="panel" id="p-quest"></div>
+    <div class="panel" id="p-shop"></div>
+    <div class="panel" id="p-comm"></div>
 
-    <div class="foot">그림자 각성 v4.0 · 오리지널 IP · 브라우저 자동 저장 · <a href="../" style="color:var(--blue);">허브로</a></div>
+    <div class="foot">그림자 각성 v5.0 · 오리지널 IP · 상점/랭킹은 데모(실제 결제·서버 저장 없음) · <a href="../" style="color:var(--blue);">허브로</a></div>
   </div>
 
-  <!-- Pull Reveal Modal -->
+  <!-- Rank Up Cinematic -->
+  <div class="rankup-banner" id="rankupBanner" onclick="this.classList.remove('show')">
+    <div style="font-size:13px;color:var(--blue);font-weight:800;letter-spacing:0.12em;">[SYSTEM · 헌터 등급 재측정]</div>
+    <div style="font-size:38px;font-weight:900;color:var(--gold);margin:10px 0;" id="rankupTitle">D급 승급!!</div>
+    <div style="font-size:14px;color:#E2E8F0;">화면을 터치해 계속 진행하세요</div>
+  </div>
+
+  <!-- Pull Modal -->
   <div class="modal-bg" id="pullModal"><div class="modal">
     <h2 style="margin:0;color:var(--gold);font-size:19px;" id="pullTitle">소환 결과!</h2>
     <div class="pull-grid" id="pullGrid"></div>
@@ -299,7 +242,7 @@
   <!-- GM Modal -->
   <div class="modal-bg" id="gmModal"><div class="modal" style="border-color:var(--gold);">
     <h2 style="margin:0 0 6px;color:var(--gold);">👑 GM 개발자 모드</h2>
-    <p style="font-size:11.5px;color:var(--muted);margin:0 0 12px;">테스트/재미용 전용 패널입니다.</p>
+    <p style="font-size:11.5px;color:var(--muted);margin:0 0 12px;">본인 브라우저 테스트 전용입니다.</p>
     <div style="display:grid;gap:8px;">
       <button class="btn-sm btn-gold" id="gmInfBtn" type="button">무한 뽑기: OFF</button>
       <button class="btn-sm btn-gem" id="gmGemBtn" type="button">💎 마석 +99,999 충전</button>
@@ -313,62 +256,83 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // ---- SFX ----
-    let sndOn = true, actx = null;
+    // ---- Audio (BGM + SFX) ----
+    let sndOn=true, bgmOn=false, actx=null;
+    const bgmEl = document.getElementById("bgmAudio"); bgmEl.volume = 0.35;
+    document.getElementById("bgmBtn").addEventListener("click", function() {
+      bgmOn = !bgmOn;
+      if (bgmOn) { bgmEl.play().catch(()=>toast("화면을 한 번 더 누르면 BGM이 켜져요!")); this.textContent = "🎵 ON"; }
+      else { bgmEl.pause(); this.textContent = "🎵 BGM"; }
+    });
     const AC = window.AudioContext || window.webkitAudioContext;
-    function beep(f, d=0.06, type="triangle", v=0.07) {
-      if (!sndOn || !AC) return;
-      try {
-        if (!actx) actx = new AC();
-        const o=actx.createOscillator(), g=actx.createGain();
-        o.type=type; o.frequency.value=f; g.gain.setValueAtTime(v, actx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime+d);
-        o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+d);
-      } catch {}
-    }
+    function beep(f,d=0.06,type="triangle",v=0.07){ if(!sndOn||!AC)return; try{ if(!actx)actx=new AC(); const o=actx.createOscillator(),g=actx.createGain(); o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch{} }
 
+    // ---- 7-Tier 21-Item Gacha Pools + Explicit Rates ----
+    const RATES = [
+      {grade:"일반",rate:44}, {grade:"희귀",rate:27}, {grade:"영웅",rate:15},
+      {grade:"전설",rate:8}, {grade:"신화",rate:4}, {grade:"초월",rate:1.6}, {grade:"군주",rate:0.4}
+    ];
     const BANNERS = {
       weapon: {
         label:"⚔️ 무기", img:"assets/icon-weapon.jpg", desc:"공격력(%) 영구 증가",
         pool:[
-          {id:"w1",grade:"일반",rate:45,name:"낡은 철단검",bonus:0.15},
-          {id:"w2",grade:"희귀",rate:28,name:"은빛 송곳니",bonus:0.45},
-          {id:"w3",grade:"영웅",rate:16,name:"흑요석 쌍검",bonus:1.1},
-          {id:"w4",grade:"전설",rate:8.5,name:"군주의 뇌전도",bonus:2.6},
-          {id:"w5",grade:"신화",rate:2.5,name:"심연 절단자",bonus:6.0}
+          {id:"w1",grade:"일반",rate:44,name:"낡은 철단검",bonus:0.15},
+          {id:"w2",grade:"희귀",rate:27,name:"은빛 송곳니",bonus:0.45},
+          {id:"w3",grade:"영웅",rate:15,name:"흑요석 쌍검",bonus:1.1},
+          {id:"w4",grade:"전설",rate:8,name:"군주의 뇌전도",bonus:2.5},
+          {id:"w5",grade:"신화",rate:4,name:"심연 절단자",bonus:5.5},
+          {id:"w6",grade:"초월",rate:1.6,name:"성좌 파멸검",bonus:12.0},
+          {id:"w7",grade:"군주",rate:0.4,name:"태초의 그림자 황검",bonus:28.0}
         ]
       },
       acc: {
-        label:"💍 장신구", img:"assets/icon-accessory.jpg", desc:"치명타 + 골드 + 최대 HP 보너스!",
+        label:"💍 장신구", img:"assets/icon-accessory.jpg", desc:"골드 + 최대 HP + 치명타!",
         pool:[
-          {id:"a1",grade:"일반",rate:45,name:"청동 수호 반지",bonus:0.15},
-          {id:"a2",grade:"희귀",rate:28,name:"사파이어 목걸이",bonus:0.4},
-          {id:"a3",grade:"영웅",rate:16,name:"황혼의 귀걸이",bonus:0.95},
-          {id:"a4",grade:"전설",rate:8.5,name:"천공의 아뮬렛",bonus:2.2},
-          {id:"a5",grade:"신화",rate:2.5,name:"군주의 인장",bonus:5.0}
+          {id:"a1",grade:"일반",rate:44,name:"청동 수호 반지",bonus:0.15},
+          {id:"a2",grade:"희귀",rate:27,name:"사파이어 목걸이",bonus:0.4},
+          {id:"a3",grade:"영웅",rate:15,name:"황혼의 귀걸이",bonus:0.95},
+          {id:"a4",grade:"전설",rate:8,name:"천공의 아뮬렛",bonus:2.2},
+          {id:"a5",grade:"신화",rate:4,name:"불멸의 왕관 반지",bonus:4.8},
+          {id:"a6",grade:"초월",rate:1.6,name:"차원 수호 성배",bonus:10.5},
+          {id:"a7",grade:"군주",rate:0.4,name:"영원한 군주의 인장",bonus:24.0}
         ]
       },
       comp: {
         label:"🌑 동료", img:"assets/icon-companion.jpg", desc:"그림자 군단 DPS 폭발!",
         pool:[
-          {id:"c1",grade:"일반",rate:45,name:"어둠 정찰병",bonus:0.2},
-          {id:"c2",grade:"희귀",rate:28,name:"강철 기사",bonus:0.55},
-          {id:"c3",grade:"영웅",rate:16,name:"심연 술사",bonus:1.3},
-          {id:"c4",grade:"전설",rate:8.5,name:"대장군 베르",bonus:3.2},
-          {id:"c5",grade:"신화",rate:2.5,name:"황제 이그리드",bonus:7.5}
+          {id:"c1",grade:"일반",rate:44,name:"어둠 정찰병",bonus:0.2},
+          {id:"c2",grade:"희귀",rate:27,name:"강철 기사",bonus:0.55},
+          {id:"c3",grade:"영웅",rate:15,name:"심연 술사",bonus:1.3},
+          {id:"c4",grade:"전설",rate:8,name:"대장군 베르",bonus:3.2},
+          {id:"c5",grade:"신화",rate:4,name:"흑염룡 카르",bonus:6.8},
+          {id:"c6",grade:"초월",rate:1.6,name:"성좌의 그림자 왕",bonus:15.0},
+          {id:"c7",grade:"군주",rate:0.4,name:"최강의 이그리드",bonus:35.0}
         ]
       }
     };
 
-    const STORY = [
-      { req:1, title:"제1장 · 최하위 E급의 밤", speaker:"[SYSTEM · 각성 알림]", text:"균열 속에서 쓰러진 순간, 눈앞에 푸른 시스템 창이 열렸습니다.\n\n「축하합니다. 당신은 [그림자 각성자]로 선택되었습니다.」\n「이제부터 성장의 한계가 사라집니다.」" },
-      { req:2, title:"제2장 · 첫 전투의 무게", speaker:"나 (각성 헌터)", text:"예전 같았으면 한 대만 스쳐도 쓰러졌을 마수다.\n하지만 지금은 달라. 칼끝에 푸른 전류가 감돈다.\n\n「…해볼 만한데?」" },
-      { req:4, title:"제3장 · 붉은 경보, 보스 게이트", speaker:"헌터 협회 긴급 통신", text:"경고! 이 구역의 마력 수치가 급상승하고 있습니다.\nD급 이상이 아니면 버틸 수 없는 균열입니다.\n\n장비와 장신구를 정비하고, 12초 보스 타임어택에 대비하세요." },
-      { req:7, title:"제4장 · 그림자 군단의 탄생", speaker:"그림자 각성자", text:"쓰러진 마수의 그림자가 내 발밑에서 일렁인다.\n\n「일어나라.」\n이제 혼자가 아니다. 나의 그림자들이 명령을 기다린다." },
-      { req:10, title:"제5장 · 차원 보스 카르간", speaker:"군주급 보스 · 카르간", text:"「하찮은 인간이… 그림자의 권능을 흉내 내겠다고?」\n\n압도적인 암흑 오라가 아레나를 집어삼킨다.\n모든 스킬과 유물을 쏟아부어야 살아남을 수 있다." },
-      { req:15, title:"제6장 · 국가권력급의 탄생", speaker:"[SYSTEM · 최종 경지 도달]", text:"세상의 모든 균열이 당신의 이름 앞에 침묵합니다.\n이제 E급이었던 소년은 없습니다.\n\n당신이 바로 새로운 차원의 지배자입니다." }
+    const GUILDS = [
+      {id:"shadow",name:"그림자 기사단",buff:"공격력 +25%",mult:1.25,desc:"정예 헌터들의 밤의 연합"},
+      {id:"flame",name:"흑염의 길드",buff:"보스 피해 +35%",mult:1.2,desc:"고난도 보스 레이드 전문"},
+      {id:"crown",name:"국가권력 연합",buff:"골드/DPS +20%",mult:1.15,desc:"최상위 랭커 지향 길드"}
+    ];
+    const NPCS = [
+      {name:"백호 길드장",power:185000,rank:"S급"},
+      {name:"검성 진호",power:92000,rank:"A급"},
+      {name:"심연술사 리아",power:34000,rank:"B급"},
+      {name:"강철 헌터 혁",power:9800,rank:"C급"},
+      {name:"신입 민재",power:1450,rank:"D급"},
+      {name:"훈련생 지수",power:220,rank:"E급"}
     ];
 
+    const STORY = [
+      {req:1,title:"제1장 · 최하위 E급의 밤",speaker:"[SYSTEM · 각성 알림]",text:"0골드, 0마석. 가장 밑바닥 E급 헌터.\n쓰러진 당신 앞에 푸른 시스템 창이 열렸습니다.\n\n「성장 제한 해제. 지금부터 올라가세요.」"},
+      {req:2,title:"제2장 · 첫 반격, 살아남다",speaker:"나 (각성 헌터)",text:"몬스터도 반격한다. 방심하면 쓰러진다.\n하지만 내 칼끝엔 이제 빛이 깃든다."},
+      {req:4,title:"제3장 · 붉은 경보, 보스 게이트",speaker:"헌터 협회",text:"D급 이상만 버틸 수 있는 붉은 게이트!\n장비와 장신구를 정비하고 12초 보스전에 도전하세요."},
+      {req:7,title:"제4장 · 그림자 군단",speaker:"그림자 각성자",text:"「일어나라.」\n쓰러진 적들이 이제 내 그림자가 되어 싸운다."},
+      {req:10,title:"제5장 · 차원 보스 카르간",speaker:"군주급 보스 · 카르간",text:"「하찮은 인간이 감히…」\n압도적인 암흑 오라가 아레나를 집어삼킨다."},
+      {req:15,title:"제6장 · 국가권력급의 탄생",speaker:"[SYSTEM · 최종 경지]",text:"세상의 모든 균열이 당신 앞에 침묵합니다.\nE급에서 시작해, 마침내 정점에 섰습니다."}
+    ];
     const RANKS = [{min:1,name:"E급"},{min:5,name:"D급"},{min:10,name:"C급"},{min:16,name:"B급"},{min:24,name:"A급"},{min:34,name:"S급"},{min:48,name:"국가권력급"}];
     const MON_NAMES = ["균열의 그림자 늑대","붉은 고블린 대장","심연의 집행자","고대 석상 수호자","흑염의 와이번","차원 균열의 군주"];
     const SHADOWS = [
@@ -378,358 +342,232 @@
       {id:"dragon",name:"흑염의 비룡",emoji:"🐉",dps:400,cost:2600}
     ];
 
+    const KEY = "shadow_hunter_v5";
     const DEF = {
-      lv:1, xp:0, gold:120, gems:90, sp:3, stage:1, maxStage:1, kills:0, clicks:0,
-      str:1, vit:1, agi:1, luk:1, weapon:0, prestige:0,
-      gmInf:false, unlockedStory:1, autoBattle:false,
+      lv:1, xp:0, gold:0, gems:0, sp:0, stage:1, maxStage:1, kills:0, clicks:0,
+      str:1, vit:1, agi:1, luk:1, weapon:0, prestige:0, lastRank:"E급",
+      gmInf:false, unlockedStory:1, autoBattle:false, guild:null, guildClaimed:false,
       pity:{weapon:0,acc:0,comp:0}, owned:{}, eq:{weapon:null,acc:null,comp:null},
-      shadows:{wolf:0,knight:0,mage:0,dragon:0}, qClaimed:{q1:false,q2:false,q3:false,q4:false}
+      shadows:{wolf:0,knight:0,mage:0,dragon:0}
     };
-    const KEY = "shadow_hunter_v4";
     let s = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || "{}"));
-    s.pity = Object.assign({}, DEF.pity, s.pity||{});
-    s.eq = Object.assign({}, DEF.eq, s.eq||{});
-    s.owned = s.owned || {};
-    s.shadows = Object.assign({}, DEF.shadows, s.shadows||{});
-    s.qClaimed = Object.assign({}, DEF.qClaimed, s.qClaimed||{});
+    s.pity=Object.assign({},DEF.pity,s.pity||{}); s.eq=Object.assign({},DEF.eq,s.eq||{});
+    s.owned=s.owned||{}; s.shadows=Object.assign({},DEF.shadows,s.shadows||{});
     const save = () => localStorage.setItem(KEY, JSON.stringify(s));
 
     let curBanner="weapon", bossMode=false, bossTimeLeft=0, skCd=[0,0,0], skMax=[4,9,16], buffTimer=0, curStoryIdx=0;
+    const getWB=()=>s.eq.weapon?s.eq.weapon.bonus:0, getAB=()=>s.eq.acc?s.eq.acc.bonus:0, getCB=()=>s.eq.comp?s.eq.comp.bonus:0;
+    const guildMult=()=>s.guild?(GUILDS.find(g=>g.id===s.guild)?.mult||1):1;
+    const maxXp=()=>Math.floor(48*Math.pow(1.3,s.lv-1));
+    const heroMaxHp=()=>Math.floor((110+s.vit*35+s.lv*18)*(1+getAB()*0.6));
+    const atkDmg=()=>Math.floor((12+s.str*7+s.weapon*11)*(1+s.lv*0.08)*(1+s.prestige)*(1+getWB())*guildMult());
+    const critChance=()=>Math.min(90,8+s.luk*3.5+getAB()*5);
+    const autoDps=()=>Math.floor((s.shadows.wolf*9+s.shadows.knight*32+s.shadows.mage*110+s.shadows.dragon*400)*(1+s.agi*0.14)*(1+getCB())*(1+s.prestige)*guildMult()*(buffTimer>0?3:1));
+    const myPower=()=>Math.floor(atkDmg()*4 + autoDps()*3 + heroMaxHp()*0.5);
+    const monMaxHp=()=>Math.floor((bossMode?480:95)*Math.pow(1.48,s.stage-1));
+    const monAtk=()=>Math.floor((bossMode?24:11)*Math.pow(1.34,s.stage-1));
 
-    const getWB = () => s.eq.weapon ? s.eq.weapon.bonus : 0;
-    const getAB = () => s.eq.acc ? s.eq.acc.bonus : 0;
-    const getCB = () => s.eq.comp ? s.eq.comp.bonus : 0;
-    const maxXp = () => Math.floor(48 * Math.pow(1.3, s.lv - 1));
-    const heroMaxHp = () => Math.floor((110 + s.vit * 35 + s.lv * 18) * (1 + getAB() * 0.6));
-    const atkDmg = () => Math.floor((12 + s.str * 7 + s.weapon * 11) * (1 + s.lv * 0.08) * (1 + s.prestige) * (1 + getWB()));
-    const critChance = () => Math.min(85, 8 + s.luk * 3.5 + getAB() * 5);
-    const autoDps = () => Math.floor((s.shadows.wolf*9 + s.shadows.knight*32 + s.shadows.mage*110 + s.shadows.dragon*400) * (1 + s.agi*0.14) * (1 + getCB()) * (1 + s.prestige) * (buffTimer>0?3:1));
-    const monMaxHp = () => Math.floor((bossMode ? 480 : 95) * Math.pow(1.48, s.stage - 1));
-    const monAtk = () => Math.floor((bossMode ? 24 : 11) * Math.pow(1.34, s.stage - 1));
+    let curHp=monMaxHp(), curHeroHp=heroMaxHp();
+    const toast=(m)=>{const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),1600);};
+    const getRank=()=>{let r=RANKS[0].name;for(const x of RANKS)if(s.lv>=x.min)r=x.name;return r;};
+    window.closeModal=(id)=>document.getElementById(id).classList.remove("show");
 
-    let curHp = monMaxHp(), curHeroHp = heroMaxHp();
+    function floatDmg(id,txt,col){const b=document.getElementById(id),el=document.createElement("div");el.className="dmg-float";el.style.left=(24+Math.random()*40)+"%";el.style.top="20%";el.style.color=col;el.textContent=txt;b.appendChild(el);setTimeout(()=>el.remove(),600);}
 
-    const toast = (m) => { const t=document.getElementById("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),1600); };
-    const getRank = () => { let r=RANKS[0].name; for (const x of RANKS) if (s.lv>=x.min) r=x.name; return r; };
-    window.closeModal = (id) => document.getElementById(id).classList.remove("show");
-
-    function floatDmg(targetId, text, color) {
-      const box = document.getElementById(targetId);
-      const el = document.createElement("div"); el.className="dmg-float";
-      el.style.left = (25 + Math.random()*40) + "%"; el.style.top = "20%";
-      el.style.color = color; el.textContent = text;
-      box.appendChild(el); setTimeout(()=>el.remove(), 620);
-    }
-
-    function heroAttack(raw, opts={}) {
-      const { click=false, forceCrit=false, skill="" } = opts;
-      const isCrit = forceCrit || (click && Math.random()*100 < critChance());
-      const dmg = Math.floor(raw * (isCrit ? 2.1 : 1));
-      curHp -= dmg;
-      if (click || skill) {
-        if (click) { s.clicks++; beep(isCrit?560:290, 0.05, "square", 0.05); }
-        const h=document.getElementById("heroBox"), b=document.getElementById("bossBox"), a=document.getElementById("arena");
-        h.classList.add("lunge"); b.classList.add("hit"); a.classList.remove("shake"); void a.offsetWidth; a.classList.add("shake");
-        setTimeout(()=>{ h.classList.remove("lunge"); b.classList.remove("hit"); }, 100);
-        floatDmg("bossBox", (skill?skill+" ":"")+(isCrit?"CRIT! ":"")+"-"+dmg.toLocaleString(), isCrit?"#FACC15":"#F8FAFC");
+    function heroAttack(raw,opts={}){
+      const {click=false,forceCrit=false,skill=""}=opts;
+      const isCrit=forceCrit||(click&&Math.random()*100<critChance());
+      const dmg=Math.floor(raw*(isCrit?2.1:1));
+      curHp-=dmg;
+      if(click||skill){
+        if(click){s.clicks++;beep(isCrit?560:290,0.05,"square",0.05);}
+        const h=document.getElementById("heroBox"),b=document.getElementById("bossBox"),a=document.getElementById("arena");
+        h.classList.add("lunge");b.classList.add("hit");a.classList.remove("shake");void a.offsetWidth;a.classList.add("shake");
+        setTimeout(()=>{h.classList.remove("lunge");b.classList.remove("hit");},95);
+        floatDmg("bossBox",(skill?skill+" ":"")+(isCrit?"CRIT! ":"")+"-"+dmg.toLocaleString(),isCrit?"#FACC15":"#F8FAFC");
       }
-      if (curHp <= 0) onKill();
+      if(curHp<=0) onKill();
       renderTop();
     }
-
-    function monsterCounterAttack() {
-      const dmg = monAtk();
-      curHeroHp -= dmg;
-      const h=document.getElementById("heroBox"), b=document.getElementById("bossBox");
-      b.classList.add("lunge"); h.classList.add("hurt");
-      setTimeout(()=>{ b.classList.remove("lunge"); h.classList.remove("hurt"); }, 120);
-      floatDmg("heroBox", "-"+dmg.toLocaleString(), "#FB7185");
-      if (curHeroHp <= 0) {
-        bossMode = false;
-        s.stage = Math.max(1, s.stage - 1);
-        curHeroHp = heroMaxHp(); curHp = monMaxHp();
-        toast("💀 패배! 이전 스테이지로 후퇴 (스탯/장비 강화 후 재도전!)");
-        save();
-      }
+    function monsterCounter(){
+      const dmg=monAtk(); curHeroHp-=dmg;
+      const h=document.getElementById("heroBox"),b=document.getElementById("bossBox");
+      b.classList.add("lunge");h.classList.add("hurt");
+      setTimeout(()=>{b.classList.remove("lunge");h.classList.remove("hurt");},115);
+      floatDmg("heroBox","-"+dmg.toLocaleString(),"#FB7185");
+      if(curHeroHp<=0){bossMode=false;s.stage=Math.max(1,s.stage-1);curHeroHp=heroMaxHp();curHp=monMaxHp();toast("💀 패배! 이전 스테이지로 후퇴!");save();}
       renderTop();
     }
-
-    function onKill() {
-      s.kills++;
-      const gMult = 1 + getAB();
-      if (bossMode) {
-        const g = Math.floor(180 * Math.pow(1.32, s.stage-1) * gMult), gm = 20 + s.stage;
-        s.gold += g; s.gems += gm; bossMode = false;
-        s.stage++; s.maxStage = Math.max(s.maxStage, s.stage);
-        beep(660,0.18); toast(`👑 보스 격파! +${g.toLocaleString()}G · +${gm}💎`);
-      } else {
-        s.gold += Math.floor(24 * Math.pow(1.28, s.stage-1) * gMult);
-        s.xp += Math.floor(26 * Math.pow(1.24, s.stage-1));
-        if (s.kills % 5 === 0) { s.gems += 10; toast("💎 마석 +10 드롭!"); }
-        if (s.kills % 3 === 0) { s.stage++; s.maxStage = Math.max(s.maxStage, s.stage); }
+    function checkRankUp(){
+      const r=getRank();
+      if(r!==s.lastRank){
+        s.lastRank=r;
+        document.getElementById("rankupTitle").textContent=`${r} 승급!!`;
+        document.getElementById("rankupBanner").classList.add("show");
+        beep(980,0.32,"triangle",0.12);
       }
-      while (s.xp >= maxXp()) {
-        s.xp -= maxXp(); s.lv++; s.sp += 3;
-        curHeroHp = heroMaxHp();
-        beep(880,0.2); toast(`⚡ 레벨 업! Lv.${s.lv} (+3 SP · HP 회복!)`);
-      }
-      // Natural story unlock ONLY when milestone actually cleared
-      STORY.forEach((ch, idx) => {
-        if (s.maxStage >= ch.req && idx + 1 > s.unlockedStory) {
-          s.unlockedStory = idx + 1;
-          setTimeout(() => openStory(idx), 250);
-        }
-      });
-      curHp = monMaxHp();
-      curHeroHp = Math.min(heroMaxHp(), curHeroHp + Math.floor(heroMaxHp() * 0.25));
-      save(); renderPanels();
+    }
+    function onKill(){
+      s.kills++; const gMult=1+getAB();
+      if(bossMode){const g=Math.floor(180*Math.pow(1.32,s.stage-1)*gMult),gm=20+s.stage;s.gold+=g;s.gems+=gm;bossMode=false;s.stage++;s.maxStage=Math.max(s.maxStage,s.stage);beep(660,0.18);toast(`👑 보스 격파! +${g.toLocaleString()}G · +${gm}💎`);}
+      else{s.gold+=Math.floor(24*Math.pow(1.28,s.stage-1)*gMult);s.xp+=Math.floor(26*Math.pow(1.24,s.stage-1));if(s.kills%5===0){s.gems+=10;toast("💎 마석 +10 드롭!");}if(s.kills%3===0){s.stage++;s.maxStage=Math.max(s.maxStage,s.stage);}}
+      while(s.xp>=maxXp()){s.xp-=maxXp();s.lv++;s.sp+=3;curHeroHp=heroMaxHp();beep(880,0.2);toast(`⚡ Lv.${s.lv} (+3 SP · 회복!)`);checkRankUp();}
+      STORY.forEach((ch,i)=>{if(s.maxStage>=ch.req&&i+1>s.unlockedStory){s.unlockedStory=i+1;setTimeout(()=>openStory(i),250);}});
+      curHp=monMaxHp(); curHeroHp=Math.min(heroMaxHp(),curHeroHp+Math.floor(heroMaxHp()*0.25)); save(); renderPanels();
     }
 
-    // ---- Story ----
-    let typeTimer = null;
-    window.openStory = (idx) => {
-      if (idx + 1 > s.unlockedStory) { toast(`🔒 STAGE ${STORY[idx].req} 도달 시 해금!`); return; }
-      curStoryIdx = idx;
-      const ch = STORY[idx];
-      document.getElementById("stSpeaker").textContent = ch.speaker;
-      document.getElementById("stTitle").textContent = ch.title;
-      document.getElementById("stChapters").innerHTML = STORY.map((c,i)=>`<button class="ch-btn ${i+1>s.unlockedStory?'locked':''} ${i===idx?'active':''}" onclick="openStory(${i})">${i+1>s.unlockedStory?'🔒':''} ${i+1}장</button>`).join("");
-      const box = document.getElementById("stText"); box.textContent = "";
+    let typeTimer=null;
+    window.openStory=(idx)=>{
+      if(idx+1>s.unlockedStory){toast(`🔒 STAGE ${STORY[idx].req} 도달 시 해금!`);return;}
+      curStoryIdx=idx; const ch=STORY[idx];
+      document.getElementById("stSpeaker").textContent=ch.speaker;
+      document.getElementById("stTitle").textContent=ch.title;
+      document.getElementById("stChapters").innerHTML=STORY.map((c,i)=>`<button class="ch-btn ${i+1>s.unlockedStory?'locked':''} ${i===idx?'active':''}" onclick="openStory(${i})">${i+1>s.unlockedStory?'🔒':''} ${i+1}장</button>`).join("");
+      const box=document.getElementById("stText"); box.textContent="";
       document.getElementById("storyModal").classList.add("show");
-      clearInterval(typeTimer);
-      let i=0;
-      typeTimer = setInterval(()=>{ box.textContent += ch.text[i++] || ""; if (i>=ch.text.length) clearInterval(typeTimer); }, 20);
+      clearInterval(typeTimer); let i=0;
+      typeTimer=setInterval(()=>{box.textContent+=ch.text[i++]||"";if(i>=ch.text.length)clearInterval(typeTimer);},18);
     };
-    document.getElementById("storyBtn").addEventListener("click", () => openStory(Math.max(0, s.unlockedStory - 1)));
-    document.getElementById("stNextBtn").addEventListener("click", () => {
-      if (curStoryIdx + 1 < s.unlockedStory) openStory(curStoryIdx + 1);
-      else closeModal("storyModal");
-    });
+    document.getElementById("storyBtn").addEventListener("click",()=>openStory(Math.max(0,s.unlockedStory-1)));
+    document.getElementById("stNextBtn").addEventListener("click",()=>{if(curStoryIdx+1<s.unlockedStory)openStory(curStoryIdx+1);else closeModal("storyModal");});
 
-    // ---- Gacha ----
-    function rollOne(k) {
-      const b = BANNERS[k];
-      s.pity[k] = (s.pity[k]||0) + 1;
-      let pick = b.pool[0];
-      if (s.pity[k] >= 30) { s.pity[k]=0; pick = Math.random()<0.25 ? b.pool[4] : b.pool[3]; }
-      else {
-        let r=Math.random()*100, acc=0;
-        for (const it of b.pool) { acc+=it.rate; if (r<=acc) { pick=it; break; } }
-        if (pick.grade==="전설"||pick.grade==="신화") s.pity[k]=0;
-      }
-      s.owned[pick.id] = (s.owned[pick.id]||0) + 1;
-      if (!s.eq[k] || pick.bonus > s.eq[k].bonus) s.eq[k] = pick;
+    function rollOne(k){
+      const b=BANNERS[k]; s.pity[k]=(s.pity[k]||0)+1;
+      let pick=b.pool[0];
+      if(s.pity[k]>=30){s.pity[k]=0;pick=Math.random()<0.3?b.pool[4]:b.pool[3];}
+      else{let r=Math.random()*100,acc=0;for(const it of b.pool){acc+=it.rate;if(r<=acc){pick=it;break;}}if(["전설","신화","초월","군주"].includes(pick.grade))s.pity[k]=0;}
+      s.owned[pick.id]=(s.owned[pick.id]||0)+1;
+      if(!s.eq[k]||pick.bonus>s.eq[k].bonus) s.eq[k]=pick;
       return pick;
     }
-    window.doPull = (count) => {
-      const cost = s.gmInf ? 0 : count * 15;
-      if (s.gems < cost) { toast("💎 마석 부족! (상단 GM 모드에서 무한뽑기 가능)"); return; }
-      s.gems -= cost;
-      const res = []; for (let i=0;i<count;i++) res.push(rollOne(curBanner));
+    window.doPull=(cnt)=>{
+      const cost=s.gmInf?0:cnt*15;
+      if(s.gems<cost){toast("💎 마석 부족! (상단 GM 모드/상점 데모 이용 가능)");return;}
+      s.gems-=cost; const res=[]; for(let i=0;i<cnt;i++) res.push(rollOne(curBanner));
       save(); renderTop(); renderPanels();
-      const grid = document.getElementById("pullGrid"); grid.innerHTML = "";
-      document.getElementById("pullTitle").textContent = `${BANNERS[curBanner].label} ${count}연차 결과!`;
-      res.forEach((it, idx) => {
-        const d=document.createElement("div"); d.className=`pull-card ${it.grade}`; d.style.animationDelay=`${idx*0.04}s`;
-        d.innerHTML = `<b class="g-${it.grade}">[${it.grade}]</b><div style="font-weight:800;margin:2px 0;">${it.name}</div><small style="color:var(--muted);">+${Math.round(it.bonus*100)}%</small>`;
-        grid.appendChild(d);
-      });
-      document.getElementById("pullAgainBtn").onclick = () => doPull(10);
+      const grid=document.getElementById("pullGrid"); grid.innerHTML="";
+      document.getElementById("pullTitle").textContent=`${BANNERS[curBanner].label} ${cnt}연차 결과!`;
+      res.forEach((it,idx)=>{const d=document.createElement("div");d.className=`pull-card b-${it.grade}`;d.style.animationDelay=`${idx*0.04}s`;d.innerHTML=`<b class="g-${it.grade}">[${it.grade}]</b><div style="font-weight:800;margin:2px 0;">${it.name}</div><small style="color:var(--muted);">+${Math.round(it.bonus*100)}%</small>`;grid.appendChild(d);});
+      document.getElementById("pullAgainBtn").onclick=()=>doPull(10);
       document.getElementById("pullModal").classList.add("show");
-      beep(res.some(x=>x.grade==="신화"||x.grade==="전설")?880:520, 0.2);
+      beep(res.some(x=>["군주","초월","신화","전설"].includes(x.grade))?920:520,0.2);
     };
-    window.equipItem = (k, id) => {
-      if (!s.owned[id]) { toast("아직 보유하지 않은 아이템이에요!"); return; }
-      const it = BANNERS[k].pool.find(x=>x.id===id);
-      if (it) { s.eq[k] = it; toast(`✨ [${it.grade}] ${it.name} 장착 완료!`); save(); renderTop(); renderPanels(); }
-    };
+    window.equipItem=(k,id)=>{if(!s.owned[id]){toast("미보유 아이템!");return;}const it=BANNERS[k].pool.find(x=>x.id===id);if(it){s.eq[k]=it;toast(`✨ [${it.grade}] ${it.name} 장착!`);save();renderTop();renderPanels();}};
 
-    function renderTop() {
-      document.getElementById("rankBadge").textContent = getRank() + " 헌터";
-      document.getElementById("gmOpenBtn").classList.toggle("on", !!s.gmInf);
-      document.getElementById("gmOpenBtn").textContent = s.gmInf ? "👑 GM:ON" : "👑 GM";
-      document.getElementById("lvlText").textContent = `Lv.${s.lv} 그림자 각성자`;
-      document.getElementById("goldText").textContent = `💰 ${Math.floor(s.gold).toLocaleString()} G`;
-      document.getElementById("gemText").textContent = s.gmInf ? "💎 ∞ 무한" : `💎 ${Math.floor(s.gems).toLocaleString()} 마석`;
-      document.getElementById("spText").textContent = `SP ${s.sp}`;
-      const mx = maxXp();
-      document.getElementById("xpFill").style.width = `${Math.min(100, s.xp/mx*100)}%`;
-      document.getElementById("xpText").textContent = `EXP ${s.xp}/${mx}`;
-      document.getElementById("dpsText").textContent = `ATK ${atkDmg().toLocaleString()} · DPS ${autoDps().toLocaleString()}`;
+    function renderTop(){
+      document.getElementById("rankBadge").textContent=getRank()+" 헌터";
+      document.getElementById("gmOpenBtn").classList.toggle("on",!!s.gmInf);
+      document.getElementById("gmOpenBtn").textContent=s.gmInf?"👑 GM:ON":"👑 GM";
+      document.getElementById("lvlText").textContent=`Lv.${s.lv} 그림자 각성자`;
+      document.getElementById("goldText").textContent=`💰 ${Math.floor(s.gold).toLocaleString()} G`;
+      document.getElementById("gemText").textContent=s.gmInf?"💎 ∞ 무한":`💎 ${Math.floor(s.gems).toLocaleString()} 마석`;
+      document.getElementById("spText").textContent=`SP ${s.sp}`;
+      const mx=maxXp();
+      document.getElementById("xpFill").style.width=`${Math.min(100,s.xp/mx*100)}%`;
+      document.getElementById("xpText").textContent=`EXP ${s.xp}/${mx}`;
+      document.getElementById("dpsText").textContent=`전투력 ${myPower().toLocaleString()} · ATK ${atkDmg().toLocaleString()}`;
+      const gName=s.guild?`[${GUILDS.find(x=>x.id===s.guild)?.name}] `:"";
+      document.getElementById("heroGuildName").textContent=`${gName}나`;
 
-      document.getElementById("arena").classList.toggle("boss-mode", bossMode);
-      document.getElementById("gateTag").textContent = bossMode ? `⚠️ STAGE ${s.stage} · 보스 게이트 12초전!` : `STAGE ${s.stage} · ${getRank()} 게이트`;
-      document.getElementById("bossName").textContent = bossMode ? "군주급 보스 · 카르간" : MON_NAMES[(s.stage-1)%MON_NAMES.length];
-      const hm = monMaxHp(), hhm = heroMaxHp();
-      curHeroHp = Math.min(curHeroHp, hhm);
-      document.getElementById("hpFill").style.width = `${Math.max(0, curHp/hm*100)}%`;
-      document.getElementById("hpText").textContent = `HP ${Math.max(0,Math.ceil(curHp)).toLocaleString()}/${hm.toLocaleString()}`;
-      document.getElementById("heroHpFill").style.width = `${Math.max(0, curHeroHp/hhm*100)}%`;
-      document.getElementById("heroHpText").textContent = `HP ${Math.max(0,Math.ceil(curHeroHp)).toLocaleString()}/${hhm.toLocaleString()}`;
-      document.getElementById("bossTimer").textContent = bossMode ? `⏱️ 남은 시간 ${bossTimeLeft.toFixed(1)}초` : "";
-      document.getElementById("bossTimerBarWrap").style.display = bossMode ? "block" : "none";
-      if (bossMode) document.getElementById("bossTimerBar").style.width = `${Math.max(0, bossTimeLeft/12*100)}%`;
+      document.getElementById("arena").classList.toggle("boss-mode",bossMode);
+      document.getElementById("gateTag").textContent=bossMode?`⚠️ STAGE ${s.stage} · 보스 12초전!`:`STAGE ${s.stage} · ${getRank()} 게이트`;
+      document.getElementById("bossName").textContent=bossMode?"군주급 보스 · 카르간":MON_NAMES[(s.stage-1)%MON_NAMES.length];
+      const hm=monMaxHp(),hhm=heroMaxHp(); curHeroHp=Math.min(curHeroHp,hhm);
+      document.getElementById("hpFill").style.width=`${Math.max(0,curHp/hm*100)}%`;
+      document.getElementById("hpText").textContent=`HP ${Math.max(0,Math.ceil(curHp)).toLocaleString()}/${hm.toLocaleString()}`;
+      document.getElementById("heroHpFill").style.width=`${Math.max(0,curHeroHp/hhm*100)}%`;
+      document.getElementById("heroHpText").textContent=`HP ${Math.max(0,Math.ceil(curHeroHp)).toLocaleString()}/${hhm.toLocaleString()}`;
+      document.getElementById("bossTimer").textContent=bossMode?`⏱️ 남은 시간 ${bossTimeLeft.toFixed(1)}초`:"";
+      document.getElementById("bossTimerBarWrap").style.display=bossMode?"block":"none";
+      if(bossMode) document.getElementById("bossTimerBar").style.width=`${Math.max(0,bossTimeLeft/12*100)}%`;
 
-      const ab = document.getElementById("autoBtn");
-      ab.classList.toggle("on", !!s.autoBattle);
-      ab.textContent = s.autoBattle ? "🤖 자동사냥 ON" : "🤖 자동사냥 OFF";
-
-      skCd.forEach((c,i) => {
-        const b=document.getElementById("sk"+i); b.disabled=c>0;
-        let ov=b.querySelector(".cd-overlay");
-        if (c>0) { if(!ov){ov=document.createElement("div");ov.className="cd-overlay";b.appendChild(ov);} ov.textContent=c.toFixed(1)+"s"; }
-        else if (ov) ov.remove();
-      });
+      const ab=document.getElementById("autoBtn"); ab.classList.toggle("on",!!s.autoBattle); ab.textContent=s.autoBattle?"🤖 자동사냥 ON":"🤖 자동사냥 OFF";
+      skCd.forEach((c,i)=>{const b=document.getElementById("sk"+i);b.disabled=c>0;let ov=b.querySelector(".cd-overlay");if(c>0){if(!ov){ov=document.createElement("div");ov.className="cd-overlay";b.appendChild(ov);}ov.textContent=c.toFixed(1)+"s";}else if(ov)ov.remove();});
     }
 
-    function renderPanels() {
-      // Stylish Equip Showcase
-      const slot = (k, label, img) => {
-        const eq = s.eq[k];
-        return `<div class="slot-card ${eq?eq.grade:''}" onclick="goTab('gacha','${k}')">
-          <img src="${img}" alt="${label}" />
-          <b class="${eq?'g-'+eq.grade:''}">${eq?eq.name:'미장착'}</b>
-          <small>${label} ${eq?'+'+Math.round(eq.bonus*100)+'%':'터치해 뽑기'}</small>
-        </div>`;
-      };
-      document.getElementById("p-equip").innerHTML = `
-        <div class="equip-hero-card">
-          <img src="assets/hero-hunter.jpg" alt="주인공" />
-          <div style="flex:1;">
-            <b style="font-size:15px;">나 · ${getRank()} 헌터</b>
-            <small style="display:block;color:var(--muted);margin-top:2px;">공격력 ${atkDmg().toLocaleString()} · 최대 HP ${heroMaxHp().toLocaleString()}</small>
-            <small style="display:block;color:var(--gold);margin-top:2px;">치명타 ${critChance().toFixed(0)}% · 군단 DPS ${autoDps().toLocaleString()}</small>
-          </div>
-        </div>
-        <div class="slot-grid">
-          ${slot('weapon','무기','assets/icon-weapon.jpg')}
-          ${slot('acc','장신구','assets/icon-accessory.jpg')}
-          ${slot('comp','동료','assets/icon-companion.jpg')}
-        </div>
-        <div style="font-size:11.5px;color:var(--muted);text-align:center;">
-          보유한 무기·장신구·동료는 <b>💎 뽑기 → 보유 도감</b>에서 클릭해 자유롭게 교체할 수 있어요!
-        </div>`;
+    function renderPanels(){
+      // Equip
+      const slot=(k,lbl,img)=>{const eq=s.eq[k];return `<div class="slot-card ${eq?'b-'+eq.grade:''}" onclick="goTab('gacha','${k}')"><img src="${img}" alt="${lbl}"/><b class="${eq?'g-'+eq.grade:''}">${eq?eq.name:'미장착'}</b><small>${lbl} ${eq?'+'+Math.round(eq.bonus*100)+'%':'뽑으러 가기'}</small></div>`;};
+      document.getElementById("p-equip").innerHTML=`
+        <div class="equip-hero-card"><img src="assets/hero-hunter.jpg" alt="주인공"/><div style="flex:1;"><b style="font-size:14.5px;">${getRank()} 각성 헌터</b><small style="display:block;color:var(--gold);margin-top:2px;">종합 전투력 ${myPower().toLocaleString()}</small><small style="display:block;color:var(--muted);margin-top:2px;">ATK ${atkDmg().toLocaleString()} · HP ${heroMaxHp().toLocaleString()} · DPS ${autoDps().toLocaleString()}</small></div></div>
+        <div class="slot-grid">${slot('weapon','무기','assets/icon-weapon.jpg')}${slot('acc','장신구','assets/icon-accessory.jpg')}${slot('comp','동료','assets/icon-companion.jpg')}</div>
+        <div style="font-size:11px;color:var(--muted);text-align:center;">총 도감 수집: <b>${Object.keys(s.owned).length} / 21종</b> · 터치해 교체 가능</div>`;
 
       // Gacha
-      const b = BANNERS[curBanner];
-      document.getElementById("p-gacha").innerHTML = `
+      const b=BANNERS[curBanner];
+      document.getElementById("p-gacha").innerHTML=`
         <div class="banner-tabs">${Object.keys(BANNERS).map(k=>`<button class="b-tab ${k===curBanner?'active':''}" onclick="setBanner('${k}')">${BANNERS[k].label}</button>`).join("")}</div>
-        <div class="gacha-hero">
-          <img src="${b.img}" alt="${b.label}" />
-          <div style="flex:1;">
-            <div style="font-size:14.5px;font-weight:800;">${b.label}</div>
-            <div style="font-size:11px;color:var(--muted);margin:2px 0;">${b.desc}</div>
-            <div style="font-size:11px;color:var(--gold);font-weight:700;">천장 ${s.pity[curBanner]||0}/30 (전설+ 확정)</div>
-            <div class="gacha-btns">
-              <button class="btn-sm btn-gem" onclick="doPull(1)">1회 (${s.gmInf?'무료':'15💎'})</button>
-              <button class="btn-sm btn-gold" onclick="doPull(10)">10연차 (${s.gmInf?'무료':'150💎'})</button>
-            </div>
-          </div>
-        </div>
-        <div style="font-size:11px;font-weight:800;color:var(--muted);">보유 도감 (터치해서 장착!)</div>
-        <div class="codex-grid">
-          ${b.pool.map(it=>{
-            const isEq = s.eq[curBanner] && s.eq[curBanner].id===it.id;
-            return `<div class="codex-card ${s.owned[it.id]?'owned':''} ${isEq?'equipped':''}" onclick="equipItem('${curBanner}','${it.id}')">
-              <b class="g-${it.grade}">[${it.grade}]</b> ${it.name} ${isEq?'⭐':''}<br/>
-              <small style="color:var(--muted);">보유 ${s.owned[it.id]||0} · +${Math.round(it.bonus*100)}% (${it.rate}%)</small>
-            </div>`;
-          }).join("")}
-        </div>`;
+        <div class="gacha-hero"><img src="${b.img}" alt="${b.label}"/><div style="flex:1;"><div style="font-size:14px;font-weight:800;">${b.label}</div><div style="font-size:10.5px;color:var(--muted);">${b.desc}</div><div style="font-size:10.5px;color:var(--gold);font-weight:700;">천장 ${s.pity[curBanner]||0}/30 (전설+ 확정)</div><div class="gacha-btns"><button class="btn-sm btn-gem" onclick="doPull(1)">1회 (${s.gmInf?'무료':'15💎'})</button><button class="btn-sm btn-gold" onclick="doPull(10)">10연차 (${s.gmInf?'무료':'150💎'})</button></div></div></div>
+        <div class="prob-bar">📊 <b>확률표</b>: ${RATES.map(r=>`<span class="g-${r.grade}">${r.grade} ${r.rate}%</span>`).join(" · ")}</div>
+        <div class="codex-grid">${b.pool.map(it=>{const isEq=s.eq[curBanner]&&s.eq[curBanner].id===it.id;return `<div class="codex-card ${s.owned[it.id]?'owned':''} ${isEq?'equipped':''} ${s.owned[it.id]?'b-'+it.grade:''}" onclick="equipItem('${curBanner}','${it.id}')"><b class="g-${it.grade}">[${it.grade}]</b> ${it.name} ${isEq?'⭐':''}<br/><small style="color:var(--muted);">보유 ${s.owned[it.id]||0} · +${Math.round(it.bonus*100)}%</small></div>`;}).join("")}</div>`;
 
       // Stats
-      const wc = Math.floor(45*Math.pow(1.55,s.weapon));
-      document.getElementById("p-stat").innerHTML = [
-        ["STR (근력)", s.str, "공격력 +7", "str"],
-        ["VIT (체력)", s.vit, "최대 HP +35", "vit"],
-        ["AGI (민첩)", s.agi, "군단 DPS +14%", "agi"],
-        ["LUK (행운)", s.luk, `치명타 ${critChance().toFixed(0)}%`, "luk"]
-      ].map(([n,v,d,k])=>`<div class="item"><div><b>${n} · ${v}</b><small>${d}</small></div><button class="btn-sm" ${s.sp<=0?"disabled":""} onclick="addStat('${k}')">+1</button></div>`).join("") +
-        `<div class="item"><div><b>⚔️ 단검 강화 +${s.weapon}</b><small>기본 공격력 +11</small></div><button class="btn-sm btn-gold" ${s.gold<wc?"disabled":""} onclick="upWeapon()">강화 (${wc.toLocaleString()}G)</button></div>`;
+      const wc=Math.floor(45*Math.pow(1.55,s.weapon));
+      document.getElementById("p-stat").innerHTML=[["STR(근력)",s.str,"공격력 +7","str"],["VIT(체력)",s.vit,"최대 HP +35","vit"],["AGI(민첩)",s.agi,"군단 DPS +14%","agi"],["LUK(행운)",s.luk,`치명타 ${critChance().toFixed(0)}%`,"luk"]].map(([n,v,d,k])=>`<div class="item"><div><b>${n} · ${v}</b><small>${d}</small></div><button class="btn-sm" ${s.sp<=0?"disabled":""} onclick="addStat('${k}')">+1</button></div>`).join("")+`<div class="item"><div><b>⚔️ 단검 강화 +${s.weapon}</b><small>기본 공격력 +11</small></div><button class="btn-sm btn-gold" ${s.gold<wc?"disabled":""} onclick="upWeapon()">강화 (${wc.toLocaleString()}G)</button></div>`;
 
       // Shadows
-      document.getElementById("p-shadow").innerHTML = SHADOWS.map(sh=>{
-        const cnt=s.shadows[sh.id], c=Math.floor(sh.cost*Math.pow(1.44,cnt));
-        return `<div class="item"><div><b>${sh.emoji} ${sh.name} ×${cnt}</b><small>DPS +${sh.dps}</small></div><button class="btn-sm btn-purple" ${s.gold<c?"disabled":""} onclick="buyShadow('${sh.id}',${c})">소환 (${c.toLocaleString()}G)</button></div>`;
-      }).join("");
+      document.getElementById("p-shadow").innerHTML=SHADOWS.map(sh=>{const cnt=s.shadows[sh.id],c=Math.floor(sh.cost*Math.pow(1.44,cnt));return `<div class="item"><div><b>${sh.emoji} ${sh.name} ×${cnt}</b><small>DPS +${sh.dps}</small></div><button class="btn-sm btn-purple" ${s.gold<c?"disabled":""} onclick="buyShadow('${sh.id}',${c})">소환 (${c.toLocaleString()}G)</button></div>`;}).join("");
 
-      // Quests
-      const qs = [
-        {id:"q1",n:"일격 훈련 30회",cur:s.clicks,max:30,g:120,gm:25},
-        {id:"q2",n:"처치 10마리",cur:s.kills,max:10,g:240,gm:35},
-        {id:"q3",n:"Lv.5 달성",cur:s.lv,max:5,g:380,gm:45},
-        {id:"q4",n:"STAGE 6 돌파",cur:s.maxStage,max:6,g:600,gm:65}
-      ];
-      document.getElementById("p-quest").innerHTML = qs.map(q=>`<div class="item"><div><b>${q.n}</b><small>${Math.min(q.cur,q.max)}/${q.max} · ${q.g}G+${q.gm}💎</small></div><button class="btn-sm btn-gold" ${q.cur<q.max||s.qClaimed[q.id]?"disabled":""} onclick="claimQ('${q.id}',${q.g},${q.gm})">${s.qClaimed[q.id]?"완료":q.cur>=q.max?"수령":"진행 중"}</button></div>`).join("");
+      // Shop (DEMO — NO REAL PAYMENT!)
+      document.getElementById("p-shop").innerHTML=`
+        <div style="font-size:11px;color:var(--gold);background:rgba(250,204,21,0.1);padding:7px 9px;border-radius:9px;margin-bottom:8px;text-align:center;">
+          ⚠️ <b>결제 데모 화면</b> — 실제 카드 청구·과금 없이 체험 지급됩니다!
+        </div>
+        <div class="item"><div><b>🎁 신입 헌터 스타터 팩</b><small>마석 300💎 + 5,000G (체험 ₩1,200)</small></div><button class="btn-sm btn-gold" onclick="buyShop(300,5000,'스타터 팩')">체험 구매</button></div>
+        <div class="item"><div><b>💎 마석 한 가득 1,000개</b><small>10연차 6회+ 가능 (체험 ₩9,900)</small></div><button class="btn-sm btn-gem" onclick="buyShop(1000,0,'마석 1,000개')">체험 구매</button></div>
+        <div class="item"><div><b>👑 초월 각성 패키지</b><small>마석 3,000💎 + 30,000G (체험 ₩33,000)</small></div><button class="btn-sm btn-purple" onclick="buyShop(3000,30000,'초월 패키지')">체험 구매</button></div>`;
+
+      // Ranking & Guild
+      const allRanks=[...NPCS,{name:"나 (각성 헌터)",power:myPower(),rank:getRank(),me:true}].sort((a,b)=>b.power-a.power);
+      document.getElementById("p-comm").innerHTML=`
+        <div style="font-size:12px;font-weight:800;margin-bottom:6px;">🛡️ 길드 가입 (버프 적용!)</div>
+        ${GUILDS.map(g=>`<div class="item"><div><b>${g.name}</b><small>${g.buff} · ${g.desc}</small></div><button class="btn-sm ${s.guild===g.id?'btn-gold':''}" onclick="joinGuild('${g.id}')">${s.guild===g.id?'가입됨':'가입'}</button></div>`).join("")}
+        ${s.guild?`<button class="btn-sm btn-gem" style="width:100%;margin:8px 0 12px;" ${s.guildClaimed?"disabled":""} onclick="claimGuild()">${s.guildClaimed?"출석 보상 완료":"🎁 길드 일일 출석 보상 (100💎 + 1,000G)"}</button>`:""}
+        <div style="font-size:12px;font-weight:800;margin:8px 0 6px;">🏆 헌터 전투력 랭킹 (로컬 시뮬레이션)</div>
+        ${allRanks.map((r,i)=>`<div class="rank-row ${r.me?'me':''}"><b>#${i+1} ${r.name} (${r.rank})</b><span style="color:var(--gold);font-weight:800;">${r.power.toLocaleString()}</span></div>`).join("")}`;
     }
 
-    window.goTab = (t, b) => {
-      if (b) curBanner = b;
-      document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.t===t));
-      document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="p-"+t));
-      renderPanels();
-    };
-    window.setBanner = (k) => { curBanner=k; renderPanels(); };
-    window.addStat = (k) => { if(s.sp>0){s.sp--;s[k]++;if(k==='vit')curHeroHp+=35;save();renderTop();renderPanels();} };
-    window.upWeapon = () => { const c=Math.floor(45*Math.pow(1.55,s.weapon)); if(s.gold>=c){s.gold-=c;s.weapon++;save();renderTop();renderPanels();} };
-    window.buyShadow = (id,c) => { if(s.gold>=c){s.gold-=c;s.shadows[id]++;toast("🌑 그림자 병사 합류!");save();renderTop();renderPanels();} };
-    window.claimQ = (id,g,gm) => { if(!s.qClaimed[id]){s.qClaimed[id]=true;s.gold+=g;s.gems+=gm;save();renderTop();renderPanels();} };
+    window.goTab=(t,b)=>{if(b)curBanner=b;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.t===t));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="p-"+t));renderPanels();};
+    window.setBanner=(k)=>{curBanner=k;renderPanels();};
+    window.addStat=(k)=>{if(s.sp>0){s.sp--;s[k]++;if(k==='vit')curHeroHp+=35;save();renderTop();renderPanels();}};
+    window.upWeapon=()=>{const c=Math.floor(45*Math.pow(1.55,s.weapon));if(s.gold>=c){s.gold-=c;s.weapon++;save();renderTop();renderPanels();}};
+    window.buyShadow=(id,c)=>{if(s.gold>=c){s.gold-=c;s.shadows[id]++;toast("🌑 그림자 병사 합류!");save();renderTop();renderPanels();}};
+    window.buyShop=(gm,g,name)=>{s.gems+=gm;s.gold+=g;beep(820,0.18);toast(`🎁 [데모] ${name} 지급 완료!`);save();renderTop();};
+    window.joinGuild=(id)=>{s.guild=id;toast("🛡️ 길드 가입! 버프 적용됨!");save();renderTop();renderPanels();};
+    window.claimGuild=()=>{if(!s.guildClaimed){s.guildClaimed=true;s.gems+=100;s.gold+=1000;toast("🎁 길드 출석 +100💎 +1,000G!");save();renderTop();renderPanels();}};
 
-    // Clean full restart
-    document.getElementById("restartBtn").addEventListener("click", () => {
-      if (confirm("처음(E급 · Lv.1 · 1장)부터 다시 플레이할까요?")) {
-        localStorage.removeItem(KEY); location.reload();
-      }
-    });
+    document.getElementById("restartBtn").addEventListener("click",()=>{if(confirm("정말 0골드·0마석 E급 처음부터 다시 시작할까요?")){localStorage.removeItem(KEY);location.reload();}});
+    document.getElementById("gmOpenBtn").addEventListener("click",()=>{document.getElementById("gmInfBtn").textContent=`무한 뽑기: ${s.gmInf?"ON":"OFF"}`;document.getElementById("gmModal").classList.add("show");});
+    document.getElementById("gmInfBtn").addEventListener("click",()=>{s.gmInf=!s.gmInf;document.getElementById("gmInfBtn").textContent=`무한 뽑기: ${s.gmInf?"ON":"OFF"}`;toast(s.gmInf?"👑 GM 무한 뽑기 ON!":"GM 무한 뽑기 OFF");save();renderTop();renderPanels();});
+    document.getElementById("gmGemBtn").addEventListener("click",()=>{s.gems+=99999;toast("💎 +99,999!");save();renderTop();});
+    document.getElementById("gmGoldBtn").addEventListener("click",()=>{s.gold+=999999;toast("💰 +999,999!");save();renderTop();});
+    document.getElementById("gmLvBtn").addEventListener("click",()=>{s.lv+=5;s.sp+=15;curHeroHp=heroMaxHp();checkRankUp();toast("⚡ Lv +5!");save();renderTop();renderPanels();});
+    document.getElementById("gmUnlockStory").addEventListener("click",()=>{s.unlockedStory=STORY.length;toast("📖 전 6장 해금!");save();openStory(0);});
 
-    // GM
-    document.getElementById("gmOpenBtn").addEventListener("click", () => {
-      document.getElementById("gmInfBtn").textContent = `무한 뽑기: ${s.gmInf?"ON":"OFF"}`;
-      document.getElementById("gmModal").classList.add("show");
-    });
-    document.getElementById("gmInfBtn").addEventListener("click", () => {
-      s.gmInf=!s.gmInf; document.getElementById("gmInfBtn").textContent=`무한 뽑기: ${s.gmInf?"ON":"OFF"}`;
-      toast(s.gmInf?"👑 GM 무한 뽑기 ON!":"GM 무한 뽑기 OFF"); save(); renderTop(); renderPanels();
-    });
-    document.getElementById("gmGemBtn").addEventListener("click", ()=>{s.gems+=99999;toast("💎 +99,999!");save();renderTop();});
-    document.getElementById("gmGoldBtn").addEventListener("click", ()=>{s.gold+=999999;toast("💰 +999,999!");save();renderTop();});
-    document.getElementById("gmLvBtn").addEventListener("click", ()=>{s.lv+=5;s.sp+=15;curHeroHp=heroMaxHp();toast("⚡ Lv +5!");save();renderTop();renderPanels();});
-    document.getElementById("gmUnlockStory").addEventListener("click", ()=>{s.unlockedStory=STORY.length;toast("📖 전 6장 해금!");save();openStory(0);});
-
-    // Actions
-    const tap = () => heroAttack(atkDmg(), { click:true });
-    document.getElementById("atkBtn").addEventListener("click", tap);
-    document.getElementById("bossImg").addEventListener("click", tap);
-    document.getElementById("autoBtn").addEventListener("click", () => {
-      s.autoBattle = !s.autoBattle;
-      toast(s.autoBattle ? "🤖 자동사냥 켜짐 (그림자 DPS 적용)" : "⏸️ 자동사냥 꺼짐 (수동 전투)");
-      save(); renderTop();
-    });
-    document.getElementById("sndBtn").addEventListener("click", function(){sndOn=!sndOn;this.textContent=sndOn?"🔊":"🔇";});
-    document.getElementById("bossBtn").addEventListener("click", ()=>{
-      if(bossMode)return; bossMode=true; bossTimeLeft=12; curHp=monMaxHp(); curHeroHp=heroMaxHp();
-      toast("⚠️ 보스 게이트 12초전 시작!"); renderTop();
-    });
-    document.getElementById("sk0").addEventListener("click", ()=>{if(skCd[0]>0)return;skCd[0]=skMax[0];for(let i=0;i<3;i++)setTimeout(()=>heroAttack(atkDmg()*1.5,{skill:"난무!"}),i*85);});
-    document.getElementById("sk1").addEventListener("click", ()=>{if(skCd[1]>0)return;skCd[1]=skMax[1];heroAttack(atkDmg()*7,{forceCrit:true,skill:"⚡번개!"});});
-    document.getElementById("sk2").addEventListener("click", ()=>{if(skCd[2]>0)return;skCd[2]=skMax[2];buffTimer=10;toast("🌑 군단 폭주 3×!");renderTop();});
-
+    const tap=()=>{if(bgmOn&&bgmEl.paused)bgmEl.play().catch(()=>{});heroAttack(atkDmg(),{click:true});};
+    document.getElementById("atkBtn").addEventListener("click",tap);
+    document.getElementById("bossImg").addEventListener("click",tap);
+    document.getElementById("autoBtn").addEventListener("click",()=>{s.autoBattle=!s.autoBattle;toast(s.autoBattle?"🤖 자동사냥 ON":"⏸️ 자동사냥 OFF");save();renderTop();});
+    document.getElementById("sndBtn").addEventListener("click",function(){sndOn=!sndOn;this.textContent=sndOn?"🔊":"🔇";});
+    document.getElementById("bossBtn").addEventListener("click",()=>{if(bossMode)return;bossMode=true;bossTimeLeft=12;curHp=monMaxHp();curHeroHp=heroMaxHp();toast("⚠️ 보스 12초전 시작!");renderTop();});
+    document.getElementById("sk0").addEventListener("click",()=>{if(skCd[0]>0)return;skCd[0]=skMax[0];for(let i=0;i<3;i++)setTimeout(()=>heroAttack(atkDmg()*1.5,{skill:"난무!"}),i*85);});
+    document.getElementById("sk1").addEventListener("click",()=>{if(skCd[1]>0)return;skCd[1]=skMax[1];heroAttack(atkDmg()*7,{forceCrit:true,skill:"⚡번개!"});});
+    document.getElementById("sk2").addEventListener("click",()=>{if(skCd[2]>0)return;skCd[2]=skMax[2];buffTimer=10;toast("🌑 군단 폭주 3×!");renderTop();});
     document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>goTab(t.dataset.t)));
 
-    // Main loop — ONLY hurts monster when autoBattle is explicitly ON!
     let tick=0;
     setInterval(()=>{
       tick++;
       for(let i=0;i<3;i++) if(skCd[i]>0) skCd[i]=Math.max(0,skCd[i]-0.1);
       if(buffTimer>0) buffTimer=Math.max(0,buffTimer-0.1);
-      if(bossMode){ bossTimeLeft-=0.1; if(bossTimeLeft<=0){bossMode=false;curHp=monMaxHp();toast("⏳ 시간 초과! 더 강해져서 도전하세요.");} }
-      if(s.autoBattle && tick%5===0){ const d=autoDps(); if(d>0) heroAttack(d/2,{}); }
-      if(tick%24===0){ monsterCounterAttack(); } // Real combat! Monster fights back!
+      if(bossMode){bossTimeLeft-=0.1;if(bossTimeLeft<=0){bossMode=false;curHp=monMaxHp();toast("⏳ 시간 초과!");}}
+      if(s.autoBattle&&tick%5===0){const d=autoDps();if(d>0)heroAttack(d/2,{});}
+      if(tick%24===0){monsterCounter();}
       renderTop();
-    }, 100);
+    },100);
 
     renderTop(); renderPanels();
-    if (s.maxStage===1 && s.clicks===0) setTimeout(()=>openStory(0), 300);
+    if(s.maxStage===1&&s.clicks===0) setTimeout(()=>openStory(0),300);
   </script>
 </body>
 </html>
