@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>그림자 각성 v8.0 — 무기각성·애니BGM·컷신·개인길드·스마트AI마을</title>
+  <title>그림자 각성 v9.0 — 콘솔 VFX 엔진·닉네임·강화확률·애니컷신·리얼AI</title>
   <meta name="description" content="에픽 BGM, 주인공 vs 보스 실시간 공방, 7등급 21종 도감 뽑기, 확률표, 길드, 랭킹, 상점 데모, 6장 스토리까지 갖춘 방치형 헌터 RPG!" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -32,7 +32,9 @@
     .bar-hero .bar-fill { background:linear-gradient(90deg,#22C55E,#38BDF8); }
     .bar-boss .bar-fill { background:linear-gradient(90deg,#FACC15,#EF4444); }
 
-    .arena { background:linear-gradient(180deg,#10162A 0%,#090D19 100%); border:1.5px solid var(--line); border-radius:20px; padding:11px; position:relative; overflow:hidden; margin-bottom:8px; }
+    .arena { background:linear-gradient(180deg,#10162A 0%,#070B16 100%); border:1.5px solid rgba(56,189,248,0.45); border-radius:20px; padding:11px; position:relative; overflow:hidden; margin-bottom:8px; box-shadow:inset 0 0 40px rgba(56,189,248,0.14),0 14px 36px rgba(0,0,0,0.65); }
+    #fxCanvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:4; }
+    .vs-row, .action-row { position:relative; z-index:2; }
     .arena.boss-mode { border-color:var(--red); box-shadow:0 0 28px rgba(251,113,133,0.36); }
     .arena.shake { animation:shake 0.15s ease; }
     @keyframes shake { 0%,100%{transform:translate(0,0)} 25%{transform:translate(-5px,2px)} 50%{transform:translate(5px,-2px)} 75%{transform:translate(-3px,-1px)} }
@@ -163,6 +165,7 @@
           <div class="res gold" id="goldText">💰 0 G</div>
           <div class="res gem" id="gemText">💎 0 마석</div>
           <div style="margin-top:3px;display:flex;gap:3px;justify-content:flex-end;">
+            <button class="mini-btn" id="nickBtn" type="button">✏️ 닉네임</button>
             <button class="mini-btn" id="bgmBtn" type="button">🎵 BGM</button>
             <button class="mini-btn" id="storyBtn" type="button">📖</button>
             <button class="mini-btn" id="restartBtn" type="button">🔄</button>
@@ -179,7 +182,8 @@
     </div>
 
     <div class="arena" id="arena">
-      <div class="row" style="margin-bottom:3px;">
+      <canvas id="fxCanvas"></canvas>
+      <div class="row" style="margin-bottom:3px;position:relative;z-index:2;">
         <span style="font-size:11px;font-weight:800;color:var(--blue);" id="gateTag">STAGE 1 · E급 균열 게이트</span>
         <button class="auto-btn" id="autoBtn" type="button">🤖 자동사냥 OFF</button>
       </div>
@@ -231,6 +235,14 @@
 
     <div class="foot">그림자 각성 v5.0 · 오리지널 IP · 상점/랭킹은 데모(실제 결제·서버 저장 없음) · <a href="../" style="color:var(--blue);">허브로</a></div>
   </div>
+
+  <!-- Nickname Modal -->
+  <div class="modal-bg" id="nickModal"><div class="modal" style="max-width:340px;">
+    <h3 style="margin:0 0 6px;">✏️ 헌터 닉네임 설정</h3>
+    <p style="font-size:11.5px;color:var(--muted);margin:0 0 10px;">기존 헌터·이미 등록된 닉네임과 중복은 사용할 수 없습니다. (※ 정적 웹 기준 기기 내 중복 차단)</p>
+    <div class="v-input"><input id="nickInp" type="text" placeholder="2~10자 닉네임" maxlength="10"/><button class="btn-sm btn-gold" onclick="saveNick()">등록</button></div>
+    <button class="btn-sm" style="width:100%;margin-top:8px;background:#334155;color:#fff;" onclick="closeModal('nickModal')">닫기</button>
+  </div></div>
 
   <!-- Anime Skill Cut-In -->
   <div class="skill-cutin" id="skillCutin"><div class="cut-strip"><b id="cutText">그림자 난무!!</b></div></div>
@@ -389,15 +401,18 @@
       {id:"dragon",name:"흑염의 비룡",emoji:"🐉",dps:400,cost:2600}
     ];
 
-    const KEY = "shadow_hunter_v8";
+    const KEY = "shadow_hunter_v9";
+    const RESERVED_KEY = "shadow_hunter_taken_nicks";
+    const PRESET_NICKS = ["민재","리아","혁","지수","진호","백호","카르간","강지혁","서린","태산","도깨비","무명"];
     const DEF = {
-      lv:1, xp:0, gold:0, gems:0, sp:0, stage:1, maxStage:1, kills:0, clicks:0,
+      nick:"무명헌터", lv:1, xp:0, gold:0, gems:0, sp:0, stage:1, maxStage:1, kills:0, clicks:0,
       str:1, vit:1, agi:1, luk:1, weapon:0, wAwaken:0, prestige:0, lastRank:"E급",
       gmInf:false, unlockedStory:1, autoBattle:false, guild:null, customGuild:null, guildClaimed:false,
       pity:{weapon:0,acc:0,comp:0}, summonLv:1, summonExp:0, owned:{}, eq:{weapon:null,acc:null,comp:null},
       shadows:{wolf:0,knight:0,mage:0,dragon:0}
     };
     let rankTab = "solo";
+    let lastUserChat = "";
     let s = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || "{}"));
     s.pity=Object.assign({},DEF.pity,s.pity||{}); s.eq=Object.assign({},DEF.eq,s.eq||{});
     s.owned=s.owned||{}; s.shadows=Object.assign({},DEF.shadows,s.shadows||{});
@@ -413,8 +428,10 @@
     const critChance=()=>Math.min(90,8+s.luk*3.5+getAB()*5);
     const autoDps=()=>Math.floor((s.shadows.wolf*9+s.shadows.knight*32+s.shadows.mage*110+s.shadows.dragon*400)*(1+s.agi*0.14)*(1+getCB())*(1+s.prestige)*guildMult()*(buffTimer>0?3:1));
     const myPower=()=>Math.floor(atkDmg()*4 + autoDps()*3 + heroMaxHp()*0.5);
-    const monMaxHp=()=>Math.floor((bossMode?480:95)*Math.pow(1.48,s.stage-1));
-    const monAtk=()=>Math.floor((bossMode?24:11)*Math.pow(1.34,s.stage-1));
+    const monMaxHp=()=>Math.floor((bossMode?620:115)*Math.pow(1.52,s.stage-1));
+    const monAtk=()=>Math.floor((bossMode?29:14)*Math.pow(1.36,s.stage-1));
+    const weaponRate=(lv)=>lv<5?100:lv<10?85:lv<15?65:lv<20?45:30;
+    const awakenRate=(lv)=>lv<2?100:lv<5?75:50;
 
     let curHp=monMaxHp(), curHeroHp=heroMaxHp();
     const toast=(m)=>{const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),1600);};
@@ -469,6 +486,9 @@
     window.openStory=(idx)=>{
       if(idx+1>s.unlockedStory){toast(`🔒 STAGE ${STORY[idx].req} 도달 시 해금!`);return;}
       curStoryIdx=idx; const ch=STORY[idx];
+      playCutin(`🎬 ${ch.title}`);
+      const emblems=["😭","⚔️","📞","🌑","👹","🔥","🏘️","💎","👑","🏰","🏛️","✨","🚨","🗡️","🌟","🌊","🐉","⏳","👤","💥","⚡","🌌","🪑","🛡️","☀️","👑"];
+      document.getElementById("stEmblem").textContent=emblems[idx%emblems.length];
       document.getElementById("stSpeaker").textContent=ch.speaker;
       document.getElementById("stTitle").textContent=ch.title;
       document.getElementById("stChapters").innerHTML=STORY.map((c,i)=>`<button class="ch-btn ${i+1>s.unlockedStory?'locked':''} ${i===idx?'active':''}" onclick="openStory(${i})">${i+1>s.unlockedStory?'🔒':''} ${i+1}장</button>`).join("");
@@ -614,8 +634,8 @@
       document.getElementById("p-stat").innerHTML=
         `<div style="font-size:12px;font-weight:800;margin-bottom:5px;color:var(--blue);">📊 스탯 & 단검 강화</div>`+
         [["STR(근력)",s.str,"공격력 +7","str"],["VIT(체력)",s.vit,"최대 HP +35","vit"],["AGI(민첩)",s.agi,"군단 DPS +14%","agi"],["LUK(행운)",s.luk,`치명타 ${critChance().toFixed(0)}%`,"luk"]].map(([n,v,d,k])=>`<div class="item"><div><b>${n} · ${v}</b><small>${d}</small></div><button class="btn-sm" ${s.sp<=0?"disabled":""} onclick="addStat('${k}')">+1</button></div>`).join("")+
-        `<div class="item"><div><b>⚔️ 단검 강화 +${s.weapon}</b><small>기본 공격력 +11</small></div><button class="btn-sm btn-gold" ${s.gold<wc?"disabled":""} onclick="upWeapon()">강화 (${wc.toLocaleString()}G)</button></div>`+
-        `<div class="item"><div><b>🔥 무기 각성 ${s.wAwaken||0}단계</b><small>전체 공격력 영구 +${(s.wAwaken||0)*65}% → +${((s.wAwaken||0)+1)*65}%</small></div><button class="btn-sm btn-red" ${s.gems<((s.wAwaken||0)+1)*50?"disabled":""} onclick="awakenWeapon()">각성 (${((s.wAwaken||0)+1)*50}💎)</button></div>`+
+        `<div class="item"><div><b>⚔️ 단검 강화 +${s.weapon}</b><small>기본 공격력 +11 · 성공 확률 <b style="color:${weaponRate(s.weapon)>=80?'var(--green)':'var(--gold)'};">${weaponRate(s.weapon)}%</b> (실패 시 파괴 없음)</small></div><button class="btn-sm btn-gold" ${s.gold<wc?"disabled":""} onclick="upWeapon()">강화 (${wc.toLocaleString()}G)</button></div>`+
+        `<div class="item"><div><b>🔥 무기 각성 ${s.wAwaken||0}단계</b><small>영구 +${(s.wAwaken||0)*65}% → +${((s.wAwaken||0)+1)*65}% · 성공 확률 <b style="color:var(--pink);">${awakenRate(s.wAwaken||0)}%</b></small></div><button class="btn-sm btn-red" ${s.gems<((s.wAwaken||0)+1)*50?"disabled":""} onclick="awakenWeapon()">각성 (${((s.wAwaken||0)+1)*50}💎)</button></div>`+
         `<div style="font-size:12px;font-weight:800;margin:10px 0 5px;color:var(--purple);">🌑 그림자 군단 소환</div>`+
         SHADOWS.map(sh=>{const cnt=s.shadows[sh.id],c=Math.floor(sh.cost*Math.pow(1.44,cnt));return `<div class="item"><div><b>${sh.emoji} ${sh.name} ×${cnt}</b><small>DPS +${sh.dps}</small></div><button class="btn-sm btn-purple" ${s.gold<c?"disabled":""} onclick="buyShadow('${sh.id}',${c})">소환 (${c.toLocaleString()}G)</button></div>`;}).join("");
 
@@ -655,10 +675,19 @@
     window.goTab=(t,b)=>{if(b)curBanner=b;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.t===t));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="p-"+t));renderPanels();};
     window.setBanner=(k)=>{curBanner=k;renderPanels();};
     window.addStat=(k)=>{if(s.sp>0){s.sp--;s[k]++;if(k==='vit')curHeroHp+=35;save();renderTop();renderPanels();}};
-    window.upWeapon=()=>{const c=Math.floor(45*Math.pow(1.55,s.weapon));if(s.gold>=c){s.gold-=c;s.weapon++;save();renderTop();renderPanels();}};
+    window.upWeapon=()=>{const c=Math.floor(45*Math.pow(1.55,s.weapon));if(s.gold>=c){s.gold-=c;const rate=weaponRate(s.weapon);if(Math.random()*100<=rate){s.weapon++;beep(760,0.12);spawnBurst(200,110,22,"#FACC15");toast(`⚔️ 강화 성공! +${s.weapon} (확률 ${rate}%)`);}else{beep(210,0.15);toast(`😅 강화 실패 (확률 ${rate}%) · 파괴 없음!`);}save();renderTop();renderPanels();}};
     window.buyShadow=(id,c)=>{if(s.gold>=c){s.gold-=c;s.shadows[id]++;toast("🌑 그림자 병사 합류!");save();renderTop();renderPanels();}};
     window.buyShop=(gm,g,name)=>{s.gems+=gm;s.gold+=g;beep(820,0.18);toast(`🎁 [데모] ${name} 지급 완료!`);save();renderTop();};
-    window.awakenWeapon=()=>{const c=((s.wAwaken||0)+1)*50;if(s.gems>=c){s.gems-=c;s.wAwaken=(s.wAwaken||0)+1;beep(980,0.28);toast(`🔥 무기 ${s.wAwaken}각성 성공! 영구 공격력 +${s.wAwaken*65}%`);save();renderTop();renderPanels();}};
+    window.awakenWeapon=()=>{const c=((s.wAwaken||0)+1)*50;if(s.gems>=c){s.gems-=c;const rate=awakenRate(s.wAwaken||0);if(Math.random()*100<=rate){s.wAwaken=(s.wAwaken||0)+1;beep(980,0.28);playCutin(`🔥 무기 ${s.wAwaken}각성!!`);spawnBurst(200,110,36,"#A855F7");toast(`🔥 무기 ${s.wAwaken}각성 성공! (확률 ${rate}%)`);}else{beep(190,0.2);toast(`💨 각성 실패 (확률 ${rate}%) · 단계 유지!`);}save();renderTop();renderPanels();}};
+    window.saveNick=()=>{
+      const inp=document.getElementById("nickInp"); const v=(inp?.value||"").trim();
+      if(v.length<2||v.length>10){toast("2~10자로 입력해주세요!");return;}
+      let taken=[]; try{taken=JSON.parse(localStorage.getItem(RESERVED_KEY)||"[]");}catch{}
+      if(v!==s.nick && (PRESET_NICKS.includes(v)||taken.includes(v))){toast("🚫 이미 사용 중인 닉네임입니다!");return;}
+      if(!taken.includes(v)){taken.push(v);localStorage.setItem(RESERVED_KEY,JSON.stringify(taken));}
+      s.nick=v; save(); renderTop(); renderPanels(); closeModal("nickModal"); toast(`✅ [${v}] 등록 완료!`);
+    };
+    document.getElementById("nickBtn").addEventListener("click",()=>{document.getElementById("nickInp").value=s.nick||"";document.getElementById("nickModal").classList.add("show");});
     window.createGuild=()=>{const inp=document.getElementById("gNameInp");if(!inp||!inp.value.trim()){toast("길드 이름을 입력하세요!");return;}s.customGuild={name:inp.value.trim(),icon:"⚔️"};s.guild=null;toast(`🏰 [${s.customGuild.name}] 길드 창설! 공격력 +30%!`);save();renderTop();renderPanels();};
     function playCutin(txt){const el=document.getElementById("skillCutin");document.getElementById("cutText").textContent=txt;el.classList.remove("show");void el.offsetWidth;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),700);}
     window.joinGuild=(id)=>{s.guild=id;s.customGuild=null;toast("🛡️ 길드 가입! 버프 적용됨!");save();renderTop();renderPanels();};
@@ -700,15 +729,18 @@
       const el=document.getElementById("vLog"); if(el){el.innerHTML=vLogs.slice(-6).map(l=>`<div>${l}</div>`).join("");el.scrollTop=el.scrollHeight;}
     }
     function smartReply(n, txt){
-      const t=txt.toLowerCase();
-      if(/안녕|하이|ㅎㅇ|반가/.test(t)) return `어, ${getRank()} 헌터님 오셨어요? 오늘 사냥 컨디션 어때요?`;
-      if(/파티|같이|보스/.test(t)) return `좋죠! 지금 전투력 ${myPower().toLocaleString()}이시니까 ${s.stage}층 보스 충분히 잡겠는데요?`;
-      if(/뽑기|가챠|운|신화|전설|군주/.test(t)) return `소환 Lv.${s.summonLv||1}이면 슬슬 고등급 잘 뜰 타이밍이에요! 제 기운 드릴게요ㅋㅋ`;
-      if(/길드/.test(t)) return s.customGuild?`[${s.customGuild.name}] 진짜 멋지던데요? 저도 나중에 받아주세요!`:`직접 길드 창설하시면 공격력 +30% 버프 바로 받으실 수 있어요!`;
-      if(/강화|각성|무기/.test(t)) return `무기 +${s.weapon}에 ${s.wAwaken||0}각성이시네요! 각성 한 단계 올릴 때마다 체감이 확 달라요.`;
-      if(/가족|엄마|어머니|동생|스토리/.test(t)) return `처음에 E급이라고 다들 비웃었잖아요… 가족 생각하면서 여기까지 올라오신 거 진짜 멋져요.`;
-      if(/돈|골드|마석/.test(t)) return `보스 12초전 깨면 마석 쏠쏠해요! 급하시면 상점 데모나 GM 모드도 있어요ㅎㅎ`;
-      return `아 "${txt}"요? 진짜 공감돼요ㅋㅋ 저도 ${n.rank}에서 더 올라가려고 열심히 하는 중이에요!`;
+      const t=txt.toLowerCase(), me=s.nick||"헌터";
+      if(/안녕|하이|ㅎㅇ|반가/.test(t)) return `오 ${me}님! (${getRank()}) 오늘 기분 어떠세요? 저 방금 보스 겨우 깼어요ㅋㅋ`;
+      if(/파티|같이|보스/.test(t)) return `${me}님 전투력이 ${myPower().toLocaleString()}이면 ${s.stage}층 보스 혼자도 찢겠는데요? 끼워주시면 감사!`;
+      if(/뽑기|가챠|운|신화|전설|군주/.test(t)) return `소환 Lv.${s.summonLv||1}이시면 곧 초월·군주 뜰 타이밍이에요! 300회 한 방 가시죠ㅋㅋ`;
+      if(/길드/.test(t)) return s.customGuild?`[${s.customGuild.name}] 길드 이름이 진짜 간지던데요? 자리 나면 저도 꼭 불러주세요!`:`직접 길드 창설하면 공격력 +30% 바로 들어와요. 이름 뭐로 하실 거예요?`;
+      if(/강화|각성|무기/.test(t)) return `무기 +${s.weapon}(성공률 ${weaponRate(s.weapon)}%)에 ${s.wAwaken||0}각성이시죠? 터지진 않으니까 부담 없이 지르세요ㅎㅎ`;
+      if(/가족|엄마|어머니|동생|스토리/.test(t)) return `${me}님 처음에 E급이라고 무시받던 거 다들 기억해요… 가족 생각하면서 여기까지 온 게 진짜 멋져요.`;
+      if(/돈|골드|마석/.test(t)) return `골드 모으기 힘드시면 자동 사냥 켜두고 12초 보스전 노려보세요! 마석도 꽤 쏠쏠해요.`;
+      if(/힘들|지쳐|피곤|짜증/.test(t)) return `에이 오늘 많이 고생하셨어요, ${me}님. 잠깐 BGM 들으면서 쉬어가요.`;
+      const prev = lastUserChat && lastUserChat!==txt ? `아까 "${lastUserChat}" 얘기도 그렇고, ` : "";
+      lastUserChat = txt;
+      return `${prev}"${txt}" 진짜 공감돼요ㅋㅋ 저도 ${n.rank}에서 얼른 ${me}님 따라잡아야겠어요!`;
     }
     window.npcRandomAction=()=>{
       const n=V_NPCS[Math.floor(Math.random()*V_NPCS.length)];
@@ -737,6 +769,31 @@
     };
     // Move silently only (no spam talking to themselves!)
     setInterval(()=>{ if(document.getElementById("p-village")?.classList.contains("active")) npcRandomAction(); }, 4500);
+
+    // ---- 60fps Console Particle & Slash VFX Canvas Engine ----
+    const fxCanvas=document.getElementById("fxCanvas"), fxCtx=fxCanvas.getContext("2d");
+    let particles=[];
+    function resizeFx(){fxCanvas.width=fxCanvas.offsetWidth;fxCanvas.height=fxCanvas.offsetHeight;}
+    resizeFx(); window.addEventListener("resize",resizeFx);
+    function spawnBurst(x,y,count=14,color="#38BDF8"){
+      for(let i=0;i<count;i++){
+        const a=Math.random()*Math.PI*2, spd=1.6+Math.random()*5.0;
+        particles.push({x,y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,life:1,color,r:1.8+Math.random()*2.8});
+      }
+    }
+    (function fxLoop(){
+      fxCtx.clearRect(0,0,fxCanvas.width,fxCanvas.height);
+      if(Math.random()<0.22) particles.push({x:Math.random()*fxCanvas.width,y:fxCanvas.height,vx:(Math.random()-0.5)*0.7,vy:-0.9-Math.random()*1.4,life:0.9,color:Math.random()<0.5?"#A855F7":"#38BDF8",r:1.3});
+      particles=particles.filter(p=>p.life>0.02);
+      for(const p of particles){
+        p.x+=p.vx;p.y+=p.vy;p.life*=0.93;
+        fxCtx.globalAlpha=p.life;fxCtx.fillStyle=p.color;
+        fxCtx.beginPath();fxCtx.arc(p.x,p.y,p.r,0,Math.PI*2);fxCtx.fill();
+      }
+      fxCtx.globalAlpha=1;
+      requestAnimationFrame(fxLoop);
+    })();
+    document.getElementById("arena").addEventListener("click",(e)=>{const rect=e.currentTarget.getBoundingClientRect();spawnBurst(e.clientX-rect.left,e.clientY-rect.top,16,"#38BDF8");});
 
     let tick=0;
     setInterval(()=>{
