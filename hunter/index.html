@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#05070E" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/app-icon.png" />
-  <title>그림자 각성 v12.2 — 스토리 버튼 수정 & GTA식 탑다운 오픈시티</title>
+  <title>그림자 각성 v13.0 — AI 일러스트 12종·외형진화·친구추가·일일퀘스트</title>
   <meta name="description" content="에픽 BGM, 주인공 vs 보스 실시간 공방, 7등급 21종 도감 뽑기, 확률표, 길드, 랭킹, 상점 데모, 6장 스토리까지 갖춘 방치형 헌터 RPG!" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -36,6 +36,9 @@
     .bnav-btn { border:0; background:transparent; color:#94A3B8; font-family:inherit; font-size:9.5px; font-weight:800; padding:6px 2px; border-radius:10px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; transition:0.15s; }
     .bnav-btn span { font-size:17px; line-height:1; }
     .bnav-btn.active { color:#fff; background:linear-gradient(135deg,rgba(56,189,248,0.28),rgba(168,85,247,0.32)); box-shadow:0 0 12px rgba(56,189,248,0.25); }
+    .story-art { width:100%; height:136px; object-fit:cover; border-radius:12px; display:block; margin:4px 0 6px; border:1.5px solid rgba(250,204,21,0.45); box-shadow:0 6px 20px rgba(0,0,0,0.6); }
+    .hero-evolved { box-shadow:0 0 18px rgba(168,85,247,0.85),0 0 6px #38BDF8!important; border-color:#C084FC!important; }
+    .hero-genesis { box-shadow:0 0 24px rgba(250,204,21,0.95),0 0 10px #FB7185!important; border-color:#FACC15!important; }
     #storyCanvas { width:100%; height:130px; border-radius:12px; display:block; margin:6px 0; border:1px solid rgba(250,204,21,0.35); background:#05070E; }
 
     .sys-top { background:rgba(14,19,34,0.94); border:1px solid var(--blue); box-shadow:0 0 22px rgba(56,189,248,0.2); border-radius:15px; padding:10px 12px; margin-bottom:9px; }
@@ -372,8 +375,9 @@
   <!-- Story Modal (Anime Cinematic) -->
   <div class="modal-bg" id="storyModal"><div class="modal story-cinematic">
     <div class="st-chapters" id="stChapters"></div>
-    <div class="story-emblem" id="stEmblem">⚔️</div>
-    <canvas id="storyCanvas"></canvas>
+    <div class="story-emblem" id="stEmblem" style="display:none;">⚔️</div>
+    <img class="story-art" id="stArt" src="assets/story-hospital.jpg" alt="스토리 일러스트" />
+    <canvas id="storyCanvas" style="display:none;"></canvas>
     <div style="font-size:11.5px;font-weight:800;color:var(--blue);letter-spacing:0.08em;" id="stSpeaker">[SYSTEM]</div>
     <h3 style="margin:4px 0 0;font-size:17.5px;color:var(--gold);" id="stTitle">제1장</h3>
     <div class="story-text" id="stText" style="min-height:80px;max-height:28dvh;overflow-y:auto;"></div>
@@ -523,6 +527,13 @@
       mage:{name:"마도사",emoji:"🧙‍♂️",atk:1,hp:1,dps:1.45,crit:0},
       archer:{name:"궁수",emoji:"🏹",atk:1.08,hp:1,dps:1,crit:25}
     };
+    const HERO_STARTER_IMG = "assets/hero-casual.jpg";
+    const HERO_EVOLVED_IMG = "assets/hero-hunter.jpg";
+    const BOSS_IMGS = ["assets/boss-overlord.jpg","assets/boss-dragon.jpg","assets/boss-monarch.jpg"];
+    const STORY_ARTS = [
+      "assets/hero-casual.jpg","assets/story-hospital.jpg","assets/story-gate.jpg","assets/hero-hunter.jpg","assets/boss-overlord.jpg",
+      "assets/boss-dragon.jpg","assets/story-guild.jpg","assets/icon-weapon.jpg","assets/boss-monarch.jpg","assets/story-cosmos.jpg"
+    ];
     const KEY = "shadow_hunter_v12";
     const RESERVED_KEY = "shadow_hunter_taken_nicks";
     const PRESET_NICKS = ["민재","리아","혁","지수","진호","백호","카르간","강지혁","서린","태산","도깨비","무명"];
@@ -627,6 +638,7 @@
       document.getElementById("stEmblem").textContent=emblems[idx%emblems.length];
       document.getElementById("stSpeaker").textContent=ch.speaker;
       document.getElementById("stTitle").textContent=ch.title;
+      const sa=document.getElementById("stArt"); if(sa) sa.src=STORY_ARTS[idx%STORY_ARTS.length];
       setTimeout(()=>startStoryScene(idx),40);
       document.getElementById("stChapters").innerHTML=STORY.map((c,i)=>`<button class="ch-btn ${i+1>s.unlockedStory?'locked':''} ${i===idx?'active':''}" onclick="openStory(${i})">${i+1>s.unlockedStory?'🔒':''} ${i+1}장</button>`).join("");
       const box=document.getElementById("stText"); box.textContent="";
@@ -733,6 +745,17 @@
       const hn=document.getElementById("heroGuildName");
       hn.textContent=`${top1?'👑 ':''}${gName}${s.nick||'무명헌터'} · ${j.emoji}${j.name}`;
       hn.classList.toggle("gold-nick",top1);
+      // Hero Appearance Evolution: Casual Hoodie → Hunter Armor → Genesis Aura!
+      const hImg=document.querySelector("#heroBox img");
+      if(hImg){
+        const hasGear = !!(s.eq.weapon||s.eq.acc||s.eq.comp) || s.lv>=5;
+        hImg.src = hasGear ? HERO_EVOLVED_IMG : HERO_STARTER_IMG;
+        hImg.classList.toggle("hero-evolved", hasGear);
+        hImg.classList.toggle("hero-genesis", ["군주","태초","절대자","창세신"].includes(s.eq.weapon?.grade));
+      }
+      // Rotating Boss Artwork (3 epic bosses!)
+      const bImg=document.getElementById("bossImg");
+      if(bImg) bImg.src = BOSS_IMGS[(s.stage-1)%BOSS_IMGS.length];
 
       document.getElementById("arena").classList.toggle("boss-mode",bossMode);
       document.getElementById("gateTag").textContent=bossMode?`⚠️ STAGE ${s.stage} · 보스 12초전!`:`STAGE ${s.stage} · ${getRank()} 게이트`;
@@ -782,7 +805,11 @@
           <div></div><button class="joy-btn" onclick="moveCity(0,16)">▼</button><div></div>
         </div>
         <div class="v-log" id="vLog">${vLogs.slice(-5).map(l=>`<div>${l}</div>`).join("")}</div>
-        <div class="v-input"><input id="vMsg" type="text" placeholder="근처 헌터에게 말 걸기 (AI가 기억하고 대답!)" maxlength="40"/><button class="btn-sm btn-gold" onclick="sendVillageChat()">전송</button></div>`;
+        <div class="v-input"><input id="vMsg" type="text" placeholder="근처 헌터에게 말 걸기 (AI가 기억하고 대답!)" maxlength="40"/><button class="btn-sm btn-gold" onclick="sendVillageChat()">전송</button></div>
+        <div style="margin-top:8px;font-size:11.5px;font-weight:800;color:var(--blue);">🤝 친구 목록 & 선물 (${(s.friends||[]).length}명) · 클릭 시 +20💎</div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">
+          ${V_NPCS.map(n=>{const isF=(s.friends||[]).includes(n.id);return `<button class="mini-btn" style="border-color:${isF?'var(--gold)':'var(--line)'};color:${isF?'var(--gold)':'#fff'};" onclick="addFriend('${n.id}')">${n.emoji}${n.name} ${isF?'★':'+'}</button>`;}).join("")}
+        </div>`;
       setTimeout(drawCity, 20);
 
       // Combined Stats + Shadow Army
@@ -818,6 +845,12 @@
           <button class="btn-sm btn-purple" onclick="createGuild()">창설 (공격+30%)</button>
         </div>
         ${myGName?`<div style="font-size:11.5px;color:var(--gold);margin-bottom:6px;">소속: <b>${myGName}</b></div><button class="btn-sm btn-gem" style="width:100%;margin-bottom:8px;" ${s.guildClaimed?"disabled":""} onclick="claimGuild()">${s.guildClaimed?"출석 완료":"🎁 길드 일일 출석 (+100💎 +1,000G)"}</button>`:""}
+        <div style="background:rgba(74,222,128,0.1);border:1px solid var(--green);border-radius:10px;padding:7px 9px;margin-bottom:8px;">
+          <div style="font-size:11.5px;font-weight:800;color:var(--green);">📅 일일 퀘스트 (클릭 시 보상 수령!)</div>
+          <div class="row" style="margin-top:4px;font-size:11px;"><span>⚔️ 일격 15회 (${Math.min(15,s.clicks)}/15)</span><button class="mini-btn" ${s.clicks>=15&&!s.q1?"":"disabled"} onclick="claimQ('q1',50)">${s.q1?'완료':'+50💎'}</button></div>
+          <div class="row" style="margin-top:4px;font-size:11px;"><span>🤝 친구 1명 추가 (${(s.friends||[]).length}/1)</span><button class="mini-btn" ${(s.friends||[]).length>=1&&!s.q2?"":"disabled"} onclick="claimQ('q2',80)">${s.q2?'완료':'+80💎'}</button></div>
+          <div class="row" style="margin-top:4px;font-size:11px;"><span>🔥 스테이지 3 도달 (${Math.min(3,s.maxStage)}/3)</span><button class="mini-btn" ${s.maxStage>=3&&!s.q3?"":"disabled"} onclick="claimQ('q3',120)">${s.q3?'완료':'+120💎'}</button></div>
+        </div>
         <div class="banner-tabs" style="margin-top:6px;">
           <button class="b-tab ${rankTab==='solo'?'active':''}" onclick="rankTab='solo';renderPanels()">🏆 개인 랭킹</button>
           <button class="b-tab ${rankTab==='guild'?'active':''}" onclick="rankTab='guild';renderPanels()">🏰 길드 랭킹</button>
@@ -892,6 +925,7 @@
     window.createGuild=()=>{const inp=document.getElementById("gNameInp");if(!inp||!inp.value.trim()){toast("길드 이름을 입력하세요!");return;}s.customGuild={name:inp.value.trim(),icon:"⚔️"};s.guild=null;toast(`🏰 [${s.customGuild.name}] 길드 창설! 공격력 +30%!`);save();renderTop();renderPanels();};
     function playCutin(txt){const el=document.getElementById("skillCutin");document.getElementById("cutText").textContent=txt;el.classList.remove("show");void el.offsetWidth;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),700);}
     window.joinGuild=(id)=>{s.guild=id;s.customGuild=null;toast("🛡️ 길드 가입! 버프 적용됨!");save();renderTop();renderPanels();};
+    window.claimQ=(k,g)=>{if(!s[k]){s[k]=true;s.gems+=g;toast(`🎉 퀘스트 보상 +${g}💎!`);beep(880,0.18);save();renderTop();renderPanels();}};
     window.claimGuild=()=>{if(!s.guildClaimed){s.guildClaimed=true;s.gems+=100;s.gold+=1000;toast("🎁 길드 출석 +100💎 +1,000G!");save();renderTop();renderPanels();}};
 
     document.getElementById("restartBtn").addEventListener("click",()=>{if(confirm("정말 0골드·0마석 E급 처음부터 다시 시작할까요?")){localStorage.removeItem(KEY);location.reload();}});
@@ -922,8 +956,19 @@
       {id:"n3",name:"혁",rank:"C급",emoji:"🛡️",x:48,y:68,say:""},
       {id:"n4",name:"지수",rank:"E급",emoji:"🧑‍🎓",x:18,y:74,say:""},
       {id:"n5",name:"진호",rank:"A급",emoji:"🥷",x:80,y:70,say:""},
-      {id:"n6",name:"백호",rank:"S급",emoji:"👑",x:50,y:28,say:""}
+      {id:"n6",name:"백호",rank:"S급",emoji:"👑",x:50,y:28,say:""},
+      {id:"n7",name:"수현",rank:"C급",emoji:"🏹",x:33,y:32,say:""},
+      {id:"n8",name:"도윤",rank:"B급",emoji:"⚔️",x:65,y:62,say:""},
+      {id:"n9",name:"하은",rank:"A급",emoji:"✨",x:28,y:58,say:""},
+      {id:"n10",name:"태민",rank:"D급",emoji:"🪓",x:75,y:25,say:""},
+      {id:"n11",name:"지민",rank:"S급",emoji:"🔮",x:42,y:78,say:""},
+      {id:"n12",name:"카이",rank:"SS급",emoji:"🐉",x:60,y:45,say:""}
     ];
+    window.addFriend=(id)=>{
+      s.friends=s.friends||[];
+      if(!s.friends.includes(id)){s.friends.push(id);s.gems+=20;toast("🤝 친구 추가 완료! 우정 선물 +20💎!");save();renderTop();renderPanels();}
+      else{const n=V_NPCS.find(x=>x.id===id);if(n)talkNpc(id);}
+    };
     let vLogs = ["<b>[마을]</b> NPC를 터치하거나 아래 채팅창에 말을 걸어보세요! (내가 말 걸 때만 대답합니다)"];
     function villageSay(who, msg){
       vLogs.push(`<b>${who}</b>: ${msg}`); if(vLogs.length>20) vLogs.shift();
