@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 신년 운세 · 포춘쿠키 뽑기 — 정미년 내 한 해 키워드는?</title>
+  <meta name="description" content="이름과 출생연도로 1초 만에 보는 2027년 신년 운세(금전·연애·일·띠별 포인트)와 오늘의 포춘쿠키 뽑기! 결과를 복사해 친구들과 공유해보세요." />
+  <meta property="og:title" content="2027 신년 운세 · 포춘쿠키 뽑기" />
+  <meta property="og:description" content="2027년 내 대박 키워드와 금전·연애·행운의 색깔 지금 뽑아보기!" />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg: #120B18;
+      --card: #1F152A;
+      --line: rgba(255, 224, 163, 0.16);
+      --gold: #F5C563;
+      --gold-soft: rgba(245, 197, 99, 0.15);
+      --rose: #FB7185;
+      --text: #FFF8EC;
+      --muted: #C7B9D4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #3A1D4D 0%, #120B18 58%);
+      color: var(--text);
+      min-height: 100vh;
+      word-break: keep-all;
+      line-height: 1.55;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 18px 48px; }
+
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 0; border-bottom: 1px solid var(--line); margin-bottom: 26px;
+    }
+    .logo { font-weight: 800; font-size: 16px; color: var(--gold); }
+    .nav-back { font-size: 12.5px; color: var(--muted); padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; }
+
+    .hero { text-align: center; margin-bottom: 24px; }
+    .pill {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: var(--gold-soft); color: var(--gold); font-size: 12.5px; font-weight: 800; margin-bottom: 12px;
+    }
+    h1 { font-size: clamp(28px, 6vw, 44px); margin: 0 0 10px; line-height: 1.18; letter-spacing: -0.03em; }
+    .hero p { color: var(--muted); margin: 0; font-size: 15px; }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 24px; padding: 24px; margin-bottom: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+
+    /* Cookie */
+    .cookie-stage { text-align: center; padding: 14px 0 8px; }
+    .cookie-btn {
+      background: transparent; border: 0; cursor: pointer;
+      font-size: 92px; line-height: 1; transition: transform 0.15s;
+      filter: drop-shadow(0 12px 24px rgba(245, 197, 99, 0.35));
+    }
+    .cookie-btn:hover { transform: scale(1.08) rotate(-4deg); }
+    .cookie-btn.shake { animation: shake 0.45s ease; }
+    @keyframes shake {
+      0%,100% { transform: rotate(0deg); }
+      20% { transform: rotate(-12deg) scale(1.05); }
+      40% { transform: rotate(12deg) scale(1.08); }
+      60% { transform: rotate(-8deg); }
+      80% { transform: rotate(8deg); }
+    }
+    .slip {
+      display: none;
+      margin: 16px auto 4px;
+      background: linear-gradient(135deg, #FFFDF5, #FEF3C7);
+      color: #2A1906;
+      border-radius: 14px;
+      padding: 18px 20px;
+      max-width: 480px;
+      font-size: 17px;
+      font-weight: 800;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.28);
+      border: 2px solid #F5C563;
+    }
+    .slip.show { display: block; animation: pop 0.35s ease; }
+    @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .slip small { display: block; font-size: 12px; font-weight: 700; color: #92400E; margin-top: 6px; }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%; border: 1px solid var(--line); background: rgba(255,255,255,0.06);
+      color: var(--text); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-size: 15px; outline: none;
+    }
+    option { color: #111; }
+    .btn {
+      width: 100%; border: 0; cursor: pointer; font-family: inherit; font-weight: 800; font-size: 15px;
+      padding: 14px 20px; border-radius: 13px; transition: transform 0.12s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-gold { background: linear-gradient(135deg, #F5C563, #F59E0B); color: #241200; }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid var(--line); margin-top: 10px; }
+
+    .result-head { text-align: center; padding-bottom: 16px; border-bottom: 1px dashed var(--line); margin-bottom: 16px; }
+    .keyword { font-size: 26px; font-weight: 800; color: var(--gold); margin: 4px 0; }
+    .scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+    .score { background: rgba(255,255,255,0.05); border-radius: 14px; padding: 12px; text-align: center; }
+    .score span { display: block; font-size: 12px; color: var(--muted); }
+    .score strong { display: block; font-size: 22px; color: var(--gold); margin-top: 2px; }
+
+    .f-row { margin: 12px 0; background: rgba(255,255,255,0.04); border-radius: 13px; padding: 13px 15px; }
+    .f-row strong { color: var(--gold); font-size: 13px; display: block; margin-bottom: 4px; }
+    .f-row p { margin: 0; font-size: 14.5px; color: #F4EAFD; }
+
+    .lucky { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; font-size: 13px; }
+    .lucky div { background: var(--gold-soft); border-radius: 11px; padding: 10px; text-align: center; }
+    .lucky span { display: block; font-size: 11px; color: var(--gold); font-weight: 700; }
+
+    .legal { font-size: 12px; color: var(--muted); text-align: center; opacity: 0.78; margin-top: 20px; line-height: 1.6; }
+
+    @media (max-width: 520px) {
+      .grid2, .scores, .lucky { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="#" class="logo">🥠 2027 신년 운세</a>
+      <a href="../insta/" class="nav-back">인스타 폰트 툴 ↗</a>
+    </header>
+
+    <section class="hero">
+      <span class="pill">✨ 2027 정미년(붉은 양의 해) · 무료 뽑기</span>
+      <h1>2027년 내 대박 키워드와<br />포춘쿠키 한 줄 뽑아보기</h1>
+      <p>가입 없이 1초 확인! 결과를 복사해서 단톡방·인스타 스토리에 공유해 보세요.</p>
+    </section>
+
+    <!-- Fortune Cookie -->
+    <section class="panel cookie-stage">
+      <div style="font-size:13px;color:var(--gold);font-weight:700;margin-bottom:6px;">👇 포춘쿠키를 눌러 깨뜨려 보세요!</div>
+      <button class="cookie-btn" id="cookieBtn" type="button" aria-label="포춘쿠키 깨기">🥠</button>
+      <div class="slip" id="cookieSlip">
+        <span id="slipText"></span>
+        <small id="slipSub"></small>
+      </div>
+      <button class="btn btn-ghost" id="cookieCopyBtn" type="button" style="display:none;max-width:300px;margin:12px auto 0;">쿠키 문구 복사해서 공유하기</button>
+    </section>
+
+    <!-- 2027 Full Fortune -->
+    <section class="panel">
+      <h2 style="margin:0 0 14px;font-size:18px;text-align:center;">🔮 2027년 나만의 신년 운세 카드</h2>
+      <div class="grid2">
+        <div>
+          <label for="uName">이름 또는 닉네임</label>
+          <input id="uName" type="text" placeholder="예: 도현" maxlength="12" />
+        </div>
+        <div>
+          <label for="uYear">출생연도</label>
+          <select id="uYear"></select>
+        </div>
+      </div>
+      <button class="btn btn-gold" id="genBtn" type="button">2027년 내 운세 열어보기 ✨</button>
+    </section>
+
+    <section class="panel" id="resultPanel" style="display:none;">
+      <div class="result-head">
+        <div id="rWho" style="font-size:13.5px;color:var(--muted);"></div>
+        <div class="keyword" id="rKey"></div>
+        <div id="rZodiac" style="font-size:13px;color:#E9D5FF;"></div>
+      </div>
+      <div class="scores">
+        <div class="score"><span>💰 금전운</span><strong id="sMoney"></strong></div>
+        <div class="score"><span>💖 연애·인연</span><strong id="sLove"></strong></div>
+        <div class="score"><span>🚀 일·성취운</span><strong id="sWork"></strong></div>
+      </div>
+      <div class="f-row"><strong>✨ 총운</strong><p id="tMain"></p></div>
+      <div class="f-row"><strong>💰 금전 · 수익</strong><p id="tMoney"></p></div>
+      <div class="f-row"><strong>💖 관계 · 인연</strong><p id="tLove"></p></div>
+      <div class="f-row"><strong>🚀 커리어 · 도전</strong><p id="tWork"></p></div>
+      <div class="lucky">
+        <div><span>행운의 숫자</span><strong id="lNum"></strong></div>
+        <div><span>행운의 색</span><strong id="lCol"></strong></div>
+        <div><span>행운의 아이템</span><strong id="lItem"></strong></div>
+      </div>
+      <button class="btn btn-gold" id="shareResultBtn" type="button" style="margin-top:16px;">결과 복사해서 친구에게 공유하기</button>
+    </section>
+
+    <div class="legal">
+      ※ 본 사이트의 운세·포춘쿠키 결과는 <strong>재미와 응원을 위한 무료 콘텐츠</strong>이며, 의료·투자·법률 등 중요한 결정의 근거가 될 수 없습니다.<br />
+      입력하신 이름과 출생연도는 서버에 저장되지 않습니다. · <a href="../" style="text-decoration:underline;">사장님 비서</a> · 문의: <a href="mailto:julg489@naver.com" style="text-decoration:underline;">julg489@naver.com</a>
+    </div>
+  </div>
+
+  <script>
+    const COOKIES = [
+      "미뤄둔 작은 시작 하나가 2027년 가장 큰 수입원이 됩니다.",
+      "고민하지 말고 오늘 먼저 보내는 메시지 한 통이 판을 바꿉니다.",
+      "생각보다 훨씬 가까운 사람이 당신을 진심으로 응원하고 있어요.",
+      "상반기엔 씨앗, 하반기엔 수확! 서두르지 않는 쪽이 이깁니다.",
+      "지갑이 얇아지는 지출은 줄고, 남는 돈이 붙는 흐름이 열립니다.",
+      "올해는 '완벽하게'보다 '일단 공개'한 사람이 대박 납니다.",
+      "우연히 들어간 대화방·모임에서 뜻밖의 귀인을 만납니다.",
+      "잠깐 멈추고 쉬어간 하루가 다음 한 달의 운을 두 배로 키웁니다.",
+      "당신이 가볍게 만든 아이디어가 누군가에게 꼭 필요한 답이 됩니다.",
+      "연락이 뜸했던 좋은 인연에게서 먼저 반가운 소식이 옵니다.",
+      "남과 비교하던 시선을 끄는 순간, 내 속도가 갑자기 빨라집니다.",
+      "작은 숫자 하나가 크게 불어나는 한 해! 기록하는 습관이 복을 부릅니다.",
+      "안 될 것 같던 일이 두 번째 시도에 의외로 술술 풀립니다.",
+      "기분 좋게 쓴 감사 한마디가 기대 이상의 기회로 돌아옵니다."
+    ];
+
+    const ZODIAC = ["원숭이띠","닭띠","개띠","돼지띠","쥐띠","소띠","호랑이띠","토끼띠","용띠","뱀띠","말띠","양띠"];
+    const KEYWORDS = ["폭풍 도약형","알짜 축적형","귀인 만남형","아이디어 폭발형","인기 급상승형","실속 만점형","판 뒤집기형","단단한 성장형"];
+    const MAIN_TXT = [
+      "2027년은 지금까지 쌓아둔 경험이 눈에 보이는 결과로 묶이는 해입니다. 초반에 방향만 잘 잡으면 하반기로 갈수록 속도가 붙어요.",
+      "주변 환경이 새로 열리는 흐름입니다. 낯선 제안이라도 '이거 재밌겠는데?' 싶으면 한 번쯤 발을 담가 보세요.",
+      "기복이 적고 안정감이 강해지는 한 해입니다. 욕심내서 벌리기보다 잘 되는 한두 가지에 집중하면 크게 남아요.",
+      "사람복과 실행력이 동시에 올라오는 시기입니다. 혼자 끙끙대기보다 가볍게 공유하고 협업할수록 운이 커집니다."
+    ];
+    const MONEY_TXT = [
+      "단기 한방보다 매달 따박따박 들어오는 작은 현금 흐름을 만들 때 운이 트입니다. 자동저축·고정비 점검이 큰 힘이 됩니다.",
+      "예상 밖의 보너스·부수입 기회가 상반기 중 한 번 찾아옵니다. 들어왔을 때 바로 절반만 따로 떼어 두면 연말이 든든해요.",
+      "불필요한 구독과 충동 소비만 줄여도 체감 수익이 확 올라갑니다. 기록을 시작하면 돈 새는 구멍이 바로 보입니다."
+    ];
+    const LOVE_TXT = [
+      "말을 아끼지 않고 진심을 솔직하게 표현할 때 관계가 확 가까워집니다. 오래가는 편한 인연이 남는 해예요.",
+      "취향과 리듬이 딱 맞는 새로운 사람과 접점이 생깁니다. 너무 재지 말고 가볍게 한 번 더 만나보세요.",
+      "이미 곁에 있는 사람과의 신뢰가 깊어지는 흐름입니다. 짧은 안부 인사 하나가 관계를 더 단단하게 만듭니다."
+    ];
+    const WORK_TXT = [
+      "미완성이어도 일단 세상에 내놓은 결과물이 당신을 다음 단계로 데려다줍니다. 꾸준함이 최고의 무기가 돼요.",
+      "평소 잘 안 하던 분야의 작은 시도가 생각보다 좋은 반응을 끌어옵니다. 3월과 9월에 집중력을 올려 보세요.",
+      "반복되는 귀찮은 일을 자동화하거나 정리하면 아낀 시간만큼 더 큰 기회가 채워집니다."
+    ];
+    const COLORS = ["골드 옐로우","로열 블루","민트 그린","코랄 피치","크림 아이보리","라벤더 퍼플"];
+    const ITEMS = ["깔끔한 메모장","텀블러","블루투스 이어폰","가죽 카드지갑","따뜻한 머그잔","작은 키링"];
+
+    // Fill birth years
+    const ys = document.getElementById("uYear");
+    for (let y = 2008; y >= 1960; y--) {
+      const opt = document.createElement("option");
+      opt.value = y; opt.textContent = `${y}년생 (${ZODIAC[y % 12]})`;
+      if (y === 2002) opt.selected = true;
+      ys.appendChild(opt);
+    }
+
+    const copyText = async (txt, btn, ok="복사 완료!") => {
+      try { await navigator.clipboard.writeText(txt); } catch {
+        const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select();
+        document.execCommand("copy"); document.body.removeChild(ta);
+      }
+      if (btn) { const o = btn.textContent; btn.textContent = ok; setTimeout(() => btn.textContent = o, 1400); }
+    };
+
+    // Cookie crack
+    let lastCookie = "";
+    document.getElementById("cookieBtn").addEventListener("click", function() {
+      this.classList.remove("shake"); void this.offsetWidth; this.classList.add("shake");
+      lastCookie = COOKIES[Math.floor(Math.random() * COOKIES.length)];
+      document.getElementById("slipText").textContent = `"${lastCookie}"`;
+      document.getElementById("slipSub").textContent = "오늘의 2027 행운 메시지 · 한 번 더 눌러 새로 뽑기 가능!";
+      document.getElementById("cookieSlip").classList.add("show");
+      document.getElementById("cookieCopyBtn").style.display = "block";
+    });
+    document.getElementById("cookieCopyBtn").addEventListener("click", function() {
+      copyText(`🥠 오늘의 2027 포춘쿠키 결과:\n"${lastCookie}"\n\n너도 깨뜨려 봐 👉 ${location.href}`, this, "공유 문구 복사 완료!");
+    });
+
+    // Deterministic hash for personalized 2027 result
+    function hash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return Math.abs(h);
+    }
+
+    let lastShare = "";
+    document.getElementById("genBtn").addEventListener("click", () => {
+      const name = document.getElementById("uName").value.trim() || "당신";
+      const year = Number(document.getElementById("uYear").value);
+      const h = hash(`${name}-${year}-2027`);
+      const zodiac = ZODIAC[year % 12];
+      const key = KEYWORDS[h % KEYWORDS.length];
+      const sm = 74 + (h % 25);
+      const sl = 72 + ((h >> 3) % 27);
+      const sw = 76 + ((h >> 5) % 23);
+      const lNum = (h % 9) + 1;
+      const lCol = COLORS[(h >> 2) % COLORS.length];
+      const lItem = ITEMS[(h >> 4) % ITEMS.length];
+
+      document.getElementById("rWho").textContent = `${name}님의 2027년 정미년 운세`;
+      document.getElementById("rKey").textContent = `[ ${key} ]`;
+      document.getElementById("rZodiac").textContent = `${year}년생 · ${zodiac}`;
+      document.getElementById("sMoney").textContent = `${sm}점`;
+      document.getElementById("sLove").textContent = `${sl}점`;
+      document.getElementById("sWork").textContent = `${sw}점`;
+      document.getElementById("tMain").textContent = MAIN_TXT[h % MAIN_TXT.length];
+      document.getElementById("tMoney").textContent = MONEY_TXT[(h >> 2) % MONEY_TXT.length];
+      document.getElementById("tLove").textContent = LOVE_TXT[(h >> 3) % LOVE_TXT.length];
+      document.getElementById("tWork").textContent = WORK_TXT[(h >> 4) % WORK_TXT.length];
+      document.getElementById("lNum").textContent = `${lNum}, ${(lNum + 7) % 10 + 1}`;
+      document.getElementById("lCol").textContent = lCol;
+      document.getElementById("lItem").textContent = lItem;
+
+      lastShare = `🔮 2027 신년 운세 결과 (${name}님 · ${zodiac})\n키워드: [${key}]\n💰 금전운 ${sm}점 · 💖 연애운 ${sl}점 · 🚀 일운 ${sw}점\n행운의 색: ${lCol} / 아이템: ${lItem}\n\n너도 2027 운세 뽑아봐 👉 ${location.href}`;
+      document.getElementById("resultPanel").style.display = "block";
+      document.getElementById("resultPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    document.getElementById("shareResultBtn").addEventListener("click", function() {
+      copyText(lastShare, this, "복사 완료! 단톡방에 붙여넣기 ✨");
+    });
+  </script>
+</body>
+</html>
