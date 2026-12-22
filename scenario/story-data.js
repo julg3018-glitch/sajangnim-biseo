@@ -20,7 +20,7 @@ STORY.constellations = {
     id: "night", name: "밤의 관찰자", glyph: "🌌", color: "#8ea2ff",
     tag: "냉정한 관찰",
     desc: "모든 것을 조용히 지켜보며, 감정에 휘둘리지 않는 냉정한 판단에 흥미를 느낀다.",
-    likes: "관찰 · 분석 · 지식 선택",
+    likes: "냉정한 판단 · 분석 · 지식",
     contract: {
       name: "냉정한 시선",
       desc: "통찰 +2. 모든 공격의 치명타 확률 +10%.",
@@ -32,7 +32,7 @@ STORY.constellations = {
     id: "judge", name: "불멸의 심판자", glyph: "🔥", color: "#ff7a4d",
     tag: "정면 돌파",
     desc: "불꽃과 함께 타오르는 심판. 물러서지 않고 정면에서 맞서는 자에게만 관심을 준다.",
-    likes: "정면 돌파 · 의리 · 희생",
+    likes: "정면 승부 · 의리 · 희생",
     contract: {
       name: "심판의 불꽃",
       desc: "근력 +2. 모든 공격 피해 +12%.",
