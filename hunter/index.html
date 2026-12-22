@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#05070E" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/app-icon.png" />
-  <title>그림자 각성 v12.0 — 소환 임팩트·시스템 각성 오프닝·멀티페이지 RPG</title>
+  <title>그림자 각성 v12.1 — 터치 수정·모바일 피팅·포켓몬식 타격감</title>
   <meta name="description" content="에픽 BGM, 주인공 vs 보스 실시간 공방, 7등급 21종 도감 뽑기, 확률표, 길드, 랭킹, 상점 데모, 6장 스토리까지 갖춘 방치형 헌터 RPG!" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -20,9 +20,15 @@
       --blue:#38BDF8; --purple:#A855F7; --gold:#FACC15; --gem:#67E8F9; --red:#FB7185; --green:#4ADE80;
       --text:#F8FAFC; --muted:#94A3B8;
     }
-    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-    body { margin:0; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); font-family:"Pretendard",system-ui,sans-serif; background:radial-gradient(circle at 50% 0%,#21144D 0%,#05070E 58%); color:var(--text); min-height:100vh; overflow-x:hidden; word-break:keep-all; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; overscroll-behavior:none; }
-    .app { max-width:520px; margin:0 auto; padding:8px 10px 84px; min-height:100vh; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+    html, body { width:100%; max-width:100vw; overflow-x:hidden; }
+    body { margin:0; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); font-family:"Pretendard",system-ui,sans-serif; background:radial-gradient(circle at 50% 0%,#21144D 0%,#05070E 58%); color:var(--text); min-height:100dvh; overflow-x:hidden; word-break:keep-all; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; overscroll-behavior:none; }
+    .app { max-width:100vw; width:100%; margin:0 auto; padding:6px 8px 82px; min-height:100dvh; }
+    @media (min-width:540px) { .app { max-width:520px; } }
+    .battle-log { background:rgba(14,19,34,0.92); border:1.5px solid rgba(56,189,248,0.45); border-radius:11px; padding:7px 10px; font-size:12px; font-weight:800; color:#F8FAFC; margin-bottom:8px; min-height:34px; display:flex; align-items:center; justify-content:center; text-align:center; }
+    @keyframes pokeBlink { 0%,40%,80%{filter:brightness(3.2) contrast(1.2);transform:translateX(10px)} 20%,60%{filter:brightness(0.4);transform:translateX(-8px)} 100%{filter:none;transform:translateX(0)} }
+    .fighter.hit img { animation:pokeBlink 0.28s linear!important; }
+    .fighter.hurt img { animation:pokeBlink 0.28s linear!important; }
     .rpg-page { display:none; animation:pageSlide 0.22s ease; }
     .rpg-page.active { display:block; }
     @keyframes pageSlide { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
@@ -255,6 +261,7 @@
         <button class="boss-btn" id="bossBtn" type="button">🔥 보스전</button>
       </div>
     </div>
+    <div class="battle-log" id="battleLog">⚔️ 전투 준비 완료! [일격]을 눌러 공격하세요!</div>
 
     <div class="skills">
       <button class="skill-btn" id="sk0" type="button">🗡️<b>그림자 난무</b><small>3연타 450%</small></button>
@@ -568,10 +575,13 @@
       const dmg=Math.floor(raw*(isCrit?2.1:1));
       curHp-=dmg;
       if(click||skill){
-        if(click){s.clicks++;beep(isCrit?560:290,0.05,"square",0.05);}
+        if(click){s.clicks++;beep(isCrit?560:290,0.05,"square",0.05);if(navigator.vibrate)navigator.vibrate(isCrit?35:15);}
         const h=document.getElementById("heroBox"),b=document.getElementById("bossBox"),a=document.getElementById("arena");
-        h.classList.add("lunge");b.classList.add("hit");a.classList.remove("shake");void a.offsetWidth;a.classList.add("shake");
-        setTimeout(()=>{h.classList.remove("lunge");b.classList.remove("hit");},95);
+        h.classList.add("lunge");b.classList.remove("hit");void b.offsetWidth;b.classList.add("hit");
+        a.classList.remove("shake");void a.offsetWidth;a.classList.add("shake");
+        setTimeout(()=>{h.classList.remove("lunge");b.classList.remove("hit");},280);
+        const bl=document.getElementById("battleLog");
+        if(bl) bl.textContent = isCrit ? `💥 급소에 맞았다!! 효과가 굉장했다! (-${dmg.toLocaleString()})` : `${s.nick||'헌터'}의 ${skill||'일격'}! (-${dmg.toLocaleString()})`;
         floatDmg("bossBox",(skill?skill+" ":"")+(isCrit?"CRIT! ":"")+"-"+dmg.toLocaleString(),isCrit?"#FACC15":"#F8FAFC");
       }
       if(curHp<=0) onKill();
