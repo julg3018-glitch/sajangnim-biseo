@@ -274,6 +274,7 @@
       <button class="btn-sm btn-gem" id="gmGemBtn" type="button">💎 마석 +99,999 충전</button>
       <button class="btn-sm btn-purple" id="gmGoldBtn" type="button">💰 골드 +999,999 충전</button>
       <button class="btn-sm" id="gmLvBtn" type="button">⚡ 레벨 +5 (+15 SP)</button>
+      <button class="btn-sm btn-gold" id="gmLv100Btn" type="button">🚀 레벨 +100 (+300 SP)!</button>
       <button class="btn-sm btn-red" id="gmUnlockStory" type="button">📖 스토리 전 26장 (1~1,000층) 해금</button>
       <button class="btn-sm" style="background:#334155;color:#fff;" onclick="closeModal('gmModal')">닫기</button>
     </div>
@@ -669,6 +670,7 @@
     document.getElementById("gmGemBtn").addEventListener("click",()=>{s.gems+=99999;toast("💎 +99,999!");save();renderTop();});
     document.getElementById("gmGoldBtn").addEventListener("click",()=>{s.gold+=999999;toast("💰 +999,999!");save();renderTop();});
     document.getElementById("gmLvBtn").addEventListener("click",()=>{s.lv+=5;s.sp+=15;curHeroHp=heroMaxHp();checkRankUp();toast("⚡ Lv +5!");save();renderTop();renderPanels();});
+    document.getElementById("gmLv100Btn").addEventListener("click",()=>{s.lv+=100;s.sp+=300;curHeroHp=heroMaxHp();checkRankUp();toast("🚀 Lv +100 (+300 SP)!");save();renderTop();renderPanels();});
     document.getElementById("gmUnlockStory").addEventListener("click",()=>{s.unlockedStory=STORY.length;toast("📖 전 26장 해금!");save();openStory(0);});
 
     const tap=()=>{if(bgmOn&&bgmEl.paused)bgmEl.play().catch(()=>{});heroAttack(atkDmg(),{click:true});};
