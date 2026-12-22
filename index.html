@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>사장님 비서 — 1인 사업자를 위한 AI 업무·정산·세무 대시보드</title>
+  <meta name="description" content="할 일, 매출·비용 정산, 마진·부가세 계산, 연간 세무 체크리스트까지 한 곳에서 끝내는 1인 사장님 전용 업무 비서 SaaS." />
+  <meta property="og:title" content="사장님 비서 — 1인 사업자 업무·정산·세무 대시보드" />
+  <meta property="og:description" content="복잡한 장부·세무·일정 관리를 하루 3분으로. 무료 체험하고 Pro 얼리버드 혜택을 받아보세요." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg: #F6F7FA;
+      --surface: #FFFFFF;
+      --fill: #F1F3F7;
+      --line: #E5E8EF;
+      --text: #111318;
+      --muted: #5F6673;
+      --faint: #8C93A0;
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
+      --primary-soft: #EFF6FF;
+      --dark: #0F172A;
+      --green: #059669;
+      --green-soft: #ECFDF5;
+      --red: #DC2626;
+      --red-soft: #FEF2F2;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+      --radius: 20px;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      word-break: keep-all;
+      line-height: 1.55;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(246, 247, 250, 0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(229, 232, 239, 0.7);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    .logo-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1E3A8A, #2563EB);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 16px;
+      border-radius: 10px;
+      background: var(--dark);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .nav-cta:hover { background: #1E293B; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 42px;
+      text-align: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(30px, 5vw, 52px);
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      margin: 0 auto 18px;
+      max-width: 780px;
+    }
+    .hero p {
+      font-size: clamp(15px, 2vw, 18px);
+      color: var(--muted);
+      max-width: 620px;
+      margin: 0 auto 28px;
+    }
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 13px 24px;
+      border-radius: 12px;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-light { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
+    .btn-light:hover { background: var(--fill); }
+    .hero-meta {
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--faint);
+    }
+
+    /* Sections */
+    section { padding: 48px 0; }
+    .section-head {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 30px;
+    }
+    .section-head h2 {
+      font-size: clamp(24px, 3.2vw, 34px);
+      letter-spacing: -0.025em;
+      margin: 0 0 10px;
+    }
+    .section-head p { color: var(--muted); margin: 0; font-size: 15px; }
+
+    /* Features */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .feat-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(229, 232, 239, 0.6);
+    }
+    .feat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      margin-bottom: 14px;
+    }
+    .feat-card h3 { font-size: 16px; margin: 0 0 6px; letter-spacing: -0.015em; }
+    .feat-card p { font-size: 13.5px; color: var(--muted); margin: 0; }
+
+    /* Live Demo App */
+    .app-shell {
+      background: var(--surface);
+      border-radius: 26px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .app-hero {
+      background: linear-gradient(125deg, #0F172A 0%, #1E3A8A 58%, #2563EB 100%);
+      color: #fff;
+      padding: 26px 28px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    .app-hero-k { font-size: 13px; opacity: 0.78; }
+    .app-hero-num { font-size: clamp(28px, 4vw, 38px); font-weight: 800; letter-spacing: -0.03em; margin: 4px 0 0; }
+    .app-hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .mini-stat {
+      background: rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .mini-stat span { display: block; font-size: 11px; opacity: 0.78; }
+    .mini-stat strong { display: block; font-size: 14px; margin-top: 2px; }
+
+    .app-body { padding: 22px 24px 26px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--fill);
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 100px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .form-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .input {
+      flex: 1;
+      min-width: 160px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+    .input:focus { border-color: var(--primary); background: #fff; }
+    .select-btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .select-btn.active { background: var(--dark); color: #fff; border-color: var(--dark); }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--fill);
+    }
+    .list-item:last-child { border-bottom: 0; }
+    .item-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .item-left input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+    .item-text.done { text-decoration: line-through; color: var(--faint); }
+    .item-sub { font-size: 12px; color: var(--muted); }
+    .del-btn {
+      border: 0;
+      background: transparent;
+      color: var(--faint);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+    .del-btn:hover { background: var(--red-soft); color: var(--red); }
+
+    .badge { font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-blue { background: var(--primary-soft); color: var(--primary); }
+
+    .calc-result {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      background: var(--primary-soft);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 8px;
+    }
+    .calc-result span { font-size: 12px; color: var(--muted); }
+    .calc-result strong { display: block; font-size: 20px; color: var(--primary); margin-top: 3px; }
+
+    /* Pricing */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+    .price-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 26px;
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
+    .price-card.featured {
+      border: 2px solid var(--primary);
+      position: relative;
+      transform: translateY(-4px);
+    }
+    .pop-tag {
+      position: absolute;
+      top: -12px;
+      left: 24px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+    .price-name { font-size: 16px; font-weight: 800; margin: 0 0 6px; }
+    .price-amt { font-size: 30px; font-weight: 800; letter-spacing: -0.025em; margin: 4px 0 6px; }
+    .price-amt span { font-size: 14px; font-weight: 500; color: var(--muted); }
+    .price-desc { font-size: 13.5px; color: var(--muted); margin: 0 0 18px; }
+    .price-list { list-style: none; padding: 0; margin: 0 0 22px; font-size: 13.5px; color: var(--text); }
+    .price-list li { padding: 6px 0; display: flex; gap: 8px; }
+
+    /* Waitlist */
+    .waitlist-box {
+      background: linear-gradient(135deg, #0F172A, #1E3A8A);
+      color: #fff;
+      border-radius: 26px;
+      padding: 40px 28px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+    }
+    .waitlist-box h2 { font-size: clamp(22px, 3vw, 32px); margin: 0 0 10px; letter-spacing: -0.025em; }
+    .waitlist-box p { opacity: 0.84; margin: 0 auto 24px; max-width: 540px; font-size: 15px; }
+    .waitlist-form {
+      max-width: 600px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr auto;
+      gap: 10px;
+    }
+    .waitlist-form input, .waitlist-form select {
+      border: 0;
+      border-radius: 12px;
+      padding: 13px 15px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .waitlist-msg {
+      margin-top: 14px;
+      font-size: 14px;
+      color: #BFDBFE;
+      min-height: 20px;
+    }
+    .waitlist-note {
+      margin-top: 8px;
+      font-size: 12px;
+      opacity: 0.65;
+    }
+
+    footer {
+      padding: 36px 0 48px;
+      text-align: center;
+      color: var(--faint);
+      font-size: 13px;
+    }
+
+    @media (max-width: 900px) {
+      .features-grid, .pricing-grid { grid-template-columns: 1fr 1fr; }
+      .app-hero { grid-template-columns: 1fr; }
+      .waitlist-form { grid-template-columns: 1fr; }
+      .price-card.featured { transform: none; }
+    }
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .features-grid, .pricing-grid, .calc-result { grid-template-columns: 1fr; }
+      .app-hero-stats { grid-template-columns: 1fr 1fr 1fr; }
+      .hero { padding-top: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="logo">
+        <span class="logo-badge">비</span>
+        <span>사장님 비서</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">기능</a>
+        <a href="#demo">무료 체험</a>
+        <a href="#pricing">요금제</a>
+        <a href="#waitlist">Pro 사전예약</a>
+      </nav>
+      <a href="#waitlist" class="nav-cta">얼리버드 신청</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <span class="pill">✨ 1인 사업자·크리에이터·프리랜서 전용</span>
+        <h1>혼자 하는 사업,<br />비서 한 명 둔 것처럼 가볍게</h1>
+        <p>매일 흩어지던 할 일, 매출·비용 정산, 마진·부가세 계산, 연간 세무 일정까지 브라우저 하나로 깔끔하게 끝내세요.</p>
+        <div class="hero-actions">
+          <a href="#demo" class="btn btn-primary">무료로 바로 써보기</a>
+          <a href="#pricing" class="btn btn-light">요금제 살펴보기</a>
+        </div>
+        <div class="hero-meta">가입 없이 브라우저에서 바로 체험 · 입력한 데이터는 내 기기에만 저장돼요</div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2>사장님이 진짜 매일 쓰는 4가지</h2>
+          <p>복잡한 ERP는 필요 없습니다. 하루 3분만 열면 사업 현황이 한눈에 정리돼요.</p>
+        </div>
+        <div class="features-grid">
+          <div class="feat-card">
+            <div class="feat-icon">✅</div>
+            <h3>오늘 업무 보드</h3>
+            <p>거래처 회신, 콘텐츠 발행, 영수증 정리까지 우선순위대로 체크하고 완료율을 확인하세요.</p>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon">💰</div>
+            <h3>실시간 매출·비용 정산</h3>
+            <p>입금과 지출을 기록하면 이번 달 순수익과 예상 부가세(10%)가 즉시 계산됩니다.</p>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon">🧮</div>
+            <h3>마진·부가세 계산기</h3>
+            <p>판매가와 원가·수수료만 넣으면 예상 마진, 마진율, 부가세를 1초 만에 뽑아드려요.</p>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon">🧾</div>
+            <h3>세무 캘린더 & 바로가기</h3>
+            <p>부가세·종합소득세·원천세 마감을 체크하고 홈택스·정부24·고용24로 바로 이동하세요.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo">
+      <div class="container">
+        <div class="section-head">
+          <h2>지금 바로 써보는 무료 워크스페이스</h2>
+          <p>아래 버튼과 입력칸을 직접 눌러보세요. 새로고침해도 내 브라우저에 그대로 남아 있어요.</p>
+        </div>
+
+        <div class="app-shell">
+          <div class="app-hero">
+            <div>
+              <div class="app-hero-k">이번 달 순수익 (매출 − 비용)</div>
+              <div class="app-hero-num" id="heroProfit">0원</div>
+            </div>
+            <div class="app-hero-stats">
+              <div class="mini-stat"><span>매출</span><strong id="heroRev">0원</strong></div>
+              <div class="mini-stat"><span>비용</span><strong id="heroExp">0원</strong></div>
+              <div class="mini-stat"><span>예상 부가세</span><strong id="heroVat">0원</strong></div>
+            </div>
+          </div>
+
+          <div class="app-body">
+            <div class="tabs">
+              <button class="tab-btn active" data-tab="tasks">오늘 할 일</button>
+              <button class="tab-btn" data-tab="ledger">매출·비용 정산</button>
+              <button class="tab-btn" data-tab="calc">마진·부가세 계산기</button>
+              <button class="tab-btn" data-tab="tax">세무 체크리스트</button>
+            </div>
+
+            <div class="panel active" id="panel-tasks">
+              <form class="form-row" id="taskForm">
+                <input class="input" id="taskInput" placeholder="예: 신규 고객 견적서 발송하기" />
+                <button class="btn btn-primary" type="submit">추가</button>
+              </form>
+              <div id="taskList"></div>
+            </div>
+
+            <div class="panel" id="panel-ledger">
+              <div class="form-row">
+                <button type="button" class="select-btn active" id="btnInc">매출 (+)</button>
+                <button type="button" class="select-btn" id="btnExp">비용 (−)</button>
+              </div>
+              <form class="form-row" id="ledgerForm">
+                <input class="input" id="ledgerMemo" placeholder="내역 (예: 디자인 외주, 광고비)" />
+                <input class="input" id="ledgerAmt" type="number" inputmode="numeric" placeholder="금액 (원)" />
+                <button class="btn btn-primary" type="submit">기록하기</button>
+              </form>
+              <div id="ledgerList"></div>
+            </div>
+
+            <div class="panel" id="panel-calc">
+              <div class="form-row">
+                <input class="input" id="calcPrice" type="number" inputmode="numeric" placeholder="판매가 (원) — 예: 50000" />
+                <input class="input" id="calcCost" type="number" inputmode="numeric" placeholder="원가·수수료 합계 (원) — 예: 22000" />
+              </div>
+              <div class="calc-result">
+                <div><span>예상 마진</span><strong id="cMargin">0원</strong></div>
+                <div><span>마진율</span><strong id="cRate">0%</strong></div>
+                <div><span>예상 부가세 (10%)</span><strong id="cVat">0원</strong></div>
+              </div>
+            </div>
+
+            <div class="panel" id="panel-tax">
+              <div id="taxList"></div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+                <a class="btn btn-light" href="https://www.hometax.go.kr" target="_blank" rel="noopener noreferrer">국세청 홈택스 ↗</a>
+                <a class="btn btn-light" href="https://www.gov.kr" target="_blank" rel="noopener noreferrer">정부24 ↗</a>
+                <a class="btn btn-light" href="https://www.work24.go.kr" target="_blank" rel="noopener noreferrer">고용24 ↗</a>
+                <a class="btn btn-light" href="https://www.kinfa.or.kr" target="_blank" rel="noopener noreferrer">서민금융진흥원 ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="container">
+        <div class="section-head">
+          <h2>심플하고 투명한 요금제</h2>
+          <p>지금은 무료 베타 기간입니다. Pro 출시 전 사전예약하시면 첫 달 무료 + 평생 얼리버드 혜택을 드려요.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <div class="price-card">
+            <div>
+              <h3 class="price-name">Free</h3>
+              <div class="price-amt">0원 <span>/ 평생 무료</span></div>
+              <p class="price-desc">1인 사업 시작 단계에 필요한 핵심 도구</p>
+              <ul class="price-list">
+                <li>✔ 오늘 할 일 보드</li>
+                <li>✔ 매출·비용 정산 (로컬 저장)</li>
+                <li>✔ 마진·부가세 간이 계산기</li>
+                <li>✔ 연간 세무 체크리스트</li>
+              </ul>
+            </div>
+            <a href="#demo" class="btn btn-light">지금 무료로 쓰기</a>
+          </div>
+
+          <div class="price-card featured">
+            <span class="pop-tag">사전예약 인기</span>
+            <div>
+              <h3 class="price-name">Pro</h3>
+              <div class="price-amt">9,900원 <span>/ 월 (출시 예정)</span></div>
+              <p class="price-desc">정식 오픈 시 클라우드 동기화·자동화 제공</p>
+              <ul class="price-list">
+                <li>✔ Free의 모든 기능 포함</li>
+                <li>✔ PC·모바일 실시간 클라우드 백업</li>
+                <li>✔ PDF 견적서·거래명세서 원클릭 발급</li>
+                <li>✔ 세무 마감 7일·1일 전 자동 알림</li>
+                <li>✔ 엑셀(CSV) 정산 리포트 내보내기</li>
+              </ul>
+            </div>
+            <a href="#waitlist" class="btn btn-primary">Pro 얼리버드 예약</a>
+          </div>
+
+          <div class="price-card">
+            <div>
+              <h3 class="price-name">Team</h3>
+              <div class="price-amt">맞춤 견적 <span>/ 소규모 팀</span></div>
+              <p class="price-desc">공동 작업·세무사 공유가 필요한 팀을 위해</p>
+              <ul class="price-list">
+                <li>✔ Pro의 모든 기능 포함</li>
+                <li>✔ 팀원 계정·권한 분리</li>
+                <li>✔ 거래처·프로젝트별 손익 대시보드</li>
+                <li>✔ 전용 온보딩·템플릿 세팅</li>
+              </ul>
+            </div>
+            <a href="#waitlist" class="btn btn-light">도입 문의하기</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="waitlist">
+      <div class="container">
+        <div class="waitlist-box">
+          <h2>Pro 정식 오픈 알림 받기</h2>
+          <p>사전예약만 해 두시면 결제는 진행되지 않으며, 정식 출시 시 첫 달 무료 쿠폰을 가장 먼저 보내드려요.</p>
+          <form class="waitlist-form" id="waitlistForm">
+            <input type="email" id="wlEmail" placeholder="이메일 주소 입력" required />
+            <select id="wlType">
+              <option value="크리에이터/블로그">크리에이터 · 블로그</option>
+              <option value="쇼핑몰/스토어">쇼핑몰 · 스마트스토어</option>
+              <option value="프리랜서/1인법인">프리랜서 · 1인 법인</option>
+              <option value="매장/소상공인">매장 · 소상공인</option>
+            </select>
+            <button type="submit" class="btn btn-primary">사전예약</button>
+          </form>
+          <div class="waitlist-msg" id="wlMsg"></div>
+          <div class="waitlist-note">※ 베타 기간 중 사전예약 신청 시 실제 카드 결제는 절대 발생하지 않습니다.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      © 2026 사장님 비서 · 공식 세무/법률 자문을 대체하지 않으며 참고용 대시보드로 제공됩니다.
+    </div>
+  </footer>
+
+  <script>
+    const KRW = n => Number(n || 0).toLocaleString("ko-KR") + "원";
+    const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+    const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + btn.dataset.tab));
+      });
+    });
+
+    // Tasks
+    let tasks = load("sb_tasks", [
+      { id: 1, text: "거래처 문의·견적 메일 확인하기", done: false },
+      { id: 2, text: "이번 주 매출·비용 영수증 정리하기", done: false },
+      { id: 3, text: "홈택스 사업용 카드 등록 여부 체크", done: true }
+    ]);
+    function renderTasks() {
+      const el = document.getElementById("taskList");
+      el.innerHTML = "";
+      tasks.forEach(t => {
+        const div = document.createElement("div");
+        div.className = "list-item";
+        div.innerHTML = `
+          <div class="item-left">
+            <input type="checkbox" ${t.done ? "checked" : ""} />
+            <span class="item-text ${t.done ? "done" : ""}"></span>
+          </div>
+          <button class="del-btn" type="button">삭제</button>`;
+        div.querySelector(".item-text").textContent = t.text;
+        div.querySelector("input").addEventListener("change", () => { t.done = !t.done; save("sb_tasks", tasks); renderTasks(); });
+        div.querySelector(".del-btn").addEventListener("click", () => { tasks = tasks.filter(x => x.id !== t.id); save("sb_tasks", tasks); renderTasks(); });
+        el.appendChild(div);
+      });
+    }
+    document.getElementById("taskForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const v = document.getElementById("taskInput").value.trim();
+      if (!v) return;
+      tasks.unshift({ id: Date.now(), text: v, done: false });
+      document.getElementById("taskInput").value = "";
+      save("sb_tasks", tasks);
+      renderTasks();
+    });
+
+    // Ledger
+    let ledgerType = "inc";
+    let ledger = load("sb_ledger", [
+      { id: 1, type: "inc", memo: "예시 매출 — 첫 프로젝트 정산", amount: 500000 },
+      { id: 2, type: "exp", memo: "예시 비용 — 도메인·툴 구독료", amount: 45000 }
+    ]);
+    document.getElementById("btnInc").addEventListener("click", () => {
+      ledgerType = "inc";
+      btnInc.classList.add("active");
+      btnExp.classList.remove("active");
+    });
+    document.getElementById("btnExp").addEventListener("click", () => {
+      ledgerType = "exp";
+      btnExp.classList.add("active");
+      btnInc.classList.remove("active");
+    });
+    function renderLedger() {
+      let rev = 0, exp = 0;
+      const el = document.getElementById("ledgerList");
+      el.innerHTML = "";
+      ledger.forEach(it => {
+        if (it.type === "inc") rev += it.amount; else exp += it.amount;
+        const div = document.createElement("div");
+        div.className = "list-item";
+        div.innerHTML = `
+          <div><div class="item-text"></div><div class="item-sub">${it.type === "inc" ? "매출" : "비용"}</div></div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <strong style="color:${it.type === "inc" ? "var(--primary)" : "var(--red)"}">${it.type === "inc" ? "+" : "−"}${KRW(it.amount)}</strong>
+            <button class="del-btn" type="button">삭제</button>
+          </div>`;
+        div.querySelector(".item-text").textContent = it.memo;
+        div.querySelector(".del-btn").addEventListener("click", () => { ledger = ledger.filter(x => x.id !== it.id); save("sb_ledger", ledger); renderLedger(); });
+        el.appendChild(div);
+      });
+      const profit = rev - exp;
+      document.getElementById("heroProfit").textContent = KRW(profit);
+      document.getElementById("heroRev").textContent = KRW(rev);
+      document.getElementById("heroExp").textContent = KRW(exp);
+      document.getElementById("heroVat").textContent = KRW(Math.max(0, Math.round(profit * 0.1)));
+    }
+    document.getElementById("ledgerForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const memo = document.getElementById("ledgerMemo").value.trim();
+      const amount = Math.round(Number(document.getElementById("ledgerAmt").value));
+      if (!memo || !amount || amount <= 0) return;
+      ledger.unshift({ id: Date.now(), type: ledgerType, memo, amount });
+      document.getElementById("ledgerMemo").value = "";
+      document.getElementById("ledgerAmt").value = "";
+      save("sb_ledger", ledger);
+      renderLedger();
+    });
+
+    // Margin calculator
+    function runCalc() {
+      const p = Number(document.getElementById("calcPrice").value || 0);
+      const c = Number(document.getElementById("calcCost").value || 0);
+      const m = p - c;
+      document.getElementById("cMargin").textContent = KRW(m);
+      document.getElementById("cRate").textContent = (p > 0 ? Math.round((m / p) * 1000) / 10 : 0) + "%";
+      document.getElementById("cVat").textContent = KRW(Math.max(0, Math.round(p * 0.1)));
+    }
+    document.getElementById("calcPrice").addEventListener("input", runCalc);
+    document.getElementById("calcCost").addEventListener("input", runCalc);
+
+    // Tax list
+    const taxItems = [
+      { id: "x1", t: "매월 10일 · 원천세 신고·납부 확인", b: "매월", cls: "badge-blue" },
+      { id: "x2", t: "1월 25일 · 부가가치세 2기 확정신고", b: "1월 필수", cls: "badge-red" },
+      { id: "x3", t: "5월 31일 · 종합소득세 확정신고", b: "5월 필수", cls: "badge-red" },
+      { id: "x4", t: "7월 25일 · 부가가치세 1기 확정신고", b: "7월 필수", cls: "badge-amber" },
+      { id: "x5", t: "홈택스 사업용 신용카드 등록 확인", b: "상시", cls: "badge-green" }
+    ];
+    let taxDone = load("sb_tax", {});
+    function renderTax() {
+      const el = document.getElementById("taxList");
+      el.innerHTML = "";
+      taxItems.forEach(x => {
+        const div = document.createElement("div");
+        div.className = "list-item";
+        div.innerHTML = `
+          <div class="item-left">
+            <input type="checkbox" ${taxDone[x.id] ? "checked" : ""} />
+            <span class="item-text ${taxDone[x.id] ? "done" : ""}">${x.t}</span>
+          </div>
+          <span class="badge ${x.cls}">${x.b}</span>`;
+        div.querySelector("input").addEventListener("change", () => { taxDone[x.id] = !taxDone[x.id]; save("sb_tax", taxDone); renderTax(); });
+        el.appendChild(div);
+      });
+    }
+
+    // Waitlist (local confirmation — connect Formspree/Google Form endpoint when ready)
+    document.getElementById("waitlistForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const email = document.getElementById("wlEmail").value.trim();
+      const type = document.getElementById("wlType").value;
+      if (!email) return;
+      const list = load("sb_waitlist", []);
+      list.push({ email, type, at: new Date().toISOString() });
+      save("sb_waitlist", list);
+      document.getElementById("wlMsg").textContent = `사전예약 접수 완료! (${email} · ${type}) — 정식 오픈 시 가장 먼저 안내드릴게요.`;
+      document.getElementById("wlEmail").value = "";
+    });
+
+    renderTasks();
+    renderLedger();
+    renderTax();
+  </script>
+</body>
+</html>
