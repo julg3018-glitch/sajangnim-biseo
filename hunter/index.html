@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>그림자 각성 v9.1 — 랭킹1위 금색닉·4대 직업·콘솔 VFX 엔진</title>
+  <title>그림자 각성 v10.0 — 오프닝 인트로·10등급·케미 시너지·모바일 RPG</title>
   <meta name="description" content="에픽 BGM, 주인공 vs 보스 실시간 공방, 7등급 21종 도감 뽑기, 확률표, 길드, 랭킹, 상점 데모, 6장 스토리까지 갖춘 방치형 헌터 RPG!" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -137,6 +137,23 @@
     .rankup-banner.show { display:flex; animation:popIn 0.35s ease; }
     @keyframes popIn { from{opacity:0;transform:scale(0.8)} to{opacity:1;transform:scale(1)} }
 
+    .g-태초 { color:#22D3EE; text-shadow:0 0 8px rgba(34,211,238,0.8); }
+    .g-절대자 { color:#F43F5E; text-shadow:0 0 10px rgba(244,63,94,0.9); }
+    .g-창세신 { background:linear-gradient(90deg,#FACC15,#FB7185,#C084FC,#38BDF8); -webkit-background-clip:text; color:transparent; font-weight:900; }
+    .b-태초 { border-color:#22D3EE!important; box-shadow:0 0 10px rgba(34,211,238,0.45); }
+    .b-절대자 { border-color:#F43F5E!important; box-shadow:0 0 12px rgba(244,63,94,0.55); }
+    .b-창세신 { border-color:#FACC15!important; box-shadow:0 0 16px rgba(250,204,21,0.7); animation:rainbowGlow 1.6s linear infinite alternate; }
+    @keyframes rainbowGlow { from{border-color:#FACC15} 50%{border-color:#FB7185} to{border-color:#38BDF8} }
+    @keyframes heroIdle { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+    .fighter.hero img { animation:heroIdle 2.2s ease-in-out infinite; }
+    .fighter.boss img { animation:heroIdle 2.8s ease-in-out infinite reverse; }
+    .intro-screen { position:fixed; inset:0; z-index:120; background:radial-gradient(circle at 50% 42%,#24124D 0%,#05070E 78%); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center; transition:opacity 0.55s ease; }
+    .intro-screen.hide { opacity:0; pointer-events:none; }
+    .intro-logo { font-size:48px; animation:pulseGlow 1.5s ease-in-out infinite alternate; margin-bottom:10px; }
+    .intro-title { font-size:36px; font-weight:900; letter-spacing:0.08em; background:linear-gradient(90deg,#38BDF8,#fff,#A855F7,#FACC15); -webkit-background-clip:text; color:transparent; margin:0; text-shadow:0 0 32px rgba(168,85,247,0.45); }
+    .intro-line { width:180px; height:2px; background:linear-gradient(90deg,transparent,#38BDF8,#A855F7,transparent); margin:12px 0; }
+    .intro-btn { margin-top:24px; padding:14px 36px; border:0; border-radius:999px; font-family:inherit; font-size:15px; font-weight:900; color:#0B0F1A; background:linear-gradient(90deg,#FACC15,#38BDF8); cursor:pointer; box-shadow:0 0 28px rgba(56,189,248,0.55); animation:pulseGlow 1.3s ease-in-out infinite alternate; }
+    .chem-box { background:linear-gradient(135deg,rgba(168,85,247,0.16),rgba(56,189,248,0.12)); border:1px solid rgba(192,132,252,0.5); border-radius:12px; padding:8px 10px; margin-bottom:8px; font-size:11.5px; }
     .skill-cutin { display:none; position:fixed; inset:0; z-index:80; pointer-events:none; align-items:center; justify-content:center; background:rgba(5,7,14,0.45); }
     .skill-cutin.show { display:flex; animation:cutFade 0.65s ease forwards; }
     .cut-strip { width:100%; padding:18px 20px; background:linear-gradient(90deg,transparent,rgba(56,189,248,0.9),rgba(168,85,247,0.95),transparent); transform:skewY(-4deg); text-align:center; box-shadow:0 0 40px rgba(168,85,247,0.85); animation:cutSlide 0.55s cubic-bezier(.16,1,.3,1); }
@@ -238,6 +255,16 @@
     <div class="foot">그림자 각성 v5.0 · 오리지널 IP · 상점/랭킹은 데모(실제 결제·서버 저장 없음) · <a href="../" style="color:var(--blue);">허브로</a></div>
   </div>
 
+  <!-- Opening Cinematic Intro Splash -->
+  <div class="intro-screen" id="introScreen">
+    <div class="intro-logo">⚔️</div>
+    <h1 class="intro-title">그림자 각성</h1>
+    <div class="intro-line"></div>
+    <div style="font-size:13px;color:#CBD5E1;font-weight:700;">E급 밑바닥에서 창세신까지 · v10.0</div>
+    <div style="font-size:11px;color:#94A3B8;margin-top:6px;">10등급 가챠 · 케미 시너지 · 26장 대하 스토리 · AI 헌터 마을</div>
+    <button class="intro-btn" id="startGameBtn" type="button">▶ 터치하여 각성하기</button>
+  </div>
+
   <!-- Job Modal -->
   <div class="modal-bg" id="jobModal"><div class="modal" style="max-width:360px;">
     <h3 style="margin:0 0 8px;">🎭 헌터 직업 선택</h3>
@@ -318,46 +345,56 @@
     const AC = window.AudioContext || window.webkitAudioContext;
     function beep(f,d=0.06,type="triangle",v=0.07){ if(!sndOn||!AC)return; try{ if(!actx)actx=new AC(); const o=actx.createOscillator(),g=actx.createGain(); o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch{} }
 
-    // ---- 7-Tier 21-Item Gacha Pools + Explicit Rates ----
+    // ---- 10-Tier 30-Item Gacha Pools + Dynamic Probabilities ----
     const RATES = [
-      {grade:"일반",rate:44}, {grade:"희귀",rate:27}, {grade:"영웅",rate:15},
-      {grade:"전설",rate:8}, {grade:"신화",rate:4}, {grade:"초월",rate:1.6}, {grade:"군주",rate:0.4}
+      {grade:"일반",rate:42}, {grade:"희귀",rate:25}, {grade:"영웅",rate:14},
+      {grade:"전설",rate:8.5}, {grade:"신화",rate:4.8}, {grade:"초월",rate:2.7},
+      {grade:"군주",rate:1.6}, {grade:"태초",rate:0.85}, {grade:"절대자",rate:0.42}, {grade:"창세신",rate:0.13}
     ];
     const BANNERS = {
       weapon: {
-        label:"⚔️ 무기", img:"assets/icon-weapon.jpg", desc:"공격력(%) 영구 증가",
+        label:"⚔️ 무기", img:"assets/icon-weapon.jpg", desc:"공격력(%) 영구 폭발 증가",
         pool:[
-          {id:"w1",grade:"일반",rate:44,name:"낡은 철단검",bonus:0.15},
-          {id:"w2",grade:"희귀",rate:27,name:"은빛 송곳니",bonus:0.45},
-          {id:"w3",grade:"영웅",rate:15,name:"흑요석 쌍검",bonus:1.1},
-          {id:"w4",grade:"전설",rate:8,name:"군주의 뇌전도",bonus:2.5},
-          {id:"w5",grade:"신화",rate:4,name:"심연 절단자",bonus:5.5},
-          {id:"w6",grade:"초월",rate:1.6,name:"성좌 파멸검",bonus:12.0},
-          {id:"w7",grade:"군주",rate:0.4,name:"태초의 그림자 황검",bonus:28.0}
+          {id:"w1",grade:"일반",rate:42,name:"낡은 철단검",bonus:0.15},
+          {id:"w2",grade:"희귀",rate:25,name:"은빛 송곳니",bonus:0.45},
+          {id:"w3",grade:"영웅",rate:14,name:"흑요석 쌍검",bonus:1.1},
+          {id:"w4",grade:"전설",rate:8.5,name:"군주의 뇌전도",bonus:2.5},
+          {id:"w5",grade:"신화",rate:4.8,name:"심연 절단자",bonus:5.5},
+          {id:"w6",grade:"초월",rate:2.7,name:"성좌 파멸검",bonus:12.0},
+          {id:"w7",grade:"군주",rate:1.6,name:"태초의 그림자 황검",bonus:28.0},
+          {id:"w8",grade:"태초",rate:0.85,name:"시원(始原)의 쌍극검",bonus:65.0},
+          {id:"w9",grade:"절대자",rate:0.42,name:"절대자 파멸대검",bonus:145.0},
+          {id:"w10",grade:"창세신",rate:0.13,name:"창세신의 빛과 어둠",bonus:350.0}
         ]
       },
       acc: {
         label:"💍 장신구", img:"assets/icon-accessory.jpg", desc:"골드 + 최대 HP + 치명타!",
         pool:[
-          {id:"a1",grade:"일반",rate:44,name:"청동 수호 반지",bonus:0.15},
-          {id:"a2",grade:"희귀",rate:27,name:"사파이어 목걸이",bonus:0.4},
-          {id:"a3",grade:"영웅",rate:15,name:"황혼의 귀걸이",bonus:0.95},
-          {id:"a4",grade:"전설",rate:8,name:"천공의 아뮬렛",bonus:2.2},
-          {id:"a5",grade:"신화",rate:4,name:"불멸의 왕관 반지",bonus:4.8},
-          {id:"a6",grade:"초월",rate:1.6,name:"차원 수호 성배",bonus:10.5},
-          {id:"a7",grade:"군주",rate:0.4,name:"영원한 군주의 인장",bonus:24.0}
+          {id:"a1",grade:"일반",rate:42,name:"청동 수호 반지",bonus:0.15},
+          {id:"a2",grade:"희귀",rate:25,name:"사파이어 목걸이",bonus:0.4},
+          {id:"a3",grade:"영웅",rate:14,name:"황혼의 귀걸이",bonus:0.95},
+          {id:"a4",grade:"전설",rate:8.5,name:"천공의 아뮬렛",bonus:2.2},
+          {id:"a5",grade:"신화",rate:4.8,name:"불멸의 왕관 반지",bonus:4.8},
+          {id:"a6",grade:"초월",rate:2.7,name:"차원 수호 성배",bonus:10.5},
+          {id:"a7",grade:"군주",rate:1.6,name:"영원한 군주의 인장",bonus:24.0},
+          {id:"a8",grade:"태초",rate:0.85,name:"태초의 별빛 귀걸이",bonus:55.0},
+          {id:"a9",grade:"절대자",rate:0.42,name:"절대자의 시공 반지",bonus:125.0},
+          {id:"a10",grade:"창세신",rate:0.13,name:"창세신의 영원 왕관",bonus:300.0}
         ]
       },
       comp: {
         label:"🌑 동료", img:"assets/icon-companion.jpg", desc:"그림자 군단 DPS 폭발!",
         pool:[
-          {id:"c1",grade:"일반",rate:44,name:"어둠 정찰병",bonus:0.2},
-          {id:"c2",grade:"희귀",rate:27,name:"강철 기사",bonus:0.55},
-          {id:"c3",grade:"영웅",rate:15,name:"심연 술사",bonus:1.3},
-          {id:"c4",grade:"전설",rate:8,name:"대장군 베르",bonus:3.2},
-          {id:"c5",grade:"신화",rate:4,name:"흑염룡 카르",bonus:6.8},
-          {id:"c6",grade:"초월",rate:1.6,name:"성좌의 그림자 왕",bonus:15.0},
-          {id:"c7",grade:"군주",rate:0.4,name:"최강의 이그리드",bonus:35.0}
+          {id:"c1",grade:"일반",rate:42,name:"어둠 정찰병",bonus:0.2},
+          {id:"c2",grade:"희귀",rate:25,name:"강철 기사",bonus:0.55},
+          {id:"c3",grade:"영웅",rate:14,name:"심연 술사",bonus:1.3},
+          {id:"c4",grade:"전설",rate:8.5,name:"대장군 베르",bonus:3.2},
+          {id:"c5",grade:"신화",rate:4.8,name:"흑염룡 카르",bonus:6.8},
+          {id:"c6",grade:"초월",rate:2.7,name:"성좌의 그림자 왕",bonus:15.0},
+          {id:"c7",grade:"군주",rate:1.6,name:"최강의 이그리드",bonus:35.0},
+          {id:"c8",grade:"태초",rate:0.85,name:"태초의 집행자",bonus:80.0},
+          {id:"c9",grade:"절대자",rate:0.42,name:"절대자 여제 세라",bonus:180.0},
+          {id:"c10",grade:"창세신",rate:0.13,name:"창세의 그림자 신",bonus:420.0}
         ]
       }
     };
@@ -444,7 +481,16 @@
     const getJob=()=>JOBS[s.job]||JOBS.assassin;
     const heroMaxHp=()=>Math.floor((110+s.vit*35+s.lv*18)*(1+getAB()*0.6)*getJob().hp);
     const awakenMult=()=>1+(s.wAwaken||0)*0.65;
-    const atkDmg=()=>Math.floor((12+s.str*7+s.weapon*11)*(1+s.lv*0.08)*(1+s.prestige)*(1+getWB())*guildMult()*awakenMult()*getJob().atk);
+    const getSynergies=()=>{
+      const list=[]; let mult=1;
+      const w=s.eq.weapon, a=s.eq.acc, c=s.eq.comp;
+      if(w&&a&&c){list.push("🔥 풀장비 공명 (+40%)");mult*=1.4;}
+      if(w&&c&&w.grade===c.grade){list.push(`✨ [${w.grade}] 세트 케미 (+60%)`);mult*=1.6;}
+      if((s.job==="assassin"||s.job==="mage")&&c&&["군주","태초","절대자","창세신"].includes(c.grade)){list.push("👑 군주 케미 (+100%)");mult*=2.0;}
+      if(w?.grade==="창세신"||a?.grade==="창세신"||c?.grade==="창세신"){list.push("🌌 창세의 각성 (+250%)");mult*=3.5;}
+      return {list,mult};
+    };
+    const atkDmg=()=>Math.floor((12+s.str*7+s.weapon*11)*(1+s.lv*0.08)*(1+s.prestige)*(1+getWB())*guildMult()*awakenMult()*getJob().atk*getSynergies().mult);
     const critChance=()=>Math.min(90,8+s.luk*3.5+getAB()*5+getJob().crit);
     const autoDps=()=>Math.floor((s.shadows.wolf*9+s.shadows.knight*32+s.shadows.mage*110+s.shadows.dragon*400)*(1+s.agi*0.14)*(1+getCB())*(1+s.prestige)*guildMult()*(buffTimer>0?3:1)*getJob().dps);
     const myPower=()=>Math.floor(atkDmg()*4 + autoDps()*3 + heroMaxHp()*0.5);
@@ -520,20 +566,24 @@
     document.getElementById("storyBtn").addEventListener("click",()=>openStory(Math.max(0,s.unlockedStory-1)));
     document.getElementById("stNextBtn").addEventListener("click",()=>{if(curStoryIdx+1<s.unlockedStory)openStory(curStoryIdx+1);else closeModal("storyModal");});
 
-    // Dynamic summon probabilities scaled by Summon Lv.1~10!
+    // Dynamic 10-tier summon probabilities scaled by Summon Lv.1~10!
     function getDynamicRates() {
       const lv = Math.min(10, s.summonLv || 1);
       const boost = lv - 1;
-      const g = Math.max(0.4, +(0.4 + boost * 0.45).toFixed(2));
-      const ch = Math.max(1.6, +(1.6 + boost * 1.1).toFixed(2));
-      const my = +(4 + boost * 1.6).toFixed(1);
-      const le = +(8 + boost * 2.1).toFixed(1);
-      const ep = +(15 + boost * 1.4).toFixed(1);
-      const ra = Math.max(10, +(27 - boost * 1.4).toFixed(1));
-      const co = Math.max(4, +(100 - (g+ch+my+le+ep+ra)).toFixed(2));
+      const cs = +(0.13 + boost * 0.25).toFixed(2);
+      const ab = +(0.42 + boost * 0.45).toFixed(2);
+      const pr = +(0.85 + boost * 0.72).toFixed(2);
+      const g  = +(1.6 + boost * 0.95).toFixed(2);
+      const ch = +(2.7 + boost * 1.1).toFixed(2);
+      const my = +(4.8 + boost * 1.2).toFixed(1);
+      const le = +(8.5 + boost * 1.1).toFixed(1);
+      const ep = +(14 + boost * 0.5).toFixed(1);
+      const ra = Math.max(6, +(25 - boost * 1.8).toFixed(1));
+      const co = Math.max(2, +(100 - (cs+ab+pr+g+ch+my+le+ep+ra)).toFixed(2));
       return [
         {grade:"일반",rate:co},{grade:"희귀",rate:ra},{grade:"영웅",rate:ep},
-        {grade:"전설",rate:le},{grade:"신화",rate:my},{grade:"초월",rate:ch},{grade:"군주",rate:g}
+        {grade:"전설",rate:le},{grade:"신화",rate:my},{grade:"초월",rate:ch},
+        {grade:"군주",rate:g},{grade:"태초",rate:pr},{grade:"절대자",rate:ab},{grade:"창세신",rate:cs}
       ];
     }
     const summonNeed = () => (s.summonLv || 1) * 12;
@@ -556,7 +606,7 @@
       }
       s.owned[pick.id]=(s.owned[pick.id]||0)+1;
       if(!s.eq[k]||pick.bonus>s.eq[k].bonus) s.eq[k]=pick;
-      if(["초월","군주"].includes(pick.grade)) villageSay("시스템", `🔥 누가 방금 [${pick.grade}] ${pick.name} 뽑았어!!`);
+      if(["초월","군주","태초","절대자","창세신"].includes(pick.grade)) villageSay("시스템", `🌌 누가 방금 [${pick.grade}] ${pick.name} 뽑았어!! 서버 난리 남ㄷㄷ`);
       return pick;
     }
     window.doPull=(cnt)=>{
@@ -569,7 +619,7 @@
       if (cnt <= 10) {
         res.forEach((it,idx)=>{const d=document.createElement("div");d.className=`pull-card b-${it.grade}`;d.style.animationDelay=`${idx*0.04}s`;d.innerHTML=`<b class="g-${it.grade}">[${it.grade}]</b><div style="font-weight:800;margin:2px 0;">${it.name}</div><small style="color:var(--muted);">+${Math.round(it.bonus*100)}%</small>`;grid.appendChild(d);});
       } else {
-        const order={"군주":0,"초월":1,"신화":2,"전설":3,"영웅":4,"희귀":5,"일반":6};
+        const order={"창세신":0,"절대자":1,"태초":2,"군주":3,"초월":4,"신화":5,"전설":6,"영웅":7,"희귀":8,"일반":9};
         const map={}; res.forEach(it=>{map[it.id]=map[it.id]||{it,n:0};map[it.id].n++;});
         Object.values(map).sort((a,b)=>order[a.it.grade]-order[b.it.grade]).forEach((g,idx)=>{
           const d=document.createElement("div");d.className=`pull-card b-${g.it.grade}`;d.style.animationDelay=`${idx*0.05}s`;
@@ -622,7 +672,8 @@
     function renderPanels(){
       // Equip
       const slot=(k,lbl,img)=>{const eq=s.eq[k];return `<div class="slot-card ${eq?'b-'+eq.grade:''}" onclick="goTab('gacha','${k}')"><img src="${img}" alt="${lbl}"/><b class="${eq?'g-'+eq.grade:''}">${eq?eq.name:'미장착'}</b><small>${lbl} ${eq?'+'+Math.round(eq.bonus*100)+'%':'뽑으러 가기'}</small></div>`;};
-      document.getElementById("p-equip").innerHTML=`
+      const syn=getSynergies();
+      document.getElementById("p-equip").innerHTML=`<div class="chem-box"><b>⚡ 활성 케미(시너지) · 총 ×${syn.mult.toFixed(1)}</b><div style="margin-top:3px;color:#E2E8F0;">${syn.list.length?syn.list.join(" · "):"무기·장신구·동료를 모두 장착하면 케미가 발동됩니다!"}</div></div>`+`
         <div class="equip-hero-card"><img src="assets/hero-hunter.jpg" alt="주인공"/><div style="flex:1;"><b style="font-size:14.5px;">${getRank()} 각성 헌터</b><small style="display:block;color:var(--gold);margin-top:2px;">종합 전투력 ${myPower().toLocaleString()}</small><small style="display:block;color:var(--muted);margin-top:2px;">ATK ${atkDmg().toLocaleString()} · HP ${heroMaxHp().toLocaleString()} · DPS ${autoDps().toLocaleString()}</small></div></div>
         <div class="slot-grid">${slot('weapon','무기','assets/icon-weapon.jpg')}${slot('acc','장신구','assets/icon-accessory.jpg')}${slot('comp','동료','assets/icon-companion.jpg')}</div>
         <div style="font-size:11px;color:var(--muted);text-align:center;">총 도감 수집: <b>${Object.keys(s.owned).length} / 21종</b> · 터치해 교체 가능</div>`;
@@ -819,6 +870,15 @@
       requestAnimationFrame(fxLoop);
     })();
     document.getElementById("arena").addEventListener("click",(e)=>{const rect=e.currentTarget.getBoundingClientRect();spawnBurst(e.clientX-rect.left,e.clientY-rect.top,16,"#38BDF8");});
+
+    // Opening Cinematic Intro button + Auto-start Anime BGM!
+    document.getElementById("startGameBtn").addEventListener("click",()=>{
+      document.getElementById("introScreen").classList.add("hide");
+      const a=document.getElementById("bgmAudio");
+      if(a&&a.paused){a.volume=0.35;a.play().then(()=>{document.getElementById("bgmBtn").textContent="⏸ BGM";}).catch(()=>{});}
+      playCutin("⚔️ 그림자 각성 시작!!");
+      beep(880,0.22);
+    });
 
     let tick=0;
     setInterval(()=>{
