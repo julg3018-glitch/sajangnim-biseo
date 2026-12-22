@@ -614,8 +614,9 @@ a { color: inherit; }
 .mini-badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--fill); }
 
 /* ---------- Reference / score / glossary ---------- */
-.ref-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 14px; align-items: start; margin-bottom: 14px; }
-.ref-card { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 20px 18px 18px; }
+.ref-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); gap: 14px; align-items: start; margin-bottom: 14px; }
+.ref-card { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 20px 18px 18px; min-width: 0; }
+.pos-card, .quiz-mode-card, .quiz-card, .result-card, .tip-banner { min-width: 0; }
 .ref-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
 .ref-head h3 { margin: 0; font-size: 20px; font-weight: 900; letter-spacing: -0.03em; }
 .ref-badge { font-size: 10.5px; font-weight: 800; color: var(--muted); background: var(--fill); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; letter-spacing: 0.02em; }
@@ -706,7 +707,7 @@ a { color: inherit; }
   .flow { grid-template-columns: repeat(3, 1fr); gap: 14px; }
   .flow-step:nth-child(3)::after { content: none; }
   .pos-grid { grid-template-columns: 1fr; }
-  .ref-grid { grid-template-columns: 1fr; }
+  .ref-grid { grid-template-columns: minmax(0, 1fr); }
   .quiz-modes { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
