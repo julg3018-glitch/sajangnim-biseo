@@ -311,7 +311,7 @@ STORY.routeMap = [
 /* ============================================================
    v2.0 — 동료 일러스트 대화·파티·GM·퀘스트·성좌 라이브 피드 확장 데이터
    ============================================================ */
-STORY.meta.version = "2.0.1";
+STORY.meta.version = "2.0.2";
 
 /* ── v2.0 대사 화자 프로필 (대화 버블 초상화·이름표·역할 컬러) ── */
 STORY.speakers = {
@@ -787,3 +787,9 @@ STORY.dialogueSpeakers = {
   "저는 여기서 각본을 계속 읽는 대신… 다른 이야기를 쓰러 갑니다. 우리가, 살아 있는 시간을요.": "han",
   "이제는… 첫 번째가 되어도 됩니까?": "hyunwoo",
 };
+
+/* v2.0 적 일러스트 세로 구도 크롭 위치 (전투 스테이지 16:6 와이드 뷰) */
+STORY.enemies.e_hound.pos = "50% 55%";
+STORY.enemies.e_priest.pos = "50% 70%";
+STORY.enemies.e_executor.pos = "50% 45%";
+STORY.enemies.e_jester.pos = "50% 32%";

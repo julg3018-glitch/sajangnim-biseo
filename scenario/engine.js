@@ -955,6 +955,7 @@
     $("#cb-enemy-title").textContent = def.title || "";
     $("#cb-enemy-img").src = def.img;
     $("#cb-enemy-img").alt = def.name;
+    $("#cb-enemy-img").style.objectPosition = def.pos || "center 26%";
     $("#cb-log").innerHTML = "";
     $("#cb-floaters").innerHTML = "";
     const cbf = $("#cb-live-feed"); if (cbf) cbf.innerHTML = "";

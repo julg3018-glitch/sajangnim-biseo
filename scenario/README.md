@@ -5,7 +5,7 @@
 - **라이브 주소**: https://julg3018-glitch.github.io/sajangnim-biseo/scenario/
 - **390×844 미리보기(개발용)**: https://julg3018-glitch.github.io/sajangnim-biseo/scenario/preview-390.html
 - **형식**: 모바일 퍼스트 웹 게임 + PWA (홈 화면에 추가하면 앱처럼 전체 화면 실행)
-- **버전**: v2.0.1 (동료 일러스트 대화·파티·GM 모드·RPG 개편)
+- **버전**: v2.0.2 (동료 일러스트 대화·파티·GM 모드·RPG 개편)
 - **분량**: 5막 · 42개 스토리 장면 · 7개 엔딩 · 전투 6종 · 성좌 4 · 동료 4 · 스킬 7 · 아이템 3 + 특수 유물 7
 - **기술 스택**: 순수 HTML/CSS/JS (프레임워크 없음), `localStorage` 자동 저장
 
@@ -61,6 +61,6 @@ scenario/
 ## 개발 메모
 
 - 브라우저 콘솔에서 `validateStory()`를 실행하면 장면 그래프(모든 next/전투/엔딩 참조, 조건 없는 선택지, 도달 가능한 엔딩)를 정적 검증합니다.
-- 스토리 수정 후에는 `index.html`의 `?v=` 버전 쿼리를 올려 캐시를 무효화하세요. (현재 v2.0.1, `sw.js` 캐시 `last-reader-v2.0.1`)
+- 스토리 수정 후에는 `index.html`의 `?v=` 버전 쿼리를 올려 캐시를 무효화하세요. (현재 v2.0.2, `sw.js` 캐시 `last-reader-v2.0.2`)
 - 저장 데이터: `localStorage`의 `lr_save_v2`(진행), `lr_archive_v2`(엔딩 도감·회차), `lr_prefs_v1`(BGM·GM 프리패스 설정).
 - v2.0 대사 버블: `STORY.dialogueSpeakers[“대사”] → STORY.speakers 키`. 새 대사를 추가하면 `story-data.js`의 `dialogueSpeakers`에 화자를 등록하세요. `validateStory()`가 `dialogueQuotes / dialogueMapped / dialogueUnmapped`를 함께 돌려줍니다.
