@@ -122,7 +122,19 @@
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   function openModal(id) { const m = $("#" + id); if (m) m.classList.remove("hidden"); }
-  function closeModal(id) { const m = $("#" + id); if (m) m.classList.add("hidden"); }
+  function closeModal(id) {
+    const m = $("#" + id); if (m) m.classList.add("hidden");
+    if (id === "modal-shop") refreshChoicesAfterChange();
+  }
+  // 상점에서 스탯을 바꾼 뒤, 현재 장면의 잠금/해금 표시를 즉시 갱신한다.
+  function refreshChoicesAfterChange() {
+    if (!st || combat) return;
+    if (!$("#screen-game").classList.contains("active")) return;
+    if (!$("#btn-continue-result").classList.contains("hidden")) return; // 결과 패널이 열려 있을 때는 선택지를 숨김
+    if ($("#choice-list").classList.contains("hidden")) return;
+    const sc = STORY.scenes[st.scene];
+    if (sc && !sc.endingId) renderChoices(sc);
+  }
   function closeAllModals() { $$(".overlay").forEach((m) => { if (m.id !== "combat-layer" && !m.classList.contains("persist")) m.classList.add("hidden"); }); }
 
   /* ───────────── 상태 / 요구조건 / 효과 ───────────── */
@@ -479,7 +491,7 @@
         if (!st.skills.includes(key) && !tierLocked && st.coin >= cost) { st.coin -= cost; st.skills.push(key); ok = true; }
       }
       else if (kind === "item") { const it = STORY.items[key]; cost = priceOf(it.price); if (st.coin >= cost) { st.coin -= cost; st.items[key] = (st.items[key] || 0) + 1; ok = true; } }
-      if (ok) { sfx("coin"); toast(`구매 완료 — ${kind === "stat" ? STORY.shop.statNames[key] + " +1" : kind === "hp" ? "최대 체력 +20" : kind === "san" ? "최대 멘탈 +15" : kind === "skill" ? STORY.skills[key].name : key}`); updateHud(); renderShop(); saveGame(); }
+      if (ok) { sfx("coin"); toast(`구매 완료 — ${kind === "stat" ? STORY.shop.statNames[key] + " +1" : kind === "hp" ? "최대 체력 +20" : kind === "san" ? "최대 멘탈 +15" : kind === "skill" ? STORY.skills[key].name : key}`); updateHud(); renderShop(); saveGame(); refreshChoicesAfterChange(); }
     } else if (use) {
       const name = use.dataset.use; const it = STORY.items[name];
       if ((st.items[name] || 0) <= 0) return;
