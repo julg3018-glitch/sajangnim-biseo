@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>그림자 각성 v9.0 — 콘솔 VFX 엔진·닉네임·강화확률·애니컷신·리얼AI</title>
+  <title>그림자 각성 v9.1 — 랭킹1위 금색닉·4대 직업·콘솔 VFX 엔진</title>
   <meta name="description" content="에픽 BGM, 주인공 vs 보스 실시간 공방, 7등급 21종 도감 뽑기, 확률표, 길드, 랭킹, 상점 데모, 6장 스토리까지 갖춘 방치형 헌터 RPG!" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -34,6 +34,7 @@
 
     .arena { background:linear-gradient(180deg,#10162A 0%,#070B16 100%); border:1.5px solid rgba(56,189,248,0.45); border-radius:20px; padding:11px; position:relative; overflow:hidden; margin-bottom:8px; box-shadow:inset 0 0 40px rgba(56,189,248,0.14),0 14px 36px rgba(0,0,0,0.65); }
     #fxCanvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:4; }
+    .gold-nick { color:#FACC15!important; text-shadow:0 0 12px rgba(250,204,21,0.85),0 0 4px #fff; font-weight:900; }
     .vs-row, .action-row { position:relative; z-index:2; }
     .arena.boss-mode { border-color:var(--red); box-shadow:0 0 28px rgba(251,113,133,0.36); }
     .arena.shake { animation:shake 0.15s ease; }
@@ -165,6 +166,7 @@
           <div class="res gold" id="goldText">💰 0 G</div>
           <div class="res gem" id="gemText">💎 0 마석</div>
           <div style="margin-top:3px;display:flex;gap:3px;justify-content:flex-end;">
+            <button class="mini-btn" id="jobBtn" type="button">🎭 직업</button>
             <button class="mini-btn" id="nickBtn" type="button">✏️ 닉네임</button>
             <button class="mini-btn" id="bgmBtn" type="button">🎵 BGM</button>
             <button class="mini-btn" id="storyBtn" type="button">📖</button>
@@ -235,6 +237,16 @@
 
     <div class="foot">그림자 각성 v5.0 · 오리지널 IP · 상점/랭킹은 데모(실제 결제·서버 저장 없음) · <a href="../" style="color:var(--blue);">허브로</a></div>
   </div>
+
+  <!-- Job Modal -->
+  <div class="modal-bg" id="jobModal"><div class="modal" style="max-width:360px;">
+    <h3 style="margin:0 0 8px;">🎭 헌터 직업 선택</h3>
+    <div class="item"><div><b>🗡️ 암살자</b><small>공격력 +15% · 치명타 +15%</small></div><button class="btn-sm btn-red" onclick="setJob('assassin')">선택</button></div>
+    <div class="item"><div><b>🛡️ 수호기사</b><small>최대 HP +60% · 보스 반격 버팀</small></div><button class="btn-sm btn-gem" onclick="setJob('knight')">선택</button></div>
+    <div class="item"><div><b>🧙‍♂️ 마도사</b><small>그림자 군단 DPS +45%</small></div><button class="btn-sm btn-purple" onclick="setJob('mage')">선택</button></div>
+    <div class="item"><div><b>🏹 궁수</b><small>치명타 +25% · 공격력 +8%</small></div><button class="btn-sm btn-gold" onclick="setJob('archer')">선택</button></div>
+    <button class="btn-sm" style="width:100%;margin-top:8px;background:#334155;color:#fff;" onclick="closeModal('jobModal')">닫기</button>
+  </div></div>
 
   <!-- Nickname Modal -->
   <div class="modal-bg" id="nickModal"><div class="modal" style="max-width:340px;">
@@ -401,11 +413,17 @@
       {id:"dragon",name:"흑염의 비룡",emoji:"🐉",dps:400,cost:2600}
     ];
 
+    const JOBS = {
+      assassin:{name:"암살자",emoji:"🗡️",atk:1.15,hp:1,dps:1,crit:15},
+      knight:{name:"수호기사",emoji:"🛡️",atk:1,hp:1.6,dps:1,crit:0},
+      mage:{name:"마도사",emoji:"🧙‍♂️",atk:1,hp:1,dps:1.45,crit:0},
+      archer:{name:"궁수",emoji:"🏹",atk:1.08,hp:1,dps:1,crit:25}
+    };
     const KEY = "shadow_hunter_v9";
     const RESERVED_KEY = "shadow_hunter_taken_nicks";
     const PRESET_NICKS = ["민재","리아","혁","지수","진호","백호","카르간","강지혁","서린","태산","도깨비","무명"];
     const DEF = {
-      nick:"무명헌터", lv:1, xp:0, gold:0, gems:0, sp:0, stage:1, maxStage:1, kills:0, clicks:0,
+      nick:"무명헌터", job:"assassin", lv:1, xp:0, gold:0, gems:0, sp:0, stage:1, maxStage:1, kills:0, clicks:0,
       str:1, vit:1, agi:1, luk:1, weapon:0, wAwaken:0, prestige:0, lastRank:"E급",
       gmInf:false, unlockedStory:1, autoBattle:false, guild:null, customGuild:null, guildClaimed:false,
       pity:{weapon:0,acc:0,comp:0}, summonLv:1, summonExp:0, owned:{}, eq:{weapon:null,acc:null,comp:null},
@@ -422,11 +440,13 @@
     const getWB=()=>s.eq.weapon?s.eq.weapon.bonus:0, getAB=()=>s.eq.acc?s.eq.acc.bonus:0, getCB=()=>s.eq.comp?s.eq.comp.bonus:0;
     const guildMult=()=>s.customGuild?1.3:(s.guild?(GUILDS.find(g=>g.id===s.guild)?.mult||1):1);
     const maxXp=()=>Math.floor(48*Math.pow(1.3,s.lv-1));
-    const heroMaxHp=()=>Math.floor((110+s.vit*35+s.lv*18)*(1+getAB()*0.6));
+    const isRankOne=()=>NPCS.every(n=>myPower()>=n.power);
+    const getJob=()=>JOBS[s.job]||JOBS.assassin;
+    const heroMaxHp=()=>Math.floor((110+s.vit*35+s.lv*18)*(1+getAB()*0.6)*getJob().hp);
     const awakenMult=()=>1+(s.wAwaken||0)*0.65;
-    const atkDmg=()=>Math.floor((12+s.str*7+s.weapon*11)*(1+s.lv*0.08)*(1+s.prestige)*(1+getWB())*guildMult()*awakenMult());
-    const critChance=()=>Math.min(90,8+s.luk*3.5+getAB()*5);
-    const autoDps=()=>Math.floor((s.shadows.wolf*9+s.shadows.knight*32+s.shadows.mage*110+s.shadows.dragon*400)*(1+s.agi*0.14)*(1+getCB())*(1+s.prestige)*guildMult()*(buffTimer>0?3:1));
+    const atkDmg=()=>Math.floor((12+s.str*7+s.weapon*11)*(1+s.lv*0.08)*(1+s.prestige)*(1+getWB())*guildMult()*awakenMult()*getJob().atk);
+    const critChance=()=>Math.min(90,8+s.luk*3.5+getAB()*5+getJob().crit);
+    const autoDps=()=>Math.floor((s.shadows.wolf*9+s.shadows.knight*32+s.shadows.mage*110+s.shadows.dragon*400)*(1+s.agi*0.14)*(1+getCB())*(1+s.prestige)*guildMult()*(buffTimer>0?3:1)*getJob().dps);
     const myPower=()=>Math.floor(atkDmg()*4 + autoDps()*3 + heroMaxHp()*0.5);
     const monMaxHp=()=>Math.floor((bossMode?620:115)*Math.pow(1.52,s.stage-1));
     const monAtk=()=>Math.floor((bossMode?29:14)*Math.pow(1.36,s.stage-1));
@@ -577,7 +597,10 @@
       document.getElementById("xpText").textContent=`EXP ${s.xp}/${mx}`;
       document.getElementById("dpsText").textContent=`전투력 ${myPower().toLocaleString()} · ATK ${atkDmg().toLocaleString()}`;
       const gName=s.customGuild?`[${s.customGuild.icon}${s.customGuild.name}] `:(s.guild?`[${GUILDS.find(x=>x.id===s.guild)?.name}] `:"");
-      document.getElementById("heroGuildName").textContent=`${gName}나`;
+      const top1=isRankOne(), j=getJob();
+      const hn=document.getElementById("heroGuildName");
+      hn.textContent=`${top1?'👑 ':''}${gName}${s.nick||'무명헌터'} · ${j.emoji}${j.name}`;
+      hn.classList.toggle("gold-nick",top1);
 
       document.getElementById("arena").classList.toggle("boss-mode",bossMode);
       document.getElementById("gateTag").textContent=bossMode?`⚠️ STAGE ${s.stage} · 보스 12초전!`:`STAGE ${s.stage} · ${getRank()} 게이트`;
@@ -650,7 +673,7 @@
 
       // Ranking & Guild (Custom Guild Creation + Separate Guild Ranking Tab!)
       const myGName = s.customGuild ? `${s.customGuild.icon} ${s.customGuild.name}` : (s.guild ? GUILDS.find(x=>x.id===s.guild)?.name : null);
-      const allRanks=[...NPCS,{name:"나 (각성 헌터)",power:myPower(),rank:getRank(),me:true}].sort((a,b)=>b.power-a.power);
+      const allRanks=[...NPCS,{name:s.nick||"무명헌터",power:myPower(),rank:getRank(),me:true}].sort((a,b)=>b.power-a.power);
       const guildRanks=[
         {name:"👑 국가권력 연합",power:480000},{name:"🔥 흑염의 길드",power:260000},{name:"⚔️ 그림자 기사단",power:145000},
         ...(myGName?[{name:myGName+" (내 길드)",power:Math.floor(myPower()*1.8+1000),me:true}]:[])
@@ -667,7 +690,7 @@
           <button class="b-tab ${rankTab==='guild'?'active':''}" onclick="rankTab='guild';renderPanels()">🏰 길드 랭킹</button>
           <button class="b-tab ${rankTab==='list'?'active':''}" onclick="rankTab='list';renderPanels()">📋 기존 길드</button>
         </div>
-        ${rankTab==='solo'?allRanks.map((r,i)=>`<div class="rank-row ${r.me?'me':''}"><b>#${i+1} ${r.name} (${r.rank})</b><span style="color:var(--gold);font-weight:800;">${r.power.toLocaleString()}</span></div>`).join(""):
+        ${rankTab==='solo'?allRanks.map((r,i)=>`<div class="rank-row ${r.me?'me':''}"><b class="${i===0&&r.me?'gold-nick':''}">#${i+1} ${i===0?'👑 ':''}${r.name} (${r.rank})</b><span style="color:var(--gold);font-weight:800;">${r.power.toLocaleString()}</span></div>`).join(""):
           rankTab==='guild'?guildRanks.map((g,i)=>`<div class="rank-row ${g.me?'me':''}"><b>#${i+1} ${g.name}</b><span style="color:var(--gem);font-weight:800;">${g.power.toLocaleString()}</span></div>`).join(""):
           GUILDS.map(g=>`<div class="item"><div><b>${g.name}</b><small>${g.buff} · ${g.desc}</small></div><button class="btn-sm ${s.guild===g.id?'btn-gold':''}" onclick="joinGuild('${g.id}')">${s.guild===g.id?'가입됨':'가입'}</button></div>`).join("")}`;
     }
@@ -687,6 +710,8 @@
       if(!taken.includes(v)){taken.push(v);localStorage.setItem(RESERVED_KEY,JSON.stringify(taken));}
       s.nick=v; save(); renderTop(); renderPanels(); closeModal("nickModal"); toast(`✅ [${v}] 등록 완료!`);
     };
+    window.setJob=(j)=>{s.job=j;curHeroHp=Math.min(heroMaxHp(),curHeroHp||heroMaxHp());toast(`🎭 [${JOBS[j].name}] 전직 완료!`);save();renderTop();renderPanels();closeModal("jobModal");};
+    document.getElementById("jobBtn").addEventListener("click",()=>document.getElementById("jobModal").classList.add("show"));
     document.getElementById("nickBtn").addEventListener("click",()=>{document.getElementById("nickInp").value=s.nick||"";document.getElementById("nickModal").classList.add("show");});
     window.createGuild=()=>{const inp=document.getElementById("gNameInp");if(!inp||!inp.value.trim()){toast("길드 이름을 입력하세요!");return;}s.customGuild={name:inp.value.trim(),icon:"⚔️"};s.guild=null;toast(`🏰 [${s.customGuild.name}] 길드 창설! 공격력 +30%!`);save();renderTop();renderPanels();};
     function playCutin(txt){const el=document.getElementById("skillCutin");document.getElementById("cutText").textContent=txt;el.classList.remove("show");void el.offsetWidth;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),700);}
