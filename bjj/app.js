@@ -86,9 +86,18 @@
     });
     if (opts && opts.scroll !== false) {
       const panel = $('#panel-' + tab);
-      const stickyBottom = $('.tabbar').getBoundingClientRect().bottom;
-      const pTop = panel.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top: Math.max(0, pTop - stickyBottom + 4), behavior: 'auto' });
+      const target = () => {
+        const stickyBottom = $('.tabbar').getBoundingClientRect().bottom;
+        const pTop = panel.getBoundingClientRect().top + window.scrollY;
+        return Math.max(0, pTop - stickyBottom + 4);
+      };
+      const jump = () => {
+        try { window.scrollTo({ top: target(), behavior: 'instant' }); }
+        catch (e) { window.scrollTo(0, target()); }
+      };
+      jump();
+      requestAnimationFrame(jump);
+      setTimeout(jump, 90);
     }
     try {
       history.replaceState(null, '', '#' + tab);

@@ -36,7 +36,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 130px; }
+html { scroll-behavior: smooth; scroll-padding-top: 130px; overflow-anchor: none; }
 body {
   margin: 0;
   font-family: var(--font);
@@ -714,7 +714,7 @@ a { color: inherit; }
   .topbar-inner { height: 54px; padding: 0 14px; }
   .tabbar { top: 54px; }
   .tabbar-inner { padding: 6px 10px; gap: 4px; }
-  .tab { font-size: 12.5px; gap: 4px; min-height: 42px; padding: 0 4px; border-radius: 11px; }
+  .tab { font-size: 12.5px; gap: 4px; min-height: 44px; padding: 0 4px; border-radius: 11px; }
   .tab-ic { font-size: 14px; }
   .top-link { display: none; }
   .hero { padding: 20px 0 30px; }
