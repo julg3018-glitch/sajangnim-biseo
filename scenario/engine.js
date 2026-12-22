@@ -1587,6 +1587,13 @@
     const m = $("#menu-bgm"); if (m) m.textContent = prefs.bgm ? "🔇 BGM 끄기" : "🎵 BGM 켜기";
   }
 
+  // v2.0.5 — 주인공·동료 초상화 선로딩 (대화 버블·파티·전투에서 즉시 표시)
+  function preloadArt() {
+    ["assets/hero.jpg", "assets/seoha.jpg", "assets/dojin.jpg", "assets/miso.jpg", "assets/hyunwoo.jpg"].forEach((src) => {
+      const i = new Image(); i.decoding = "async"; i.src = src;
+    });
+  }
+
   /* ───────────── PWA ───────────── */
   function registerSW() {
     if ("serviceWorker" in navigator) {
@@ -1649,6 +1656,7 @@
     archive = loadArchive();
     prefs = loadPrefs();
     audio.init();
+    preloadArt();
     bind();
     updateBgmButtons();
     const s = readSave();
