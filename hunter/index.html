@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#05070E" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/app-icon.png" />
-  <title>그림자 각성 v11.0 — 풀스크린 멀티페이지 RPG & 챕터별 애니 엔진</title>
+  <title>그림자 각성 v12.0 — 소환 임팩트·시스템 각성 오프닝·멀티페이지 RPG</title>
   <meta name="description" content="에픽 BGM, 주인공 vs 보스 실시간 공방, 7등급 21종 도감 뽑기, 확률표, 길드, 랭킹, 상점 데모, 6장 스토리까지 갖춘 방치형 헌터 RPG!" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -169,6 +169,16 @@
     .intro-line { width:180px; height:2px; background:linear-gradient(90deg,transparent,#38BDF8,#A855F7,transparent); margin:12px 0; }
     .intro-btn { margin-top:24px; padding:14px 36px; border:0; border-radius:999px; font-family:inherit; font-size:15px; font-weight:900; color:#0B0F1A; background:linear-gradient(90deg,#FACC15,#38BDF8); cursor:pointer; box-shadow:0 0 28px rgba(56,189,248,0.55); animation:pulseGlow 1.3s ease-in-out infinite alternate; }
     .chem-box { background:linear-gradient(135deg,rgba(168,85,247,0.16),rgba(56,189,248,0.12)); border:1px solid rgba(192,132,252,0.5); border-radius:12px; padding:8px 10px; margin-bottom:8px; font-size:11.5px; }
+    .summon-fx { display:none; position:fixed; inset:0; z-index:110; align-items:center; justify-content:center; flex-direction:column; background:rgba(5,7,14,0.88); }
+    .summon-fx.show { display:flex; animation:fxFade 0.9s ease forwards; }
+    .sum-ring { width:160px; height:160px; border-radius:50%; border:5px solid #38BDF8; box-shadow:0 0 60px var(--fxcol,#38BDF8),inset 0 0 40px var(--fxcol,#38BDF8); display:flex; align-items:center; justify-content:center; font-size:48px; animation:spinZoom 0.85s cubic-bezier(.16,1,.3,1); }
+    @keyframes spinZoom { from{transform:scale(0.15) rotate(-180deg);opacity:0} 60%{transform:scale(1.18) rotate(20deg);opacity:1} to{transform:scale(1) rotate(0)} }
+    @keyframes fxFade { 0%,75%{opacity:1} 100%{opacity:0} }
+    .sys-awake { display:none; position:fixed; inset:0; z-index:115; background:rgba(3,6,18,0.92); align-items:center; justify-content:center; padding:20px; }
+    .sys-awake.show { display:flex; }
+    .sys-box { width:100%; max-width:340px; border:2px solid #38BDF8; background:linear-gradient(160deg,rgba(8,24,58,0.96),rgba(5,10,24,0.98)); border-radius:16px; padding:20px; text-align:center; box-shadow:0 0 40px rgba(56,189,248,0.45); animation:popIn 0.35s ease; }
+    .sys-box h3 { color:#38BDF8; letter-spacing:0.12em; margin:0 0 8px; font-size:15px; }
+    .sys-box p { color:#E2E8F0; font-size:13px; line-height:1.6; margin:0 0 16px; }
     .skill-cutin { display:none; position:fixed; inset:0; z-index:80; pointer-events:none; align-items:center; justify-content:center; background:rgba(5,7,14,0.45); }
     .skill-cutin.show { display:flex; animation:cutFade 0.65s ease forwards; }
     .cut-strip { width:100%; padding:18px 20px; background:linear-gradient(90deg,transparent,rgba(56,189,248,0.9),rgba(168,85,247,0.95),transparent); transform:skewY(-4deg); text-align:center; box-shadow:0 0 40px rgba(168,85,247,0.85); animation:cutSlide 0.55s cubic-bezier(.16,1,.3,1); }
@@ -289,6 +299,16 @@
 
     <div class="foot">그림자 각성 v5.0 · 오리지널 IP · 상점/랭킹은 데모(실제 결제·서버 저장 없음) · <a href="../" style="color:var(--blue);">허브로</a></div>
   </div>
+
+  <!-- Summon Beam Impact Overlay -->
+  <div class="summon-fx" id="summonFx"><div class="sum-ring" id="sumRing">💎</div><div id="sumFxLabel" style="margin-top:16px;font-size:20px;font-weight:900;color:#fff;text-shadow:0 0 14px #38BDF8;">소환 중...</div></div>
+
+  <!-- Anime System Awakening Window -->
+  <div class="sys-awake" id="sysAwake"><div class="sys-box">
+    <h3>[ SYSTEM · 긴급 알림 ]</h3>
+    <p>현재 등급: <b style="color:#FB7185;">최약체 E급 (마력 7)</b><br/>모두에게 비웃음당하고 쓰러진 당신이<br/><b style="color:#FACC15;">「플레이어」</b>로 선택되었습니다.<br/><br/>시스템을 수락하시겠습니까?</p>
+    <button class="intro-btn" id="sysAcceptBtn" type="button" style="margin-top:0;width:100%;">✔ 수락 — 각성 시작</button>
+  </div></div>
 
   <!-- Opening Cinematic Intro Splash -->
   <div class="intro-screen" id="introScreen">
@@ -492,7 +512,7 @@
       mage:{name:"마도사",emoji:"🧙‍♂️",atk:1,hp:1,dps:1.45,crit:0},
       archer:{name:"궁수",emoji:"🏹",atk:1.08,hp:1,dps:1,crit:25}
     };
-    const KEY = "shadow_hunter_v9";
+    const KEY = "shadow_hunter_v12";
     const RESERVED_KEY = "shadow_hunter_taken_nicks";
     const PRESET_NICKS = ["민재","리아","혁","지수","진호","백호","카르간","강지혁","서린","태산","도깨비","무명"];
     const DEF = {
@@ -666,8 +686,19 @@
       }
       document.getElementById("pullAgainBtn").textContent=`${cnt}회 다시 뽑기`;
       document.getElementById("pullAgainBtn").onclick=()=>doPull(cnt);
-      document.getElementById("pullModal").classList.add("show");
-      beep(res.some(x=>["군주","초월","신화","전설"].includes(x.grade))?920:520,0.2);
+      const topGrade = res.reduce((best,it)=>({"창세신":9,"절대자":8,"태초":7,"군주":6,"초월":5,"신화":4,"전설":3,"영웅":2,"희귀":1,"일반":0}[it.grade]>{"창세신":9,"절대자":8,"태초":7,"군주":6,"초월":5,"신화":4,"전설":3,"영웅":2,"희귀":1,"일반":0}[best.grade]?it:best),res[0]).grade;
+      const fxMap={"창세신":["#FACC15","🌌 창세신 강림!!"],"절대자":["#F43F5E","🔥 절대자 출현!!"],"태초":["#22D3EE","⚡ 태초의 빛!!"],"군주":["#A855F7","👑 군주 소환!!"],"초월":["#C084FC","✨ 초월 대박!"],"신화":["#FB7185","💎 신화 획득!"],"전설":["#FACC15","⭐ 전설 등장!"],"영웅":["#60A5FA","영웅 소환!"],"희귀":["#38BDF8","희귀 소환!"],"일반":["#94A3B8","소환 완료!"]};
+      const [fxCol, fxTxt] = fxMap[topGrade] || ["#38BDF8","소환 완료!"];
+      const fxEl=document.getElementById("summonFx"), ring=document.getElementById("sumRing");
+      fxEl.style.setProperty("--fxcol",fxCol); ring.style.borderColor=fxCol;
+      document.getElementById("sumFxLabel").textContent=fxTxt;
+      document.getElementById("sumFxLabel").style.color=fxCol;
+      fxEl.classList.remove("show"); void fxEl.offsetWidth; fxEl.classList.add("show");
+      beep(["창세신","절대자","태초","군주"].includes(topGrade)?1100:680,0.28);
+      setTimeout(()=>{
+        fxEl.classList.remove("show");
+        document.getElementById("pullModal").classList.add("show");
+      }, 720);
     };
     window.equipItem=(k,id)=>{if(!s.owned[id]){toast("미보유 아이템!");return;}const it=BANNERS[k].pool.find(x=>x.id===id);if(it){s.eq[k]=it;toast(`✨ [${it.grade}] ${it.name} 장착!`);save();renderTop();renderPanels();}};
 
@@ -951,13 +982,23 @@
     })();
     document.getElementById("arena").addEventListener("click",(e)=>{const rect=e.currentTarget.getBoundingClientRect();spawnBurst(e.clientX-rect.left,e.clientY-rect.top,16,"#38BDF8");});
 
-    // Opening Cinematic Intro button + Auto-start Anime BGM!
+    // Opening Cinematic Intro → Anime System Awakening Window → Battle + BGM!
     document.getElementById("startGameBtn").addEventListener("click",()=>{
       document.getElementById("introScreen").classList.add("hide");
+      if(s.clicks===0 && s.lv===1){
+        document.getElementById("sysAwake").classList.add("show");
+        beep(640,0.2,"sine",0.09);
+      } else {
+        const a=document.getElementById("bgmAudio");
+        if(a&&a.paused){a.volume=0.35;a.play().then(()=>{document.getElementById("bgmBtn").textContent="⏸ BGM";}).catch(()=>{});}
+      }
+    });
+    document.getElementById("sysAcceptBtn").addEventListener("click",()=>{
+      document.getElementById("sysAwake").classList.remove("show");
       const a=document.getElementById("bgmAudio");
       if(a&&a.paused){a.volume=0.35;a.play().then(()=>{document.getElementById("bgmBtn").textContent="⏸ BGM";}).catch(()=>{});}
-      playCutin("⚔️ 그림자 각성 시작!!");
-      beep(880,0.22);
+      playCutin("⚡ 플레이어 각성 완료!!");
+      beep(920,0.28);
     });
 
     if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(()=>{}); }
