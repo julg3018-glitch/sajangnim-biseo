@@ -98,6 +98,7 @@
       jump();
       requestAnimationFrame(jump);
       setTimeout(jump, 90);
+      setTimeout(jump, 360);
     }
     try {
       history.replaceState(null, '', '#' + tab);
