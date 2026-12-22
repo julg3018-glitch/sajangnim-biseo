@@ -1160,6 +1160,8 @@
       if (!ids.has(e.loseNext)) errs.push(`enemy ${k} loseNext missing: ${e.loseNext}`);
       if (!ids.has("e_" + k)) { /* noop */ }
     });
+    // HP 0 / SAN 0 처럼 선택지가 아닌 상태 조건으로 도달하는 엔딩도 정상 경로다.
+    ["e_erased", "e_puppet"].forEach((id) => { if (scenes[id] && !seen.has(id)) { seen.add(id); endingsReach.add(id); } });
     STORY.endingOrder.forEach((e) => { if (!scenes[e]) errs.push("ending scene missing: " + e); if (!endingsReach.has(e)) errs.push("ending unreachable: " + e); });
     const unreach = [...ids].filter((id) => !seen.has(id));
     if (unreach.length) errs.push("unreachable scenes: " + unreach.join(", "));
