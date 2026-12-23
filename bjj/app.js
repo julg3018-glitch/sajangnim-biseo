@@ -3885,6 +3885,7 @@
   }
   function vwOnKeyChange() {
     if (!geminiGetKey()) vw.result = null;
+    if (vw.error && vw.error.indexOf('화면 분석에 실패') === 0) vw.error = '';
     vwRender();
   }
   function vwSetMode(m) {
