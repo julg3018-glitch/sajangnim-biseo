@@ -39,8 +39,11 @@
 
   var state = {
     tab: 'finder',
-    filters: { budget: 'all', brands: [], year: 'all', km: 'all', body: 'all', fuel: 'all', options: [] },
+    filters: { budget: 'all', brands: [], year: 'all', km: 'all', body: 'all', model: 'all', fuel: 'all', options: [] },
     dexBrand: 'all',
+    dexBody: 'all',
+    dexModel: 'all',
+    dexSort: 'default',
     wish: (load(LS.wish, []) || []).filter(function (id) { return !!modelById[id]; }),
     compare: (load(LS.compare, []) || []).filter(function (id) { return !!modelById[id]; }).slice(0, 3),
     check: (load(LS.check, []) || []).filter(function (i) { return typeof i === 'number' && i >= 0 && i < D.checklist.length; }),
@@ -121,7 +124,34 @@
       D.brands.map(function (b) { return chip(b.name, b.id, f.brands.indexOf(b.id) >= 0, 'brand'); }).join('');
     $('#fYears').innerHTML = D.years.map(function (y) { return chip(y.label, y.id, f.year === y.id, 'year'); }).join('');
     $('#fKms').innerHTML = D.kms.map(function (k) { return chip(k.label, k.id, f.km === k.id, 'km'); }).join('');
-    $('#fBodies').innerHTML = D.bodies.map(function (b) { return chip(b.label, b.id, f.body === b.id, 'body'); }).join('');
+
+    // 브랜드를 고르면 해당 브랜드에 존재하는 차종만 카운트·강조하고, 세부 모델 칩을 펼친다
+    var pool = f.brands.length ? D.models.filter(function (m) { return f.brands.indexOf(m.brand) >= 0; }) : [];
+    var hasBrand = f.brands.length > 0;
+    $('#fBodies').innerHTML = D.bodies.map(function (b) {
+      var cnt = null;
+      if (hasBrand) cnt = b.id === 'all' ? pool.length : pool.filter(function (m) { return m.body === b.id; }).length;
+      var dim = hasBrand && b.id !== 'all' && cnt === 0;
+      var on = f.body === b.id;
+      var label = esc(b.label) + (hasBrand ? ' <small>' + cnt + '</small>' : '');
+      return '<button type="button" class="chip' + (on ? ' is-on' : '') + (dim ? ' is-dim' : '') + '" data-body="' + esc(b.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + label + '</button>';
+    }).join('');
+    var bh = $('#fBodyHint');
+    if (bh) bh.textContent = hasBrand ? '선택한 브랜드 기준 ' + pool.length + '종' : '브랜드를 고르면 해당 브랜드 차종 개수가 표시돼요';
+
+    var mg = $('#fModelGroup'), mEl = $('#fModels'), mh = $('#fModelHint');
+    if (mg && mEl) {
+      if (!hasBrand) {
+        mg.hidden = true; mEl.innerHTML = ''; if (mh) mh.textContent = '';
+      } else {
+        var elig = pool.filter(function (m) { return f.body === 'all' || m.body === f.body; });
+        mg.hidden = false;
+        if (mh) mh.textContent = (f.body !== 'all' ? f.body + ' ' : '') + elig.length + '개 모델 · 원탭으로 바로 선택';
+        mEl.innerHTML = '<button type="button" class="chip' + (f.model === 'all' ? ' is-on' : '') + '" data-fmodel="all" aria-pressed="' + (f.model === 'all' ? 'true' : 'false') + '">전체 모델 <small>' + elig.length + '</small></button>' +
+          elig.map(function (m) { return chip(m.name, m.id, f.model === m.id, 'fmodel'); }).join('');
+      }
+    }
+
     $('#fFuels').innerHTML = D.fuels.map(function (b) { return chip(b.label, b.id, f.fuel === b.id, 'fuel'); }).join('');
     $('#fOptions').innerHTML = D.options.map(function (o) {
       return '<button type="button" class="chip chip-opt' + (f.options.indexOf(o.id) >= 0 ? ' is-on' : '') + '" data-opt="' + o.id + '" aria-pressed="' + (f.options.indexOf(o.id) >= 0 ? 'true' : 'false') + '"><span aria-hidden="true">' + o.icon + '</span> ' + esc(o.name) + '</button>';
@@ -134,6 +164,7 @@
     var y = D.years.filter(function (x) { return x.id === f.year; })[0] || D.years[0];
     return D.models.filter(function (m) {
       if (f.brands.length && f.brands.indexOf(m.brand) < 0) return false;
+      if (f.model !== 'all' && m.id !== f.model) return false;
       if (m.yMax < y.after) return false;
       if (f.body !== 'all' && m.body !== f.body) return false;
       if (f.fuel !== 'all' && m.fuel.indexOf(f.fuel) < 0) return false;
@@ -154,6 +185,7 @@
     if (f.year !== 'all') parts.push(['연식', (D.years.filter(function (y) { return y.id === f.year; })[0] || {}).label + '']);
     if (f.km !== 'all') parts.push(['주행거리', (D.kms.filter(function (k) { return k.id === f.km; })[0] || {}).label + '']);
     if (f.body !== 'all') parts.push(['차종', f.body]);
+    if (f.model !== 'all' && modelById[f.model]) parts.push(['세부 모델', modelById[f.model].name]);
     if (f.fuel !== 'all') parts.push(['연료', f.fuel]);
     if (f.options.length) parts.push(['필수 옵션', f.options.map(function (id) { return optById[id].name; }).join(', ')]);
     return parts;
@@ -260,11 +292,102 @@
     $('#dexBrands').innerHTML = html;
   }
 
+  function dexPool() {
+    return D.models.filter(function (m) { return state.dexBrand === 'all' || m.brand === state.dexBrand; });
+  }
+
+  // 2단: 선택한 브랜드에 존재하는 차종만 카운트와 함께 표시
+  function renderDexBodies() {
+    var pool = dexPool();
+    var counts = {};
+    pool.forEach(function (m) { counts[m.body] = (counts[m.body] || 0) + 1; });
+    var html = '<button type="button" class="chip' + (state.dexBody === 'all' ? ' is-on' : '') + '" data-dexbody="all" aria-pressed="' + (state.dexBody === 'all' ? 'true' : 'false') + '">전체 <small>' + pool.length + '</small></button>';
+    html += D.bodies.filter(function (b) { return b.id !== 'all' && counts[b.id]; }).map(function (b) {
+      var on = state.dexBody === b.id;
+      return '<button type="button" class="chip' + (on ? ' is-on' : '') + '" data-dexbody="' + esc(b.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(b.label) + ' <small>' + counts[b.id] + '</small></button>';
+    }).join('');
+    $('#dexBodies').innerHTML = html;
+  }
+
+  // 3단: 특정 브랜드를 고르면 세부 모델 칩을 펼친다 (브랜드 + 차종 교집합)
+  function renderDexModels() {
+    var step = $('#dexModelStep');
+    if (!step) return;
+    if (state.dexBrand === 'all') { step.hidden = true; $('#dexModels').innerHTML = ''; return; }
+    var pool = dexPool().filter(function (m) { return state.dexBody === 'all' || m.body === state.dexBody; });
+    step.hidden = false;
+    var hint = $('#dexModelHint');
+    if (hint) hint.textContent = brandById[state.dexBrand].name + (state.dexBody !== 'all' ? ' · ' + state.dexBody : '') + ' — ' + pool.length + '개 모델';
+    var html = '<button type="button" class="chip' + (state.dexModel === 'all' ? ' is-on' : '') + '" data-dexmodel="all" aria-pressed="' + (state.dexModel === 'all' ? 'true' : 'false') + '">전체 모델 <small>' + pool.length + '</small></button>';
+    html += pool.map(function (m) {
+      var on = state.dexModel === m.id;
+      return '<button type="button" class="chip' + (on ? ' is-on' : '') + '" data-dexmodel="' + m.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(m.name) + '</button>';
+    }).join('');
+    $('#dexModels').innerHTML = html;
+  }
+
+  function sortDexList(list) {
+    var out = list.slice();
+    if (state.dexSort === 'price-asc') out.sort(function (a, b) { return a.price[0] - b.price[0] || a.price[1] - b.price[1]; });
+    else if (state.dexSort === 'price-desc') out.sort(function (a, b) { return b.price[1] - a.price[1] || b.price[0] - a.price[0]; });
+    else if (state.dexSort === 'wish') out.sort(function (a, b) { return (state.wish.indexOf(b.id) >= 0 ? 1 : 0) - (state.wish.indexOf(a.id) >= 0 ? 1 : 0); });
+    return out;
+  }
+
+  function dexList() {
+    var list = D.models.filter(function (m) {
+      if (state.dexBrand !== 'all' && m.brand !== state.dexBrand) return false;
+      if (state.dexBody !== 'all' && m.body !== state.dexBody) return false;
+      if (state.dexModel !== 'all' && m.id !== state.dexModel) return false;
+      return true;
+    });
+    return sortDexList(list);
+  }
+
   function renderDex() {
-    var list = D.models.filter(function (m) { return state.dexBrand === 'all' || m.brand === state.dexBrand; });
+    var list = dexList();
     $('#dexCount').textContent = list.length;
     $('#dexGrid').innerHTML = list.map(cardHTML).join('');
     $('#dexEmpty').hidden = list.length > 0;
+
+    var parts = [];
+    if (state.dexBrand !== 'all' && brandById[state.dexBrand]) parts.push(brandById[state.dexBrand].name);
+    if (state.dexBody !== 'all') parts.push(state.dexBody);
+    if (state.dexModel !== 'all' && modelById[state.dexModel]) parts.push(modelById[state.dexModel].name);
+    var active = $('#dexActive');
+    if (active) {
+      active.hidden = parts.length === 0;
+      if (parts.length) $('#dexBadgeText').textContent = parts.join(' · ') + ' · ' + list.length + '종 모델';
+    }
+  }
+
+  function renderDexControls() {
+    renderDexBrands();
+    renderDexBodies();
+    renderDexModels();
+    renderDex();
+  }
+
+  // 브랜드·차종이 바뀌면 더 이상 존재하지 않는 차종·모델 선택을 안전하게 전체로 초기화
+  function sanitizeDex() {
+    if (state.dexBrand === 'all') state.dexModel = 'all';
+    var pool = dexPool();
+    if (state.dexBody !== 'all' && !pool.some(function (m) { return m.body === state.dexBody; })) state.dexBody = 'all';
+    if (state.dexModel !== 'all') {
+      var mm = modelById[state.dexModel];
+      if (!mm || (state.dexBrand !== 'all' && mm.brand !== state.dexBrand) || (state.dexBody !== 'all' && mm.body !== state.dexBody)) state.dexModel = 'all';
+    }
+  }
+
+  // 맞춤 찾기: 브랜드·차종 변경 시 존재하지 않는 선택을 자동 초기화
+  function sanitizeFinder() {
+    var f = state.filters;
+    var pool = f.brands.length ? D.models.filter(function (m) { return f.brands.indexOf(m.brand) >= 0; }) : null;
+    if (pool && f.body !== 'all' && !pool.some(function (m) { return m.body === f.body; })) f.body = 'all';
+    if (f.model !== 'all') {
+      var mm = modelById[f.model];
+      if (!mm || (pool && pool.indexOf(mm) < 0) || (f.body !== 'all' && mm.body !== f.body)) f.model = 'all';
+    }
   }
 
   function renderGrids() {
@@ -583,11 +706,13 @@
         var i = state.filters.brands.indexOf(bv);
         if (i >= 0) state.filters.brands.splice(i, 1); else state.filters.brands.push(bv);
       }
+      sanitizeFinder();
       afterFilterChange(); return;
     }
     if ((el = t.closest('[data-year]'))) { state.filters.year = el.getAttribute('data-year'); afterFilterChange(); return; }
     if ((el = t.closest('[data-km]'))) { state.filters.km = el.getAttribute('data-km'); afterFilterChange(); return; }
-    if ((el = t.closest('[data-body]'))) { state.filters.body = el.getAttribute('data-body'); afterFilterChange(); return; }
+    if ((el = t.closest('[data-body]'))) { state.filters.body = el.getAttribute('data-body'); sanitizeFinder(); afterFilterChange(); return; }
+    if ((el = t.closest('[data-fmodel]'))) { state.filters.model = el.getAttribute('data-fmodel'); afterFilterChange(); return; }
     if ((el = t.closest('[data-fuel]'))) { state.filters.fuel = el.getAttribute('data-fuel'); afterFilterChange(); return; }
     if ((el = t.closest('[data-opt]'))) {
       var ov = el.getAttribute('data-opt');
@@ -595,10 +720,20 @@
       if (oi >= 0) state.filters.options.splice(oi, 1); else state.filters.options.push(ov);
       afterFilterChange(); return;
     }
-    if ((el = t.closest('[data-dexbrand]'))) { state.dexBrand = el.getAttribute('data-dexbrand'); renderDexBrands(); renderDex(); return; }
+    if ((el = t.closest('[data-dexbrand]'))) { state.dexBrand = el.getAttribute('data-dexbrand'); sanitizeDex(); renderDexControls(); return; }
+    if ((el = t.closest('[data-dexbody]'))) { state.dexBody = el.getAttribute('data-dexbody'); sanitizeDex(); renderDexBodies(); renderDexModels(); renderDex(); return; }
+    if ((el = t.closest('[data-dexmodel]'))) {
+      var dm = el.getAttribute('data-dexmodel');
+      state.dexModel = (dm === 'all' || state.dexModel === dm) ? 'all' : dm;
+      renderDexModels(); renderDex(); return;
+    }
+    if (t.closest('#btnDexReset')) {
+      state.dexBrand = 'all'; state.dexBody = 'all'; state.dexModel = 'all';
+      renderDexControls(); toast('도감 필터를 초기화했어요.'); return;
+    }
 
     if (t.closest('#btnResetFinder') || t.closest('#btnEmptyReset')) {
-      state.filters = { budget: 'all', brands: [], year: 'all', km: 'all', body: 'all', fuel: 'all', options: [] };
+      state.filters = { budget: 'all', brands: [], year: 'all', km: 'all', body: 'all', model: 'all', fuel: 'all', options: [] };
       afterFilterChange(); toast('조건을 초기화했어요.'); return;
     }
     if (t.closest('#btnCopyCond')) { copyText(conditionText(), '검색 조건을 복사했어요. 공식 사이트 검색창에 붙여넣어 보세요.'); return; }
@@ -667,6 +802,7 @@
   document.addEventListener('change', function (ev) {
     var t = ev.target;
     if (!t) return;
+    if (t.id === 'dexSort') { state.dexSort = t.value; renderDex(); return; }
     if (t.id === 'calcUnder1600') { calc.under1600 = t.checked; renderCalc(); return; }
     if (t.id === 'calcDealer') { calc.dealer = t.checked; renderCalc(); return; }
     if (t.id === 'calcInspect') { calc.inspect = t.checked; renderCalc(); return; }
@@ -685,6 +821,7 @@
   });
 
   function afterFilterChange() {
+    sanitizeFinder();
     renderFilterChips();
     renderFinder();
   }
@@ -698,8 +835,7 @@
   function init() {
     renderFilterChips();
     renderFinder();
-    renderDexBrands();
-    renderDex();
+    renderDexControls();
     renderCompareBar();
     renderCalc();
     renderSafety();

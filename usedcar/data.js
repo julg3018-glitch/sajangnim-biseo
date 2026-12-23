@@ -86,7 +86,12 @@ window.USEDCAR_DATA = {
     large:   { webp: 'assets/large.webp',   jpg: 'assets/large.jpg',   alt: '대형 세단 대표 스튜디오 이미지' },
     suv:     { webp: 'assets/suv.webp',     jpg: 'assets/suv.jpg',     alt: 'SUV 대표 스튜디오 이미지' },
     minivan: { webp: 'assets/minivan.webp', jpg: 'assets/minivan.jpg', alt: '미니밴 대표 스튜디오 이미지' },
-    ev:      { webp: 'assets/ev.webp',      jpg: 'assets/ev.jpg',      alt: '전기차 대표 스튜디오 이미지' }
+    ev:      { webp: 'assets/ev.webp',      jpg: 'assets/ev.jpg',      alt: '전기차 대표 스튜디오 이미지' },
+    suvCompact:  { webp: 'assets/suv-compact.webp',  jpg: 'assets/suv-compact.jpg',  alt: '소형 SUV 대표 스튜디오 이미지' },
+    suvMid:      { webp: 'assets/suv-mid.webp',      jpg: 'assets/suv-mid.jpg',      alt: '중형 SUV 대표 스튜디오 이미지' },
+    suvLarge:    { webp: 'assets/suv-large.webp',    jpg: 'assets/suv-large.jpg',    alt: '대형 SUV 대표 스튜디오 이미지' },
+    sedanImport: { webp: 'assets/sedan-import.webp', jpg: 'assets/sedan-import.jpg', alt: '수입 세단 대표 스튜디오 이미지' },
+    evSuv:       { webp: 'assets/ev-suv.webp',       jpg: 'assets/ev-suv.jpg',       alt: '전기 SUV 대표 스튜디오 이미지' }
   },
 
   /* 5대 공식 중고차 사이트 — 실제 접속 확인된 공식 검색/메인 URL만 사용 */
@@ -191,7 +196,7 @@ window.USEDCAR_DATA = {
     },
     {
       id: 'santafe', brand: 'hyundai', name: '싼타페', gen: 'TM', body: 'SUV', fuel: ['가솔린', '디젤', '하이브리드'],
-      price: [2800, 5000], years: '2021~2024', yMax: 2024, img: 'suv',
+      price: [2800, 5000], years: '2021~2024', yMax: 2024, img: 'suvMid',
       opts: ['sunroof', 'vent', 'heated', 'scc', 'avm', 'tailgate'],
       trim: '2.5 가솔린 프레스티지 / 1.6 터보 하이브리드 익스클루시브',
       checks: ['하이브리드 배터리·모터 이력, 2.5 가솔린 오일 소모 확인', '2021년식 초기형 2.2 디젤 EGR·DPF 이력 확인'],
@@ -199,7 +204,7 @@ window.USEDCAR_DATA = {
     },
     {
       id: 'palisade', brand: 'hyundai', name: '팰리세이드', gen: 'LX2', body: 'SUV', fuel: ['가솔린', '디젤'],
-      price: [3800, 6000], years: '2020~2024', yMax: 2024, img: 'suv',
+      price: [3800, 6000], years: '2020~2024', yMax: 2024, img: 'suvLarge',
       opts: ['sunroof', 'vent', 'heated', 'scc', 'avm', 'tailgate', 'hud'],
       trim: '3.8 가솔린 프레스티지 / 2.2 디젤 캘리그래피',
       checks: ['3.8 가솔린 8단 변속기·엔진 오일 누유 확인', '7인승·8인승 및 2열 캡틴시트 사양 확인'],
@@ -241,7 +246,7 @@ window.USEDCAR_DATA = {
     },
     {
       id: 'seltos', brand: 'kia', name: '셀토스', gen: 'SP2', body: 'SUV', fuel: ['가솔린'],
-      price: [1700, 2800], years: '2020~2024', yMax: 2024, img: 'suv',
+      price: [1700, 2800], years: '2020~2024', yMax: 2024, img: 'suvCompact',
       opts: ['sunroof', 'vent', 'heated', 'scc', 'carplay'],
       trim: '1.6 터보 시그니처',
       checks: ['2020~2021년식 1.6 터보 엔진·변속기 이력 확인', '시그니처·스탠다드 옵션 차이 확인'],
@@ -273,7 +278,7 @@ window.USEDCAR_DATA = {
     },
     {
       id: 'sorento', brand: 'kia', name: '쏘렌토', gen: 'MQ4', body: 'SUV', fuel: ['가솔린', '하이브리드', '디젤'],
-      price: [3000, 5000], years: '2021~2024', yMax: 2024, img: 'suv',
+      price: [3000, 5000], years: '2021~2024', yMax: 2024, img: 'suvLarge',
       opts: ['sunroof', 'vent', 'heated', 'scc', 'avm', 'tailgate', 'hud'],
       trim: '2.5 터보 가솔린 시그니처 / 1.6 하이브리드 시그니처',
       checks: ['2021년식 2.2 디젤 DPF·EGR, 2.5 가솔린 오일 소모 확인', '6인승(2열 캡틴)·7인승 사양 확인'],
@@ -289,7 +294,7 @@ window.USEDCAR_DATA = {
     },
     {
       id: 'ev6', brand: 'kia', name: 'EV6', gen: 'CV', body: '전기', fuel: ['전기'],
-      price: [2600, 4300], years: '2022~2024', yMax: 2024, img: 'ev',
+      price: [2600, 4300], years: '2022~2024', yMax: 2024, img: 'evSuv',
       opts: ['sunroof', 'vent', 'heated', 'scc', 'hud', 'avm', 'tailgate'],
       trim: '롱레인지 2WD 어스 / GT-Line',
       checks: ['배터리 SOH 진단·급속충전 이력 확인', '2022년식 ICCU·소프트웨어 업데이트 이력 확인'],
@@ -315,7 +320,7 @@ window.USEDCAR_DATA = {
     },
     {
       id: 'gv80', brand: 'genesis', name: 'GV80', gen: 'JX1', body: 'SUV', fuel: ['가솔린', '디젤'],
-      price: [4500, 7500], years: '2021~2024', yMax: 2024, img: 'suv',
+      price: [4500, 7500], years: '2021~2024', yMax: 2024, img: 'suvLarge',
       opts: ['sunroof', 'vent', 'heated', 'scc', 'hud', 'avm', 'tailgate'],
       trim: '2.5 터보 가솔린 AWD / 3.0 디젤 AWD',
       checks: ['3.0 디젤 DPF·요소수 이력, 2.5 터보 오일 소모 확인', '5·6·7인승 사양 차이 확인'],
@@ -325,7 +330,7 @@ window.USEDCAR_DATA = {
     /* ── 쉐보레 ── */
     {
       id: 'trax', brand: 'chevrolet', name: '트랙스 크로스오버', gen: '2세대', body: 'SUV', fuel: ['가솔린'],
-      price: [1800, 2800], years: '2023~2024', yMax: 2024, img: 'suv',
+      price: [1800, 2800], years: '2023~2024', yMax: 2024, img: 'suvCompact',
       opts: ['sunroof', 'vent', 'heated', 'scc', 'avm', 'carplay'],
       trim: '1.2 터보 액티브',
       checks: ['2023년식 초기형 1.2 터보 엔진·변속기 이력 확인', '트림별 옵션 차이(액티브·레드라인) 확인'],
@@ -343,7 +348,7 @@ window.USEDCAR_DATA = {
     /* ── 르노코리아 ── */
     {
       id: 'grandcolleos', brand: 'renault', name: '그랑 콜레오스', gen: '오로라', body: 'SUV', fuel: ['가솔린', '하이브리드'],
-      price: [2700, 3900], years: '2024', yMax: 2024, img: 'suv',
+      price: [2700, 3900], years: '2024', yMax: 2024, img: 'suvMid',
       opts: ['sunroof', 'vent', 'heated', 'scc', 'hud', 'avm', 'carplay'],
       trim: '2.0 터보 가솔린 에스프리 알핀 / 1.5 E-테크 하이브리드',
       checks: ['2024년식 신차급 — 주행거리·사고 이력 위주로 확인', '르노코리아 정비망·부품 수급 확인'],
@@ -351,7 +356,7 @@ window.USEDCAR_DATA = {
     },
     {
       id: 'xm3', brand: 'renault', name: 'XM3', gen: '1세대', body: 'SUV', fuel: ['가솔린'],
-      price: [1400, 2400], years: '2020~2024', yMax: 2024, img: 'suv',
+      price: [1400, 2400], years: '2020~2024', yMax: 2024, img: 'suvCompact',
       opts: ['sunroof', 'heated', 'scc', 'carplay'],
       trim: '1.6 GTe 인스파이어',
       checks: ['1.6 GTe 엔진·변속기 이력, 쿠페형 SUV 뒷좌석 공간 확인', '2020~2021년식 초기형 소음·내장 상태 확인'],
@@ -361,7 +366,7 @@ window.USEDCAR_DATA = {
     /* ── KG모빌리티 ── */
     {
       id: 'torres', brand: 'kgm', name: '토레스', gen: '1세대', body: 'SUV', fuel: ['가솔린'],
-      price: [2000, 3000], years: '2022~2024', yMax: 2024, img: 'suv',
+      price: [2000, 3000], years: '2022~2024', yMax: 2024, img: 'suvCompact',
       opts: ['sunroof', 'vent', 'heated', 'scc', 'avm', 'carplay'],
       trim: '1.5 터보 리미티드',
       checks: ['1.5 터보 가솔린 엔진 오일·냉각수 상태 확인', '2022년식 초기형 소프트웨어·내장 마감 확인'],
@@ -369,7 +374,7 @@ window.USEDCAR_DATA = {
     },
     {
       id: 'rexton-sports', brand: 'kgm', name: '렉스턴 스포츠', gen: 'Q200', body: 'SUV', fuel: ['디젤'],
-      price: [1800, 3100], years: '2018~2023', yMax: 2023, img: 'suv',
+      price: [1800, 3100], years: '2018~2023', yMax: 2023, img: 'suvMid',
       opts: ['heated', 'scc', 'avm', 'carplay'],
       trim: '2.2 디젤 노블레스 / 칸',
       checks: ['2.2 디젤 DPF·요소수 이력, 적재함 사용 흔적 확인', '4WD 작동 상태 확인'],
@@ -379,7 +384,7 @@ window.USEDCAR_DATA = {
     /* ── BMW ── */
     {
       id: 'bmw3', brand: 'bmw', name: '3시리즈', gen: 'G20', body: '준중형', fuel: ['가솔린'],
-      price: [2800, 5200], years: '2020~2024', yMax: 2024, img: 'compact',
+      price: [2800, 5200], years: '2020~2024', yMax: 2024, img: 'sedanImport',
       opts: ['sunroof', 'vent', 'heated', 'scc', 'hud', 'avm', 'carplay'],
       trim: '320i / 330i M 스포츠',
       checks: ['B48 엔진 냉각수·오일 누유, 실내 크랙·부품 상태 확인', '수입차 정비 이력·보증 만료 여부 확인'],
@@ -387,7 +392,7 @@ window.USEDCAR_DATA = {
     },
     {
       id: 'bmw5', brand: 'bmw', name: '5시리즈', gen: 'G30·G60', body: '대형', fuel: ['가솔린'],
-      price: [3500, 7000], years: '2020~2024', yMax: 2024, img: 'large',
+      price: [3500, 7000], years: '2020~2024', yMax: 2024, img: 'sedanImport',
       opts: ['sunroof', 'vent', 'heated', 'scc', 'hud', 'avm', 'tailgate'],
       trim: '520i / 530i xDrive M 스포츠',
       checks: ['2020~2023년식 G30 냉각수·오일 누유와 에어 서스펜션 상태 확인', '정비 이력서·보증 연장 여부 확인'],
@@ -403,7 +408,7 @@ window.USEDCAR_DATA = {
     },
     {
       id: 'bmwx5', brand: 'bmw', name: 'X5', gen: 'G05', body: 'SUV', fuel: ['가솔린'],
-      price: [6000, 9500], years: '2020~2024', yMax: 2024, img: 'suv',
+      price: [6000, 9500], years: '2020~2024', yMax: 2024, img: 'suvLarge',
       opts: ['sunroof', 'vent', 'heated', 'scc', 'hud', 'avm', 'tailgate'],
       trim: 'xDrive40i M 스포츠',
       checks: ['에어 서스펜션·냉각계통 이력 확인', '2020~2021년식 초기형 소프트웨어·부품 상태 확인'],
@@ -413,7 +418,7 @@ window.USEDCAR_DATA = {
     /* ── 벤츠 ── */
     {
       id: 'cclass', brand: 'benz', name: 'C클래스', gen: 'W206·W205', body: '준중형', fuel: ['가솔린'],
-      price: [3300, 5500], years: '2021~2024', yMax: 2024, img: 'compact',
+      price: [3300, 5500], years: '2021~2024', yMax: 2024, img: 'sedanImport',
       opts: ['sunroof', 'vent', 'heated', 'scc', 'hud', 'avm', 'carplay'],
       trim: 'C200 아방가르드 / C300 AMG 라인',
       checks: ['48V 마일드 하이브리드 배터리·시동 상태 확인', '정비 이력(오일·브레이크) 및 보증 만료 확인'],
@@ -421,7 +426,7 @@ window.USEDCAR_DATA = {
     },
     {
       id: 'eclass', brand: 'benz', name: 'E클래스', gen: 'W213·W214', body: '대형', fuel: ['가솔린'],
-      price: [4200, 7500], years: '2020~2024', yMax: 2024, img: 'large',
+      price: [4200, 7500], years: '2020~2024', yMax: 2024, img: 'sedanImport',
       opts: ['sunroof', 'vent', 'heated', 'scc', 'hud', 'avm', 'tailgate'],
       trim: 'E300 아방가르드 / E250',
       checks: ['2020~2023년식 W213 에어 서스펜션·냉각계통 이력 확인', '정비 이력서·보증 연장 여부 확인'],
@@ -429,7 +434,7 @@ window.USEDCAR_DATA = {
     },
     {
       id: 'glc', brand: 'benz', name: 'GLC', gen: 'X254·X253', body: 'SUV', fuel: ['가솔린'],
-      price: [4500, 6800], years: '2021~2024', yMax: 2024, img: 'suv',
+      price: [4500, 6800], years: '2021~2024', yMax: 2024, img: 'suvMid',
       opts: ['sunroof', 'vent', 'heated', 'scc', 'hud', 'avm', 'tailgate'],
       trim: 'GLC300 4MATIC / GLC200',
       checks: ['에어 서스펜션(옵션)·4MATIC 구동계 상태 확인', '정비 이력·보증 만료 확인'],
@@ -439,7 +444,7 @@ window.USEDCAR_DATA = {
     /* ── 아우디 ── */
     {
       id: 'audia6', brand: 'audi', name: 'A6', gen: 'C8', body: '대형', fuel: ['가솔린'],
-      price: [3300, 5800], years: '2020~2023', yMax: 2023, img: 'large',
+      price: [3300, 5800], years: '2020~2023', yMax: 2023, img: 'sedanImport',
       opts: ['sunroof', 'vent', 'heated', 'scc', 'hud', 'avm', 'carplay'],
       trim: '45 TFSI 콰트로 프리미엄',
       checks: ['콰트로 구동계·에어 서스펜션(옵션) 상태 확인', '아우디 정비 이력·부품 수급 확인'],
@@ -447,7 +452,7 @@ window.USEDCAR_DATA = {
     },
     {
       id: 'audiq5', brand: 'audi', name: 'Q5', gen: 'FY', body: 'SUV', fuel: ['가솔린'],
-      price: [3500, 5500], years: '2021~2024', yMax: 2024, img: 'suv',
+      price: [3500, 5500], years: '2021~2024', yMax: 2024, img: 'suvMid',
       opts: ['sunroof', 'vent', 'heated', 'scc', 'avm', 'tailgate', 'carplay'],
       trim: '40 TFSI 콰트로 프리미엄',
       checks: ['콰트로 구동계·변속기 이력 확인', '정비 이력서·타이어 상태 확인'],
@@ -465,7 +470,7 @@ window.USEDCAR_DATA = {
     },
     {
       id: 'modely', brand: 'tesla', name: '모델 Y', gen: '2021~2024', body: '전기', fuel: ['전기'],
-      price: [2900, 4600], years: '2021~2024', yMax: 2024, img: 'ev',
+      price: [2900, 4600], years: '2021~2024', yMax: 2024, img: 'evSuv',
       opts: ['heated', 'scc', 'tailgate'],
       trim: '롱레인지 AWD / RWD',
       checks: ['배터리 SOH·충전 이력 확인', '2021~2022년식 초기형 하체·소음 확인'],
@@ -485,7 +490,7 @@ window.USEDCAR_DATA = {
     /* ── 렉서스 ── */
     {
       id: 'lexus-es', brand: 'lexus', name: 'ES', gen: 'XZ10', body: '대형', fuel: ['가솔린', '하이브리드'],
-      price: [4000, 6300], years: '2021~2024', yMax: 2024, img: 'large',
+      price: [4000, 6300], years: '2021~2024', yMax: 2024, img: 'sedanImport',
       opts: ['sunroof', 'vent', 'heated', 'scc', 'hud', 'avm'],
       trim: 'ES300h / ES250',
       checks: ['하이브리드 배터리·인버터 이력 확인', '정비 이력·보증 만료 확인'],
@@ -495,7 +500,7 @@ window.USEDCAR_DATA = {
     /* ── 현대(추가) ── */
     {
       id: 'kona', brand: 'hyundai', name: '코나', gen: 'OS·SX2', body: 'SUV', fuel: ['가솔린', '하이브리드'],
-      price: [1400, 2600], years: '2020~2024', yMax: 2024, img: 'suv',
+      price: [1400, 2600], years: '2020~2024', yMax: 2024, img: 'suvCompact',
       opts: ['sunroof', 'vent', 'heated', 'scc', 'hud', 'carplay'],
       trim: '1.6 터보 인스퍼레이션 / 1.6 하이브리드',
       checks: ['하이브리드 배터리 보증 잔여 기간 확인', 'OS(2020년식) 1.6 터보 엔진 오일 소모 확인'],
