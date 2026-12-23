@@ -1146,5 +1146,1210 @@ window.BJJ_DATA = {
     { num: '03', ic: '↔️', ko: '패스', en: 'Pass', desc: '상대 다리를 넘어 사이드·니온벨리로. 통과 후 3초 이상 통제해야 3점.', tag: '가드 패스 3점' },
     { num: '04', ic: '👑', ko: '마운트 · 백', en: 'Mount / Back', desc: '가장 높은 점수 구간. 마운트·백 컨트롤을 3초 이상 잡으면 각각 4점.', tag: '마운트·백 4점' },
     { num: '05', ic: '🔥', ko: '서브미션', en: 'Submission', desc: '초크·관절기로 상대가 탭하게 만들면 점수와 상관없이 즉시 승리.', tag: '탭 = 즉시 승리' }
-  ]
+  ],
+
+  videos: {
+    "mount": {
+      "id": "kft2AkvKhWU",
+      "title": "Best Way To Control The Mount In Jiu Jitsu by Gordon Ryan",
+      "channel": "Bernardo Faria BJJ Fanatics"
+    },
+    "back-control": {
+      "id": "zcJe8NnWtfk",
+      "title": "Back Attack Secrets with Gordon Ryan",
+      "channel": "Gordon Ryan"
+    },
+    "side-control": {
+      "id": "5dRzDEnFTqY",
+      "title": "How to Hold Side Control Concepts (Hips, Shoulders, Neck)",
+      "channel": "Chewjitsu"
+    },
+    "knee-on-belly": {
+      "id": "3p-6MUsIy90",
+      "title": "Lots of Knee on Belly Attacks | Jiu-Jitsu Submissions",
+      "channel": "Knight Jiu-Jitsu"
+    },
+    "turtle": {
+      "id": "A8JVwd_OoSY",
+      "title": "Jiu Jitsu vs Wrestling - Understanding Turtle Position by Gordon Ryan",
+      "channel": "Bernardo Faria BJJ Fanatics"
+    },
+    "closed-guard": {
+      "id": "KKxD5kdOkk0",
+      "title": "BJJ Closed Guard Principles",
+      "channel": "Stephan Kesting"
+    },
+    "open-guard": {
+      "id": "LPet-GrNNB8",
+      "title": "Understanding The Jiu Jitsu Open Guard by Gordon Ryan",
+      "channel": "Bernardo Faria BJJ Fanatics"
+    },
+    "half-guard": {
+      "id": "E8x1Cva8hJ8",
+      "title": "How To Build The Perfect Half Guard Game by John Danaher",
+      "channel": "Bernardo Faria BJJ Fanatics"
+    },
+    "deep-half-guard": {
+      "id": "ojvH99btFYo",
+      "title": "3 Very Efficient Sweeps From Deep Half Guard by Leonardo Nogueira",
+      "channel": "Bernardo Faria BJJ Fanatics"
+    },
+    "butterfly-guard": {
+      "id": "0WG1MYvgXAM",
+      "title": "BJJ Butterfly Guard - Most Important Principles by Marcelo Garcia",
+      "channel": "Bernardo Faria BJJ Fanatics"
+    },
+    "de-la-riva": {
+      "id": "xa0c5HHTuhM",
+      "title": "De la Riva Guard Basics & 4 Great Options",
+      "channel": "Knight Jiu-Jitsu"
+    },
+    "spider-guard": {
+      "id": "5ciTwCNs8uM",
+      "title": "Spider Guard Fundamentals by Rafael Lovato Jr.",
+      "channel": "BJJ Fanatics"
+    },
+    "x-guard": {
+      "id": "6GMAwcmWcpE",
+      "title": "The BEST Guard In BJJ... X Guard",
+      "channel": "Jordan Teaches Jiujitsu"
+    },
+    "reverse-dlr": {
+      "id": "sViKOV2epJI",
+      "title": "Reverse De La Riva 101 (Lachlan Giles)",
+      "channel": "Absolute MMA St Kilda - Melbourne"
+    },
+    "rear-naked-choke": {
+      "id": "l8-JI7NND3E",
+      "title": "How To Perform The Perfect Rear Naked Choke by John Danaher",
+      "channel": "Bernardo Faria BJJ Fanatics"
+    },
+    "guillotine-choke": {
+      "id": "YWwRC0V6O9Y",
+      "title": "How to do the Guillotine in Jiu Jitsu | Everything You Need to Know!",
+      "channel": "Matt Arroyo Jiu Jitsu "
+    },
+    "triangle-choke": {
+      "id": "LDE0fkzZT6I",
+      "title": "How To Do The Perfect Triangle Choke Even If You Have Short Legs by John Danaher",
+      "channel": "Bernardo Faria BJJ Fanatics"
+    },
+    "armbar": {
+      "id": "GshEzcqlUbY",
+      "title": "How To Do The Perfect Armbar by John Danaher",
+      "channel": "Bernardo Faria BJJ Fanatics"
+    },
+    "kimura": {
+      "id": "mVkKOPNGvjA",
+      "title": "Kimura From Closed Guard For White Belts (Small Details To Improve Success)",
+      "channel": "Chewjitsu"
+    },
+    "americana": {
+      "id": "JvmL30gM-FE",
+      "title": "Americana Armlock: The Three Most Common Errors",
+      "channel": "Stephan Kesting"
+    },
+    "omoplata": {
+      "id": "U87WJbHqdQU",
+      "title": "Omoplata Setup by Mikey Musumeci",
+      "channel": "BJJ Fanatics"
+    },
+    "cross-collar-choke": {
+      "id": "8wLWTw8G0c0",
+      "title": "ROGER GRACIE Shows How To Do the Perfect Cross Choke From Mount",
+      "channel": "Bernardo Faria BJJ Fanatics"
+    },
+    "ezekiel-choke": {
+      "id": "w-KCxVQFMOU",
+      "title": "Roger Gracie, Setting Up the Ezekiel Choke.",
+      "channel": "JiuJitsuMag"
+    },
+    "bow-and-arrow-choke": {
+      "id": "14OlXBLcguE",
+      "title": "Marcelo Garcia: Bow & Arrow Choke Variation",
+      "channel": "Marcelo Garcia Jiu-Jitsu"
+    },
+    "straight-ankle-lock": {
+      "id": "5ZAqUQpsus8",
+      "title": "Straight Ankle Lock for White Belts (Powerful Details for More Finishes)",
+      "channel": "Chewjitsu"
+    },
+    "kneebar": {
+      "id": "-uKV_QWA1IA",
+      "title": "How To Do The Most Powerful BJJ Kneebar by Victor Hugo",
+      "channel": "Bernardo Faria BJJ Fanatics"
+    },
+    "heel-hook": {
+      "id": "w-W0ug7Edag",
+      "title": "Inside Heel Hook: Setup and Safety (Lachlan Giles)",
+      "channel": "Absolute MMA St Kilda - Melbourne"
+    },
+    "north-south-choke": {
+      "id": "VkI7wuhN2Ps",
+      "title": "How To Perfect Your North South Choke by Marcelo Garcia",
+      "channel": "Bernardo Faria BJJ Fanatics"
+    },
+    "darce-choke": {
+      "id": "VOliFfkp5Ik",
+      "title": "How to do the D'Arce Choke, Step by Step",
+      "channel": "Stephan Kesting"
+    },
+    "anaconda-choke": {
+      "id": "vJr2o8B1rDM",
+      "title": "BJJ Chokes - How To Do The Anaconda Choke & The Darce Choke",
+      "channel": "Knight Jiu-Jitsu"
+    },
+    "loop-choke": {
+      "id": "SNASDxyjcAA",
+      "title": "Loop Chokes Please! (Basics on How the BJJ Loop Choke Works)",
+      "channel": "Chewjitsu"
+    },
+    "toe-hold": {
+      "id": "7wVbUS0jCts",
+      "title": "The Toe Hold - How & When to Use It | Jiu-Jitsu Submissions",
+      "channel": "Knight Jiu-Jitsu"
+    },
+    "arm-triangle": {
+      "id": "XMN6eFY0u-g",
+      "title": "How To Do The PERFECT Arm Triangle... It's All In The Bite | BJJ Technique",
+      "channel": "Jordan Teaches Jiujitsu"
+    },
+    "rubber-guard": {
+      "id": "7ukIp8aQu4M",
+      "title": "Rubber Guard Fundamentals | Basics and Not-So Basics",
+      "channel": "Knight Jiu-Jitsu"
+    },
+    "torreando-pass": {
+      "id": "IhWp0P7jXVg",
+      "title": "Toreando Pass (Lachlan Giles)",
+      "channel": "Absolute MMA St Kilda - Melbourne"
+    },
+    "knee-cut-pass": {
+      "id": "3IqCi1GXmOg",
+      "title": "The Best Knee Cut Pass by Lucas Lepri",
+      "channel": "Bernardo Faria BJJ Fanatics"
+    },
+    "over-under-pass": {
+      "id": "hKZgRdnj4s4",
+      "title": "Over under pass (Lachlan Giles)",
+      "channel": "Absolute MMA St Kilda - Melbourne"
+    },
+    "double-under-pass": {
+      "id": "IzdqjoYleMY",
+      "title": "3 Different Options From The Double Under Jiu Jitsu Guard Passing by Mica Galvao",
+      "channel": "Bernardo Faria BJJ Fanatics"
+    },
+    "leg-drag-pass": {
+      "id": "x5AsEhq3bio",
+      "title": "Leg Drag Guard Pass Step-by-Step Breakdown",
+      "channel": "Gracie Barra"
+    },
+    "long-step-pass": {
+      "id": "dq4IEWbTJLg",
+      "title": "Excerpt: Positioning & Posture | Longstep Masterclass | Tainan Dalpra | AOJ+",
+      "channel": "ART OF JIU JITSU"
+    },
+    "hip-bump-sweep": {
+      "id": "86eSdQYSjxA",
+      "title": "The BJJ Hip Bump Sweep and How to Connect It to Other Attacks, by Jon Thomas",
+      "channel": "Stephan Kesting"
+    },
+    "flower-sweep": {
+      "id": "JrW9IIlYs14",
+      "title": "Flower Sweep  (Tips to Counter the Guard Break and Improve Timing)",
+      "channel": "Chewjitsu"
+    },
+    "scissor-sweep": {
+      "id": "UBf7uF5x8GQ",
+      "title": "Scissor Sweep for BJJ White Belts (Try These Adjustments)",
+      "channel": "Chewjitsu"
+    },
+    "butterfly-sweep": {
+      "id": "-wftJg6jm3E",
+      "title": "Butterfly Guard Guide In Gi & Nogi | BJJ Fundamentals",
+      "channel": "Jordan Teaches Jiujitsu"
+    },
+    "pendulum-sweep": {
+      "id": "F0Qz-DcqxJw",
+      "title": "Pendulum Sweep from Full Guard (Effective At Any Level in BJJ)",
+      "channel": "Chewjitsu"
+    },
+    "old-school-sweep": {
+      "id": "-S1lhWAX2ps",
+      "title": "Roberto 'Gordo' Correa Teaches the Old School Half Guard Sweep",
+      "channel": "Stephan Kesting"
+    },
+    "deep-half-sweep": {
+      "id": "zDD2ORNn_yw",
+      "title": "Pulling Deep Half Guard TRANSITION TO the Faria Sweep by Bernardo Faria",
+      "channel": "BJJ Fanatics"
+    },
+    "double-leg": {
+      "id": "4DHzLvLd-0Y",
+      "title": "Basic Double Leg Takedown",
+      "channel": "Absolute MMA St Kilda - Melbourne"
+    },
+    "single-leg": {
+      "id": "4HBVdF5AXc0",
+      "title": "The Best Single Leg Takedown For Brazilian Jiu Jitsu by Andre Galvao",
+      "channel": "Bernardo Faria BJJ Fanatics"
+    },
+    "hip-toss": {
+      "id": "sBQXNxRsVjw",
+      "title": "Hip Throw O Goshi to Side Mount by Andre Galvao",
+      "channel": "BJJ Fanatics"
+    },
+    "osoto-gari": {
+      "id": "ommBYBxcCuE",
+      "title": "Osoto Gari's Most Important Detail",
+      "channel": "Shintaro Higashi"
+    },
+    "snap-down": {
+      "id": "BjvWqnaC5AI",
+      "title": "Snap down for BJJ  (Lachlan Giles)",
+      "channel": "Absolute MMA St Kilda - Melbourne"
+    },
+    "guard-pull": {
+      "id": "oWuEFFo-tWM",
+      "title": "PULL GUARD Quick and Easy! (EVERY White Belt Should Know This)",
+      "channel": "Keenan Cornelius"
+    },
+    "body-lock-back-take": {
+      "id": "J5hUhxbO-Oo",
+      "title": "6-ish Takedowns from Rear Clinch | Grappling Takedowns",
+      "channel": "Knight Jiu-Jitsu"
+    },
+    "imanari-roll": {
+      "id": "BJ9c7L3lmPc",
+      "title": "How To Do The Perfect Imanari Roll by Masakazu Imanari",
+      "channel": "Bernardo Faria BJJ Fanatics"
+    },
+    "bridge-and-shrimp": {
+      "id": "4fyMiLey6rI",
+      "title": "Make Your Hip Escape (Shrimp) Unstoppable by Henry Akins",
+      "channel": "Bernardo Faria BJJ Fanatics"
+    },
+    "upa": {
+      "id": "EMEueexp9zU",
+      "title": "How To Do The Perfect BJJ Mount Escape by John Danaher",
+      "channel": "Bernardo Faria BJJ Fanatics"
+    },
+    "elbow-escape": {
+      "id": "FyqaWxyMtLc",
+      "title": "Mastering The Elbow Escape - Jiu-Jitsu Fundamentals",
+      "channel": "Knight Jiu-Jitsu"
+    },
+    "side-control-escape": {
+      "id": "cuXq-k__9lQ",
+      "title": "How To Do The Perfect BJJ Side Control Escape by John Danaher",
+      "channel": "Bernardo Faria BJJ Fanatics"
+    },
+    "knee-on-belly-escape": {
+      "id": "DXY62BhR-nQ",
+      "title": "Jiu-Jitsu Escapes | Knee on Belly Escapes that Really Help",
+      "channel": "Knight Jiu-Jitsu"
+    },
+    "back-escape": {
+      "id": "rHr_Xge5eIw",
+      "title": "Jiu-Jitsu Escapes | 5 Ways Out of Back Mount",
+      "channel": "Knight Jiu-Jitsu"
+    },
+    "triangle-escape": {
+      "id": "XvsneDpJ18Y",
+      "title": "Six Triangle Choke Escapes | From Early to Very Late",
+      "channel": "Knight Jiu-Jitsu"
+    },
+    "straight-ankle-lock-defense": {
+      "id": "R6UYyMKi0oU",
+      "title": "Marcelo Garcia: Escaping Straight Ankle Lock",
+      "channel": "Marcelo Garcia Jiu-Jitsu"
+    }
+  },
+
+  rankings: {
+    "asOf": "2026-12-23",
+    "disclaimer": "랭킹은 공식 발표 기준 참고용이며 수시로 변동될 수 있습니다.",
+    "p4pNote": "FloGrappling P4P는 편집팀이 Gi·No-Gi 대회 결과를 바탕으로 매월 갱신하는 파운드포파운드 랭킹입니다.",
+    "ibjjfNote": "IBJJF 공식 포인트 랭킹은 성인 블랙벨트의 최근 3개 시즌 대회 성적을 포인트로 환산한 순위입니다.",
+    "ibjjfUpdated": "2026-12-21",
+    "p4pUpdated": "2026-12-15",
+    "ibjjfUrl": "https://ibjjf.com/2026-athletes-ranking",
+    "sources": [
+      {
+        "name": "IBJJF 공식 랭킹",
+        "desc": "2025-2026 시즌 · 2026-12-21 갱신",
+        "url": "https://ibjjf.com/2026-athletes-ranking"
+      },
+      {
+        "name": "FloGrappling Gi 랭킹",
+        "desc": "2026-12-15 갱신",
+        "url": "https://www.flograppling.com/rankings/10824161-the-official-flograppling-gi-rankings-men-women"
+      },
+      {
+        "name": "FloGrappling No-Gi 랭킹",
+        "desc": "2026-12-15 갱신",
+        "url": "https://www.flograppling.com/rankings/11183335-the-official-flograppling-no-gi-rankings"
+      },
+      {
+        "name": "ADCC 2026 결과 (BJJ Heroes)",
+        "desc": "2026-09-13 · 크라쿠프",
+        "url": "https://www.bjjheroes.com/bjj-news/2026-adcc-world-championship-results"
+      },
+      {
+        "name": "IBJJF 2026 월드 결과",
+        "desc": "2026-06-01 · 롱비치",
+        "url": "https://www.bjjheroes.com/bjj-news/ibjjf-world-championship-2026-results"
+      },
+      {
+        "name": "IBJJF 2026 노기 월드 결과",
+        "desc": "2026-12-12 · 라스베이거스",
+        "url": "https://www.flograppling.com/articles/16609215-2026-ibjjf-no-gi-worlds-results-black-belt-champions"
+      }
+    ],
+    "boards": {
+      "gi-m": {
+        "id": "gi-m",
+        "label": "기(Gi) 남자",
+        "tag": "Gi · Men",
+        "source": "FloGrappling 공식 Gi P4P 랭킹",
+        "updated": "2026-12-15",
+        "url": "https://www.flograppling.com/rankings/10824161-the-official-flograppling-gi-rankings-men-women/56683-pound-for-pound-male-black-belt-ranking",
+        "fighters": [
+          {
+            "rank": 1,
+            "name": "Tainan Dalpra",
+            "ko": "타이난 달프라",
+            "team": "Art of Jiu Jitsu",
+            "country": "BRA",
+            "weight": "미들 · 82kg",
+            "titles": [
+              "2026 IBJJF 세계선수권 82kg 우승 (통산 4회)"
+            ],
+            "sig": [
+              "knee-cut-pass",
+              "back-control"
+            ]
+          },
+          {
+            "rank": 2,
+            "name": "Erich Munis",
+            "ko": "에리히 무니스",
+            "team": "Soldiers Jiu-Jitsu",
+            "country": "BRA",
+            "weight": "슈퍼헤비 · 100kg",
+            "titles": [
+              "2026 세계선수권 오픈클래스 우승 (통산 7회)",
+              "IBJJF 공식 Gi 랭킹 1위 · 1,100점"
+            ],
+            "sig": [
+              "bow-and-arrow-choke",
+              "armbar"
+            ]
+          },
+          {
+            "rank": 3,
+            "name": "Diego Pato",
+            "ko": "디에구 파투",
+            "team": "Art of Jiu Jitsu",
+            "country": "BRA",
+            "weight": "라이트페더 · 64kg",
+            "titles": [
+              "2026 세계선수권 64kg 우승 (역대 최다 5회)",
+              "2026 유러피언·판·월드 석권"
+            ]
+          },
+          {
+            "rank": 4,
+            "name": "Jansen Gomes",
+            "ko": "잔센 고메스",
+            "team": "Checkmat",
+            "country": "BRA",
+            "weight": "미디엄헤비 · 88kg",
+            "titles": [
+              "2026 세계선수권 88kg 우승 (통산 3회)"
+            ],
+            "sig": [
+              "cross-collar-choke",
+              "back-control"
+            ]
+          },
+          {
+            "rank": 5,
+            "name": "Cole Abate",
+            "ko": "콜 아베이트",
+            "team": "Art of Jiu Jitsu",
+            "country": "USA",
+            "weight": "페더 · 70kg",
+            "titles": [
+              "2026 세계선수권 70kg 우승 (첫 우승)",
+              "2026 노기 세계선수권 라이트급 우승"
+            ],
+            "sig": [
+              "heel-hook"
+            ]
+          },
+          {
+            "rank": 6,
+            "name": "Matheus Gabriel",
+            "ko": "마테우스 가브리엘",
+            "team": "Inevat",
+            "country": "BRA",
+            "weight": "라이트 · 76kg",
+            "titles": [
+              "2026 세계선수권 76kg 우승 (타이틀 방어)"
+            ],
+            "sig": [
+              "armbar"
+            ]
+          },
+          {
+            "rank": 7,
+            "name": "Fellipe Andrew",
+            "ko": "펠리페 앤드류",
+            "team": "Alliance",
+            "country": "BRA",
+            "weight": "헤비 · 94kg",
+            "titles": [
+              "2026 IBJJF Crown 헤비급 우승"
+            ],
+            "sig": [
+              "arm-triangle",
+              "americana"
+            ]
+          },
+          {
+            "rank": 8,
+            "name": "Mica Galvão",
+            "ko": "미카 갈방",
+            "team": "Thyago Martins",
+            "country": "BRA",
+            "weight": "미들 · 82kg",
+            "titles": [
+              "2026 IBJJF Crown 미들급 우승",
+              "2026 뉴저지 스프링 오픈 더블 골드"
+            ],
+            "sig": [
+              "armbar"
+            ]
+          },
+          {
+            "rank": 9,
+            "name": "Andy Murasaki",
+            "ko": "앤디 무라사키",
+            "team": "Art of Jiu Jitsu",
+            "country": "BRA",
+            "weight": "미들 · 82kg",
+            "titles": [
+              "2026 IBJJF Crown 미들급 준우승 (2024·2025 챔피언)"
+            ]
+          },
+          {
+            "rank": 10,
+            "name": "Nolan Stuart",
+            "ko": "놀란 스튜어트",
+            "team": "Brea Jiu-Jitsu",
+            "country": "USA",
+            "weight": "슈퍼헤비 · 100kg",
+            "titles": [
+              "2026 IBJJF Pan 슈퍼헤비 우승",
+              "2025 IBJJF Crown 헤비급 우승"
+            ],
+            "sig": [
+              "omoplata"
+            ]
+          }
+        ]
+      },
+      "nogi-m": {
+        "id": "nogi-m",
+        "label": "노기(No-Gi) 남자",
+        "tag": "No-Gi · Men",
+        "source": "FloGrappling 공식 No-Gi P4P 랭킹",
+        "updated": "2026-12-15",
+        "url": "https://www.flograppling.com/rankings/11183335-the-official-flograppling-no-gi-rankings/56703-mens-pound-for-pound-no-gi-rankings",
+        "fighters": [
+          {
+            "rank": 1,
+            "name": "Pawel Jaworski",
+            "ko": "파벨 요르스키",
+            "team": "Academia Gorila",
+            "country": "POL",
+            "weight": "미디엄헤비 · 85kg",
+            "titles": [
+              "2026 ADCC -88kg 우승",
+              "2026 노기 세계선수권 미디엄헤비·오픈클래스 우승",
+              "IBJJF 공식 노기 랭킹 1위 · 1,536점"
+            ]
+          },
+          {
+            "rank": 2,
+            "name": "Luke Griffith",
+            "ko": "루크 그리피스",
+            "team": "Kingsway",
+            "country": "RSA",
+            "weight": "ADCC -99kg",
+            "titles": [
+              "2026 ADCC -99kg 우승"
+            ]
+          },
+          {
+            "rank": 3,
+            "name": "Victor Hugo",
+            "ko": "빅토르 우구",
+            "team": "Six Blades",
+            "country": "BRA",
+            "weight": "ADCC +99kg",
+            "titles": [
+              "2026 ADCC +99kg 우승 (전 경기 서브미션)"
+            ]
+          },
+          {
+            "rank": 4,
+            "name": "Kaynan Duarte",
+            "ko": "카이난 두아르치",
+            "team": "Victory Ultra",
+            "country": "BRA",
+            "weight": "ADCC -99kg",
+            "titles": [
+              "2026 ADCC -99kg 준우승",
+              "ADCC 2026 슈퍼파이트 출전"
+            ]
+          },
+          {
+            "rank": 5,
+            "name": "Josh Saunders",
+            "ko": "조시 손더스",
+            "team": "Sydney West",
+            "country": "AUS",
+            "weight": "ADCC +99kg",
+            "titles": [
+              "2026 ADCC +99kg 준우승"
+            ]
+          },
+          {
+            "rank": 6,
+            "name": "Felipe Pena",
+            "ko": "펠리페 페냐",
+            "team": "Gracie Barra",
+            "country": "BRA",
+            "weight": "앱솔루트",
+            "titles": [
+              "2026 ADCC 앱솔루트 우승 (역대 최초 2회)"
+            ]
+          },
+          {
+            "rank": 7,
+            "name": "Tye Ruotolo",
+            "ko": "타이 루오톨로",
+            "team": "CSW",
+            "country": "USA",
+            "weight": "웰터급",
+            "titles": [
+              "ONE 웰터급 서브미션 그래플링 챔피언",
+              "2026 ONE Fight Night 41 판정승 (vs 파벨 요르스키)"
+            ]
+          },
+          {
+            "rank": 8,
+            "name": "Andrew Tackett",
+            "ko": "앤드류 태킷",
+            "team": "UFC PI",
+            "country": "USA",
+            "weight": "77kg",
+            "titles": [
+              "2026 UFC BJJ 3연승 (로샤·그레이시·워직)"
+            ],
+            "sig": [
+              "rear-naked-choke"
+            ]
+          },
+          {
+            "rank": 9,
+            "name": "Elder Cruz",
+            "ko": "엘더 크루즈",
+            "team": "Lucas Leite",
+            "country": "USA",
+            "weight": "슈퍼헤비 · 97kg",
+            "titles": [
+              "2026 노기 세계선수권 슈퍼헤비 우승",
+              "2026 노기 세계선수권 오픈클래스 준우승"
+            ]
+          },
+          {
+            "rank": 10,
+            "name": "Cole Abate",
+            "ko": "콜 아베이트",
+            "team": "AOJ",
+            "country": "USA",
+            "weight": "라이트 · 73kg",
+            "titles": [
+              "2026 노기 세계선수권 라이트급 우승",
+              "2026 세계선수권 70kg 우승"
+            ],
+            "sig": [
+              "heel-hook"
+            ]
+          }
+        ]
+      },
+      "gi-w": {
+        "id": "gi-w",
+        "label": "여성 기(Gi)",
+        "tag": "Gi · Women",
+        "source": "FloGrappling 공식 Gi 여성 P4P 랭킹",
+        "updated": "2026-12-15",
+        "url": "https://www.flograppling.com/rankings/10824161-the-official-flograppling-gi-rankings-men-women/56362-pound-for-pound-female-gi-jiu-jitsu-ranking",
+        "fighters": [
+          {
+            "rank": 1,
+            "name": "Gabi Pessanha",
+            "ko": "가비 페사냐",
+            "team": "Infight JJ",
+            "country": "BRA",
+            "weight": "+79kg",
+            "titles": [
+              "2026 세계선수권 +79kg·오픈클래스 우승 (통산 11회)",
+              "IBJJF 공식 Gi 랭킹 1위 · 2,068.5점"
+            ],
+            "sig": [
+              "straight-ankle-lock"
+            ]
+          },
+          {
+            "rank": 2,
+            "name": "Mayssa Bastos",
+            "ko": "마이사 바스투스",
+            "team": "Art of Jiu Jitsu",
+            "country": "BRA",
+            "weight": "루스터 · 48kg",
+            "titles": [
+              "2026 세계선수권 48kg 우승 (7연패)",
+              "2026 노기 세계선수권 48kg 우승 (통산 6회)"
+            ],
+            "sig": [
+              "rear-naked-choke"
+            ]
+          },
+          {
+            "rank": 3,
+            "name": "Janaina Lebre",
+            "ko": "자나이나 레브리",
+            "team": "Lebre Jiu-Jitsu Academy",
+            "country": "BRA",
+            "weight": "라이트 · 63kg",
+            "titles": [
+              "2026 세계선수권 63kg 우승 (2연패)"
+            ],
+            "sig": [
+              "straight-ankle-lock"
+            ]
+          },
+          {
+            "rank": 4,
+            "name": "Sarah Galvão",
+            "ko": "사라 갈방",
+            "team": "Atos Jiu-Jitsu",
+            "country": "BRA",
+            "weight": "라이트 · 63kg",
+            "titles": [
+              "2026 세계선수권 63kg 준우승",
+              "2026 ADCC -65kg 준우승",
+              "IBJJF 공식 Gi 랭킹 3위 · 931.5점"
+            ],
+            "sig": [
+              "rear-naked-choke"
+            ]
+          },
+          {
+            "rank": 5,
+            "name": "Larissa Dias",
+            "ko": "라리사 디아스",
+            "team": "Elementum Jiu-Jitsu",
+            "country": "BRA",
+            "weight": "헤비 · 79kg",
+            "titles": [
+              "2026 세계선수권 79kg 우승 (통산 3회)"
+            ],
+            "sig": [
+              "toe-hold"
+            ]
+          },
+          {
+            "rank": 6,
+            "name": "Thamara Ferreira",
+            "ko": "타마라 페레이라",
+            "team": "Fratres Brazilian Jiu-Jitsu",
+            "country": "BRA",
+            "weight": "미디엄헤비 · 74kg",
+            "titles": [
+              "2026 세계선수권 74kg 우승 (통산 3회)"
+            ]
+          },
+          {
+            "rank": 7,
+            "name": "Ashlee Funegra",
+            "ko": "애슐리 푸네그라",
+            "team": "Art of Jiu Jitsu",
+            "country": "USA",
+            "weight": "라이트페더 · 53kg",
+            "titles": [
+              "2026 세계선수권 53kg 우승",
+              "2026 노기 세계선수권 53kg 우승 (2연패)"
+            ],
+            "sig": [
+              "armbar"
+            ]
+          },
+          {
+            "rank": 8,
+            "name": "Tayane Porfirio",
+            "ko": "타이아니 포르피리우",
+            "team": "Alliance",
+            "country": "BRA",
+            "weight": "슈퍼헤비",
+            "titles": [
+              "2026 세계선수권 +79kg 준우승",
+              "2026 세계선수권 오픈클래스 준우승"
+            ]
+          },
+          {
+            "rank": 9,
+            "name": "Lillian Marchand",
+            "ko": "릴리안 마르샹",
+            "team": "Atos Jiu-Jitsu",
+            "country": "CAN",
+            "weight": "미들 · 69kg",
+            "titles": [
+              "2026 세계선수권 69kg 우승",
+              "2026 노기 세계선수권 라이트급 준우승"
+            ]
+          },
+          {
+            "rank": 10,
+            "name": "Elisabeth Clay",
+            "ko": "엘리자베스 클레이",
+            "team": "Ares BJJ",
+            "country": "USA",
+            "weight": "미들",
+            "titles": [
+              "2026 세계선수권 69kg 준우승",
+              "2026 노기 세계선수권 미들·오픈클래스 준우승",
+              "IBJJF 공식 노기 랭킹 2위 · 715.5점"
+            ],
+            "sig": [
+              "toe-hold"
+            ]
+          }
+        ]
+      },
+      "nogi-w": {
+        "id": "nogi-w",
+        "label": "여성 노기(No-Gi)",
+        "tag": "No-Gi · Women",
+        "source": "FloGrappling 공식 No-Gi 여성 P4P 랭킹",
+        "updated": "2026-12-15",
+        "url": "https://www.flograppling.com/rankings/11183335-the-official-flograppling-no-gi-rankings/56714-womens-pound-for-pound-no-gi-rankings",
+        "fighters": [
+          {
+            "rank": 1,
+            "name": "Helena Crevar",
+            "ko": "헬레나 크레바르",
+            "team": "Kingsway",
+            "country": "USA",
+            "weight": "+76.5kg",
+            "titles": [
+              "2026 ADCC +65kg 우승 (역대 최연소 · 전 경기 서브미션)",
+              "2026 노기 세계선수권 슈퍼헤비 우승",
+              "2025 노기 세계선수권 미디엄헤비 우승"
+            ],
+            "sig": [
+              "heel-hook"
+            ]
+          },
+          {
+            "rank": 2,
+            "name": "Martyna Kapuscinska",
+            "ko": "마르티나 카푸신스카",
+            "team": "Academia Gorila",
+            "country": "POL",
+            "weight": "미디엄헤비 · 72kg",
+            "titles": [
+              "2026 노기 세계선수권 미디엄헤비·오픈클래스 우승",
+              "2026 노기 메이저 4대회 석권"
+            ],
+            "sig": [
+              "armbar"
+            ]
+          },
+          {
+            "rank": 3,
+            "name": "Ana Carolina Vieira",
+            "ko": "아나 카롤리나 비에이라",
+            "team": "Aviv",
+            "country": "BRA",
+            "weight": "ADCC -65kg",
+            "titles": [
+              "2026 ADCC -65kg 우승"
+            ]
+          },
+          {
+            "rank": 4,
+            "name": "Sarah Galvão",
+            "ko": "사라 갈방",
+            "team": "Atos",
+            "country": "USA",
+            "weight": "ADCC -65kg",
+            "titles": [
+              "2026 ADCC -65kg 준우승"
+            ]
+          },
+          {
+            "rank": 5,
+            "name": "Jasmine Rocha",
+            "ko": "재스민 로샤",
+            "team": "VRMA",
+            "country": "USA",
+            "weight": "ADCC -55kg",
+            "titles": [
+              "2026 ADCC -55kg 우승"
+            ]
+          },
+          {
+            "rank": 6,
+            "name": "Mayssa Bastos",
+            "ko": "마이사 바스투스",
+            "team": "AOJ",
+            "country": "BRA",
+            "weight": "루스터 · 48kg",
+            "titles": [
+              "2026 노기 세계선수권 루스터 우승 (통산 6회)",
+              "2026 세계선수권 48kg 우승"
+            ],
+            "sig": [
+              "rear-naked-choke"
+            ]
+          },
+          {
+            "rank": 7,
+            "name": "Sabrina Gondim",
+            "ko": "사브리나 곤징",
+            "team": "Fight Sports",
+            "country": "BRA",
+            "weight": "페더 · 57kg",
+            "titles": [
+              "2026 노기 세계선수권 페더 우승",
+              "2026 세계선수권 페더 우승"
+            ]
+          },
+          {
+            "rank": 8,
+            "name": "Cassia Moura",
+            "ko": "카시아 모우라",
+            "team": "LEAD",
+            "country": "BRA",
+            "weight": "페더",
+            "titles": [
+              "2026 IBJJF 유러피언 페더 우승",
+              "2025 노기 세계선수권 헤비 우승",
+              "UFC BJJ 여성 밴텀·플라이 타이틀"
+            ]
+          },
+          {
+            "rank": 9,
+            "name": "Adele Fornarino",
+            "ko": "아델레 포르나리노",
+            "team": "Absolute MMA",
+            "country": "AUS",
+            "weight": "플라이 · 55kg",
+            "titles": [
+              "2024 ADCC -55kg·앱솔루트 우승",
+              "2025 노기 세계선수권 페더 우승",
+              "2026 UFC BJJ 12 플라이 준우승"
+            ]
+          },
+          {
+            "rank": 10,
+            "name": "Ashlee Funegra",
+            "ko": "애슐리 푸네그라",
+            "team": "AOJ",
+            "country": "USA",
+            "weight": "라이트페더 · 52kg",
+            "titles": [
+              "2026 노기 세계선수권 라이트페더 우승 (2연패)",
+              "2026 세계선수권 53kg 우승"
+            ],
+            "sig": [
+              "armbar"
+            ]
+          }
+        ]
+      }
+    },
+    "ibjjf": {
+      "gi-m": {
+        "label": "기(Gi) 남자",
+        "url": "https://ibjjf.com/2026-athletes-ranking?filters%5Bs%5D=ranking-geral-gi&filters%5Branking_category%5D=adult&filters%5Bbelt%5D=black&filters%5Bgender%5D=male",
+        "rows": [
+          {
+            "rank": 1,
+            "name": "Erich Munis dos Santos",
+            "team": "Soldiers Jiu-Jitsu",
+            "pts": "1100.0"
+          },
+          {
+            "rank": 2,
+            "name": "Vinicius Liberati",
+            "team": "Soldiers Jiu-Jitsu",
+            "pts": "833.0"
+          },
+          {
+            "rank": 3,
+            "name": "Francisco Papasidero",
+            "team": "Brea Jiu-Jitsu",
+            "pts": "695.0"
+          },
+          {
+            "rank": 4,
+            "name": "Tainan Dalpra Costa",
+            "team": "AOJ",
+            "pts": "666"
+          },
+          {
+            "rank": 5,
+            "name": "Diego Oliveira Batista",
+            "team": "AOJ",
+            "pts": "654"
+          },
+          {
+            "rank": 6,
+            "name": "Dayvison Lucas Miranda L. Calado",
+            "team": "ZR Team Pernambuco",
+            "pts": "644.0"
+          },
+          {
+            "rank": 7,
+            "name": "Alexandre Papa Manara",
+            "team": "Lotus Club",
+            "pts": "612.0"
+          },
+          {
+            "rank": 8,
+            "name": "Ethan Roy Major",
+            "team": "Toronto BJJ",
+            "pts": "497.5"
+          },
+          {
+            "rank": 9,
+            "name": "Seif-Eddine Houmine",
+            "team": "GF Team France",
+            "pts": "494.0"
+          },
+          {
+            "rank": 10,
+            "name": "Alexander Sak",
+            "team": "Abdullaev Team",
+            "pts": "465.0"
+          }
+        ]
+      },
+      "nogi-m": {
+        "label": "노기(No-Gi) 남자",
+        "url": "https://ibjjf.com/2026-athletes-ranking?filters%5Bs%5D=ranking-geral-no-gi&filters%5Branking_category%5D=adult&filters%5Bbelt%5D=black&filters%5Bgender%5D=male",
+        "rows": [
+          {
+            "rank": 1,
+            "name": "Pawel Kacper Jaworski",
+            "team": "Academia Gorila",
+            "pts": "1536.0"
+          },
+          {
+            "rank": 2,
+            "name": "Elder Alexander Cruz Hernandez",
+            "team": "Lucas Leite Brazilian Jiu-Jitsu",
+            "pts": "652.5"
+          },
+          {
+            "rank": 3,
+            "name": "Vinicius Gomes Inacio",
+            "team": "Alliance San Diego",
+            "pts": "434.0"
+          },
+          {
+            "rank": 4,
+            "name": "João Pedro Nicolite Rocha",
+            "team": "Caio Terra Association Brasil",
+            "pts": "385.5"
+          },
+          {
+            "rank": 5,
+            "name": "Wallisson Oliveira Souza",
+            "team": "Campeão United Jiu-Jitsu",
+            "pts": "380.5"
+          },
+          {
+            "rank": 6,
+            "name": "Cole Anthony Abate",
+            "team": "AOJ",
+            "pts": "378"
+          },
+          {
+            "rank": 7,
+            "name": "Tarik Hopstock",
+            "team": "Frontline Academy",
+            "pts": "352.5"
+          },
+          {
+            "rank": 8,
+            "name": "Darlan Vinicius da Silva Casaca",
+            "team": "Atos Jiu-Jitsu Rio",
+            "pts": "319.5"
+          },
+          {
+            "rank": 9,
+            "name": "Rafael Souza Trabuco",
+            "team": "Gracie Barra Felipe Preguiça",
+            "pts": "306.0"
+          },
+          {
+            "rank": 10,
+            "name": "José Julián  Espinosa Flores",
+            "team": "Renzo Gracie International",
+            "pts": "301.5"
+          }
+        ]
+      },
+      "gi-w": {
+        "label": "여성 기(Gi)",
+        "url": "https://ibjjf.com/2026-athletes-ranking?filters%5Bs%5D=ranking-geral-gi&filters%5Branking_category%5D=adult&filters%5Bbelt%5D=black&filters%5Bgender%5D=female",
+        "rows": [
+          {
+            "rank": 1,
+            "name": "Gabrieli Pessanha de Souza Marinho",
+            "team": "Infight Jiu-Jitsu",
+            "pts": "2068.5"
+          },
+          {
+            "rank": 2,
+            "name": "Larissa Dias de Almeida",
+            "team": "Elementum Jiu-Jitsu",
+            "pts": "1226.5"
+          },
+          {
+            "rank": 3,
+            "name": "Sarah C. Firme Galvao",
+            "team": "Atos Jiu Jitsu USA",
+            "pts": "931.5"
+          },
+          {
+            "rank": 4,
+            "name": "Mayssa Caldas Pereira Bastos",
+            "team": "AOJ",
+            "pts": "667"
+          },
+          {
+            "rank": 5,
+            "name": "Olivia Evelyn Schauer",
+            "team": "Tony Passos Jiu-Jitsu",
+            "pts": "648.0"
+          },
+          {
+            "rank": 6,
+            "name": "Ashlee Funegra",
+            "team": "AOJ",
+            "pts": "558"
+          },
+          {
+            "rank": 7,
+            "name": "Marina Carraro Penedo",
+            "team": "Carranca Team",
+            "pts": "556.0"
+          },
+          {
+            "rank": 8,
+            "name": "Janaina Maia de Menezes",
+            "team": "Alliance USA",
+            "pts": "555.0"
+          },
+          {
+            "rank": 9,
+            "name": "Mariana Cabral Rolszt",
+            "team": "Gracie Humaita South Bay",
+            "pts": "503.5"
+          },
+          {
+            "rank": 10,
+            "name": "Jessica Caroline Coelho Dantas",
+            "team": "Pax Jiu-Jitsu Academy",
+            "pts": "448.0"
+          }
+        ]
+      },
+      "nogi-w": {
+        "label": "여성 노기(No-Gi)",
+        "url": "https://ibjjf.com/2026-athletes-ranking?filters%5Bs%5D=ranking-geral-no-gi&filters%5Branking_category%5D=adult&filters%5Bbelt%5D=black&filters%5Bgender%5D=female",
+        "rows": [
+          {
+            "rank": 1,
+            "name": "Martyna Kapuscinska",
+            "team": "Academia Gorila",
+            "pts": "820.5"
+          },
+          {
+            "rank": 2,
+            "name": "Elisabeth Ann Clay",
+            "team": "Six Blades Jiu-Jitsu Fort Worth - Team Marra",
+            "pts": "715.5"
+          },
+          {
+            "rank": 3,
+            "name": "Gabrieli Pessanha de Souza Marinho",
+            "team": "Infight Jiu-Jitsu",
+            "pts": "639.0"
+          },
+          {
+            "rank": 4,
+            "name": "Helena Crevar",
+            "team": "Kingsway Jiu-Jitsu",
+            "pts": "625.5"
+          },
+          {
+            "rank": 5,
+            "name": "Gabriele da Silva Schuck",
+            "team": "Double Five Highland Village",
+            "pts": "364.0"
+          },
+          {
+            "rank": 6,
+            "name": "Mariana Cabral Rolszt",
+            "team": "Gracie Humaita South Bay",
+            "pts": "327.5"
+          },
+          {
+            "rank": 7,
+            "name": "Mayssa Caldas Pereira Bastos",
+            "team": "AOJ",
+            "pts": "324"
+          },
+          {
+            "rank": 8,
+            "name": "Ashlee Funegra",
+            "team": "AOJ",
+            "pts": "315"
+          },
+          {
+            "rank": 9,
+            "name": "Injana Greta Goodman",
+            "team": "Grapple Collective",
+            "pts": "308.0"
+          },
+          {
+            "rank": 10,
+            "name": "Sabrina Rogéria Ataide B. Gondim",
+            "team": "Fight Sports",
+            "pts": "306.0"
+          }
+        ]
+      }
+    }
+  }
 };

@@ -57,7 +57,9 @@
     favs: new Set(loadJSON(LS_FAV, [])),
     glossaryQuery: '',
     lastFocus: null,
-    modalTechId: null
+    modalTechId: null,
+    rankSource: 'p4p',
+    rankCat: 'all'
   };
 
   /* ---------------- Toast ---------------- */
@@ -71,7 +73,7 @@
   }
 
   /* ---------------- Tabs ---------------- */
-  const TABS = ['dex', 'map', 'quiz', 'ref'];
+  const TABS = ['dex', 'map', 'quiz', 'rankings', 'ref'];
   function switchTab(tab, opts) {
     if (!TABS.includes(tab)) tab = 'dex';
     state.tab = tab;
@@ -263,7 +265,10 @@
         '<p class="tcard-summary">' + esc(t.summary) + '</p>' +
         '<div class="tcard-foot">' +
           '<span class="tcard-score">' + esc(shortScore(t)) + '</span>' +
-          '<span class="tcard-more">자세히 →</span>' +
+          '<span class="tcard-actions">' +
+            '<button type="button" class="tcard-video" data-video="' + t.id + '" aria-label="' + esc(t.ko) + ' 영상 보기">▶ 영상</button>' +
+            '<span class="tcard-more">자세히 →</span>' +
+          '</span>' +
         '</div>' +
       '</article>'
     );
@@ -286,6 +291,12 @@
   function initTechGrid() {
     const grid = $('#techGrid');
     grid.addEventListener('click', (e) => {
+      const videoBtn = e.target.closest('[data-video]');
+      if (videoBtn) {
+        e.stopPropagation();
+        openVideo(videoBtn.dataset.video);
+        return;
+      }
       const favBtn = e.target.closest('[data-fav]');
       if (favBtn) {
         e.stopPropagation();
@@ -297,10 +308,23 @@
     });
     grid.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
-      if (e.target.closest('[data-fav]')) return;
+      if (e.target.closest('[data-fav]') || e.target.closest('[data-video]')) return;
       const card = e.target.closest('.tcard');
       if (card) { e.preventDefault(); openTech(card.dataset.tech); }
     });
+  }
+
+  function videoUrl(id) { return 'https://www.youtube.com/watch?v=' + id; }
+  function ytSearchUrl(query) {
+    return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query);
+  }
+  function openVideo(id) {
+    const v = (DATA.videos || {})[id];
+    if (v && v.id) {
+      window.open(videoUrl(v.id), '_blank', 'noopener,noreferrer');
+    } else {
+      openTech(id, { scrollToVideo: true });
+    }
   }
 
   function toggleFav(id) {
@@ -317,7 +341,7 @@
   const modal = $('#techModal');
   const sheet = $('.modal-sheet', modal);
 
-  function openTech(id) {
+  function openTech(id, opts) {
     const t = TECH_MAP[id];
     if (!t) return;
     if (modal.hidden) state.lastFocus = document.activeElement;
@@ -340,8 +364,32 @@
       ? '<ul class="m-counter">' + counters.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul>'
       : '<p class="m-counter-empty">방어보다 먼저 자세를 지키는 것이 최선입니다.</p>';
 
+    const vid = (DATA.videos || {})[t.id];
+    const ytTutorial = ytSearchUrl(t.ko + ' ' + t.en + ' bjj tutorial');
+    const ytMatch = ytSearchUrl(t.en + ' bjj competition highlights');
+    const videoHTML =
+      '<div class="m-section m-video" id="modalVideo">' +
+        '<h4 class="m-h4">🎬 영상으로 배우기</h4>' +
+        (vid && vid.id
+          ? '<a class="m-video-card" href="' + videoUrl(vid.id) + '" target="_blank" rel="noopener noreferrer">' +
+              '<span class="m-video-thumb"><img src="https://i.ytimg.com/vi/' + esc(vid.id) + '/mqdefault.jpg" alt="" loading="lazy" width="160" height="90" /><span class="m-video-play" aria-hidden="true">▶</span></span>' +
+              '<span class="m-video-info">' +
+                '<span class="m-video-badge">✓ 확인된 YouTube 직접 영상</span>' +
+                '<strong class="m-video-title">' + esc(vid.title) + '</strong>' +
+                '<span class="m-video-ch">' + esc(vid.channel) + ' · YouTube에서 보기 ↗</span>' +
+              '</span>' +
+            '</a>'
+          : '') +
+        '<div class="m-video-links">' +
+          '<a class="m-search-link" href="' + ytTutorial + '" target="_blank" rel="noopener noreferrer">▶ 튜토리얼 영상 검색</a>' +
+          '<a class="m-search-link" href="' + ytMatch + '" target="_blank" rel="noopener noreferrer">▶ 경기 실전/하이라이트</a>' +
+        '</div>' +
+        '<p class="m-video-note">직접 영상은 채널명·제목을 확인해 연결했고, 검색 링크로는 최신 튜토리얼·경기 영상을 찾아볼 수 있어요.</p>' +
+      '</div>';
+
     $('#modalBody').innerHTML =
       '<p class="m-summary">' + esc(t.summary) + '</p>' +
+      videoHTML +
       '<div class="m-section">' +
         '<h4 class="m-h4">🎯 핵심 포인트</h4>' +
         '<ol class="m-steps">' + t.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' +
@@ -363,8 +411,17 @@
     updateModalFav();
     modal.hidden = false;
     document.body.classList.add('modal-open');
-    $('#modalBody').scrollTop = 0;
+    const mBody = $('#modalBody');
+    mBody.scrollTop = 0;
     sheet.focus();
+    if (opts && opts.scrollToVideo) {
+      const vs = $('#modalVideo');
+      if (vs) {
+        const vr = vs.getBoundingClientRect();
+        const br = mBody.getBoundingClientRect();
+        mBody.scrollTop += Math.max(0, vr.top - br.top - 10);
+      }
+    }
   }
 
   function updateModalFav() {
@@ -834,6 +891,150 @@
     updateBestLabels();
   }
 
+  /* ---------------- Rankings ---------------- */
+  const RANK = DATA.rankings || { boards: {}, ibjjf: {}, sources: [] };
+  const RANK_CATS = [
+    { v: 'all', label: '전체', boards: ['gi-m', 'nogi-m', 'gi-w', 'nogi-w'] },
+    { v: 'gi', label: '기(Gi)', boards: ['gi-m'] },
+    { v: 'nogi', label: '노기(No-Gi)', boards: ['nogi-m'] },
+    { v: 'women', label: '여성(Women)', boards: ['gi-w', 'nogi-w'] }
+  ];
+  const RANK_SOURCES = [
+    { v: 'p4p', label: 'FloGrappling P4P' },
+    { v: 'ibjjf', label: 'IBJJF 공식 포인트' }
+  ];
+  const COUNTRY_FLAG = { BRA: '🇧🇷', USA: '🇺🇸', POL: '🇵🇱', RSA: '🇿🇦', AUS: '🇦🇺', CAN: '🇨🇦', JPN: '🇯🇵', GBR: '🇬🇧' };
+
+  function fmtPts(p) {
+    const n = Number(p);
+    return Number.isFinite(n) ? n.toLocaleString('en-US', { maximumFractionDigits: 1 }) : String(p);
+  }
+
+  function buildRankingCards(fighters) {
+    return fighters.map(f => {
+      const sig = (f.sig || []).map(id => {
+        const t = TECH_MAP[id];
+        if (!t) return '';
+        return '<button type="button" class="rank-sig-btn" data-tech="' + t.id + '" aria-label="' + esc(t.ko) + ' 기술 도감 보기">' + esc(t.ko) + ' →</button>';
+      }).join('');
+      const flag = COUNTRY_FLAG[f.country] ? COUNTRY_FLAG[f.country] + ' ' : '';
+      return (
+        '<li class="rank-card' + (f.rank <= 3 ? ' is-top' : '') + '">' +
+          '<div class="rank-card-top">' +
+            '<span class="rank-num" aria-label="' + f.rank + '위">' + f.rank + '</span>' +
+            '<div class="rank-id">' +
+              '<p class="rank-name">' + esc(f.name) + '</p>' +
+              '<p class="rank-ko">' + esc(f.ko) + '</p>' +
+              '<p class="rank-sub">' + flag + esc(f.country) + ' · ' + esc(f.team) + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="rank-tags">' +
+            '<span class="rank-tag weight">체급 ' + esc(f.weight) + '</span>' +
+          '</div>' +
+          '<ul class="rank-titles">' + (f.titles || []).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
+          (sig ? '<div class="rank-sig"><span class="rank-sig-label">주특기</span>' + sig + '</div>' : '') +
+          '<a class="rank-video" href="' + ytSearchUrl(f.name + ' bjj highlights') + '" target="_blank" rel="noopener noreferrer">▶ 하이라이트 영상 보기</a>' +
+        '</li>'
+      );
+    }).join('');
+  }
+
+  function renderRankings() {
+    const boardsEl = $('#rankBoards');
+    if (!boardsEl) return;
+    const cat = RANK_CATS.find(c => c.v === state.rankCat) || RANK_CATS[0];
+    const isIb = state.rankSource === 'ibjjf';
+    let html = '';
+    cat.boards.forEach(bid => {
+      if (isIb) {
+        const b = (RANK.ibjjf || {})[bid];
+        if (!b) return;
+        html +=
+          '<section class="rank-board" aria-label="' + esc(b.label) + ' IBJJF 공식 랭킹">' +
+            '<div class="rank-board-head">' +
+              '<div><p class="rank-board-kicker">IBJJF OFFICIAL · POINTS</p><h3>' + esc(b.label) + ' 공식 포인트 랭킹</h3></div>' +
+              '<a class="rank-origin" href="' + b.url + '" target="_blank" rel="noopener noreferrer">IBJJF 원본 ↗</a>' +
+            '</div>' +
+            '<p class="rank-board-src">IBJJF 공식 · 2025-2026 시즌 · ' + esc(RANK.ibjjfUpdated || '2026-12-21') + ' 갱신 · 최근 3개 시즌 포인트 합산</p>' +
+            '<ol class="ib-list">' + b.rows.map(r =>
+              '<li class="ib-row">' +
+                '<span class="ib-rank">' + r.rank + '</span>' +
+                '<span class="ib-name">' + esc(r.name) + '<small>' + esc(r.team) + '</small></span>' +
+                '<span class="ib-pts">' + fmtPts(r.pts) + '점</span>' +
+              '</li>'
+            ).join('') + '</ol>' +
+          '</section>';
+      } else {
+        const b = (RANK.boards || {})[bid];
+        if (!b) return;
+        html +=
+          '<section class="rank-board" aria-label="' + esc(b.label) + ' P4P 랭킹">' +
+            '<div class="rank-board-head">' +
+              '<div><p class="rank-board-kicker">FLOGRAPPLING · POUND FOR POUND</p><h3>' + esc(b.label) + ' P4P 랭킹</h3></div>' +
+              '<a class="rank-origin" href="' + b.url + '" target="_blank" rel="noopener noreferrer">원본 보기 ↗</a>' +
+            '</div>' +
+            '<p class="rank-board-src">' + esc(b.source) + ' · ' + esc(b.updated) + ' 갱신</p>' +
+            '<ol class="rank-grid">' + buildRankingCards(b.fighters) + '</ol>' +
+          '</section>';
+      }
+    });
+    boardsEl.innerHTML = html;
+
+    const total = cat.boards.reduce((n, bid) => {
+      const b = isIb ? (RANK.ibjjf || {})[bid] : (RANK.boards || {})[bid];
+      return n + (b ? (isIb ? b.rows.length : b.fighters.length) : 0);
+    }, 0);
+    $('#rankMeta').innerHTML = isIb
+      ? 'IBJJF 공식 포인트 랭킹 · <strong>' + total + '</strong>명 · 2026-12-21 갱신'
+      : 'FloGrappling P4P 랭킹 · <strong>' + total + '</strong>명 · 2026-12-15 갱신';
+    const origin = $('#rankOriginTop');
+    if (origin) origin.href = isIb ? (RANK.ibjjfUrl || 'https://ibjjf.com/2026-athletes-ranking') : 'https://www.flograppling.com/rankings';
+  }
+
+  function refreshRankChips() {
+    $$('#rankSourceChips .chip').forEach(c => {
+      const on = c.dataset.value === state.rankSource;
+      c.classList.toggle('is-active', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#rankCatChips .chip').forEach(c => {
+      const on = c.dataset.value === state.rankCat;
+      c.classList.toggle('is-active', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function initRankings() {
+    if (!RANK || !RANK.boards) return;
+    const srcBox = $('#rankSources');
+    if (srcBox) {
+      srcBox.innerHTML = (RANK.sources || []).map(s =>
+        '<a class="rank-source-link" href="' + s.url + '" target="_blank" rel="noopener noreferrer">' +
+          '<span>' + esc(s.name) + '</span><small>' + esc(s.desc) + '</small> ↗' +
+        '</a>'
+      ).join('');
+    }
+    buildChips($('#rankSourceChips'), RANK_SOURCES, state.rankSource, v => {
+      state.rankSource = v;
+      refreshRankChips();
+      renderRankings();
+    });
+    buildChips($('#rankCatChips'), RANK_CATS.map(c => ({ v: c.v, label: c.label })), state.rankCat, v => {
+      state.rankCat = v;
+      refreshRankChips();
+      renderRankings();
+    });
+    refreshRankChips();
+    renderRankings();
+    const boardsEl = $('#rankBoards');
+    if (boardsEl) {
+      boardsEl.addEventListener('click', (e) => {
+        const chip = e.target.closest('.rank-sig-btn[data-tech]');
+        if (chip) openTech(chip.dataset.tech);
+      });
+    }
+  }
+
   /* ---------------- Init ---------------- */
   function init() {
     initTabs();
@@ -845,6 +1046,7 @@
     initPositions();
     initGlossary();
     initQuiz();
+    initRankings();
     renderDex();
     refreshChips();
   }
