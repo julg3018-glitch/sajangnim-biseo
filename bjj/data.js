@@ -2414,5 +2414,200 @@ window.BJJ_DATA = {
       { id: 'hello', text: '"처음이에요, 천천히 부탁드려요" 한마디', tip: '관장·동료에게 미리 알리면 눈높이를 맞춰줘요' },
       { id: 'tap', text: '아프기 전에 미리 탭 치기', tip: '참으면 다쳐요. 탭은 패배가 아니라 안전장치!' }
     ]
+  },
+  /* ---------- v2.2 주짓수 대회 일정 캘린더 (2026-12-23 조회 기준) ---------- */
+  events: {
+    updated: '2026-12-23',
+    platforms: [
+      { name: 'FlowComp', desc: '국내 대회 접수·대진', url: 'https://www.flowcomp.co.kr/' },
+      { name: '스트릿 주짓수', desc: '전국 오픈 시리즈 일정', url: 'https://www.street-jiujitsu.com/' },
+      { name: 'Smoothcomp', desc: '세계 대회 캘린더', url: 'https://smoothcomp.com/en/events/upcoming' },
+      { name: 'IBJJF 공식 일정', desc: '유러피안·팬·월드', url: 'https://ibjjf.com/events/calendar' },
+      { name: 'AJP Tour', desc: '그랜드슬램·인터내셔널', url: 'https://ajptour.com/en/events-1/events-calendar-2027' },
+      { name: 'ADCC 공식 일정', desc: 'ADCC 오픈 대회', url: 'https://adcombat.com/adcc-events/' },
+      { name: 'ASJJF', desc: '아시안 오픈', url: 'https://asjjf.org/main/eventsBySeason/381' }
+    ],
+    list: [
+      /* ----- 국내 (한국) ----- */
+      {
+        id: 'street-195-cheongju', name: '스트릿 주짓수 195 청주 오픈',
+        start: '2027-01-09', end: '2027-01-09', region: 'kr',
+        city: '충북 청주', venue: '청주장애인스포츠센터', host: '스트릿 주짓수', style: ['gi', 'nogi'],
+        deadline: '2027-01-01', fee: '1종목 60,000원 · 얼리버드 50,000원(12/4 마감) · 앱솔 +35,000원',
+        url: 'https://www.street-jiujitsu.com/%EB%B3%B5%EC%A0%9C-%EC%8A%A4%ED%8A%B8%EB%A6%BF-194-%EB%B6%80%EC%82%B0-%EC%98%A4%ED%94%88-1'
+      },
+      {
+        id: 'first-2027', name: 'FIRST JIU-JITSU CHAMPIONSHIP 2027',
+        start: '2027-01-09', end: '2027-01-09', region: 'kr',
+        city: '경남 김해', venue: '장유스포츠센터', host: 'FIRST CUP', style: ['gi'],
+        deadline: '2027-01-04', fee: null,
+        url: 'https://www.flowcomp.co.kr/championship/115',
+        note: '주최 공지 기준 날짜·장소가 1/10·장유스포츠센터로 변경됐어요. 접수 페이지에 변경 안내가 있으니 신청 전 확인하세요.'
+      },
+      {
+        id: 'street-196-suwon', name: '스트릿 주짓수 196 수원 오픈',
+        start: '2027-01-16', end: '2027-01-16', region: 'kr',
+        city: '경기 수원', venue: '경기도인재개발원 체육관', host: '스트릿 주짓수', style: ['gi', 'nogi'],
+        deadline: '2027-01-08', fee: '1종목 60,000원 · 얼리버드 50,000원(12/11 마감) · 앱솔 +35,000원',
+        url: 'https://www.street-jiujitsu.com/%EB%B3%B5%EC%A0%9C-%EC%8A%A4%ED%8A%B8%EB%A6%BF-195-%EC%B2%AD%EC%A3%BC-%EC%98%A4%ED%94%88'
+      },
+      {
+        id: 'street-197-cheonan', name: '스트릿 주짓수 197 천안 오픈',
+        start: '2027-01-23', end: '2027-01-23', region: 'kr',
+        city: '충남 천안', venue: '호서대학교 천안캠퍼스 체육관', host: '스트릿 주짓수', style: ['gi', 'nogi'],
+        deadline: '2027-01-15', fee: '1종목 60,000원 · 얼리버드 50,000원(12/18 마감) · 앱솔 +35,000원',
+        url: 'https://www.street-jiujitsu.com/%EB%B3%B5%EC%A0%9C-%EC%8A%A4%ED%8A%B8%EB%A6%BF-196-%EC%88%98%EC%9B%90-%EC%98%A4%ED%94%88'
+      },
+      {
+        id: 'kbjjf-korea-open-27', name: '2027 KBJJF KOREA OPEN No.27 (Gi & No-Gi)',
+        start: '2027-01-23', end: '2027-01-23', region: 'kr',
+        city: '서울 창동', venue: '창동문화체육센터', host: 'KBJJF', style: ['gi', 'nogi'],
+        deadline: '2027-01-16', fee: '1부문 50,000원(얼리 ~1/2) / 정규 60,000원 · 최대 4부문 110,000~150,000원',
+        url: 'https://www.flowcomp.co.kr/championship/140',
+        note: '기·노기 체급/오픈클래스 가운데 최대 4부문까지 출전할 수 있어요.'
+      },
+      {
+        id: 'cos-8-incheon', name: 'THE 8th COS BJJ KOREA CUP (인천)',
+        start: '2027-01-23', end: '2027-01-23', region: 'kr',
+        city: '인천 송도', venue: '인천글로벌캠퍼스', host: 'COS', style: ['gi'],
+        deadline: '2027-01-18', fee: '1종목 50,000원(얼리 ~12/27) / 정규 60,000원 · 추가·앱솔 각 30,000원',
+        url: 'https://www.flowcomp.co.kr/championship/127'
+      },
+      {
+        id: 'street-198-gwangju', name: '스트릿 주짓수 198 광주 오픈',
+        start: '2027-01-30', end: '2027-01-30', region: 'kr',
+        city: '광주', venue: '시립유니버시아드체육관', host: '스트릿 주짓수', style: ['gi', 'nogi'],
+        deadline: '2027-01-22', fee: '1종목 60,000원 · 얼리버드 50,000원(12/25 마감) · 앱솔 +35,000원',
+        url: 'https://www.street-jiujitsu.com/%EB%B3%B5%EC%A0%9C-%EC%8A%A4%ED%8A%B8%EB%A6%BF-197-%EC%B2%9C%EC%95%88-%EC%98%A4%ED%94%88',
+        note: '공식 상세 페이지 본문에는 날짜가 1/16으로 적혀 있지만 공식 일정표에는 1/30으로 올라와 있어요. 신청 전 날짜를 한 번 더 확인하세요.'
+      },
+      {
+        id: 'beast-cup-4-goyang', name: '제4회 고양시 BEAST CUP 주짓수 대회',
+        start: '2027-01-31', end: '2027-01-31', region: 'kr',
+        city: '경기 고양', venue: '고양 어울림누리 체육센터', host: '비스트컵 주짓수', style: ['gi', 'nogi'],
+        deadline: '2027-01-22', fee: '1종목 50,000원(얼리 ~12/24) / 정규 60,000원 · 종목 추가 20,000원',
+        url: 'https://www.flowcomp.co.kr/championship/136',
+        note: '얼리버드 등록 선수에게 대회 기념 티셔츠를 줍니다.'
+      },
+      {
+        id: 'heroes-league-s23-masan', name: '2027 히어로즈 오브 주짓수 리그 시즌23 (마산)',
+        start: '2027-01-31', end: '2027-01-31', region: 'kr',
+        city: '경남 창원(마산)', venue: '마산 실내체육관', host: 'Heroes of Sports', style: ['gi', 'nogi'],
+        deadline: '2027-01-22', fee: null,
+        url: 'https://www.heroesofsports.kr/events/application/331',
+        note: '노기(No-Gi)는 어덜트부만 운영해요.'
+      },
+      {
+        id: 'ace-cup-3-yangsan', name: '에이스컵3 : BE THE ACE',
+        start: '2027-01-31', end: '2027-01-31', region: 'kr',
+        city: '경남 양산', venue: '양산종합운동장 실내체육관', host: '김관장박사장', style: ['gi', 'nogi'],
+        deadline: '2027-01-23', fee: '1종목 50,000원(얼리 ~1/9) / 정규 60,000원 · 추가 35,000→40,000원',
+        url: 'https://www.flowcomp.co.kr/championship/132',
+        note: '노기(No-Gi)는 성인부만 운영해요. 2027년 개정 IBJJF 룰을 적용합니다.'
+      },
+      {
+        id: 'src-grand-slam-2027', name: 'THE 1st S.R.C GRAND SLAM (제4회 연제구주짓수회장기)',
+        start: '2027-02-20', end: '2027-02-20', region: 'kr',
+        city: '부산 금정', venue: '금정구실내체육관', host: 'S.R.C GRAND SLAM', style: ['gi'],
+        deadline: '2027-02-16', fee: '1종목 50,000원(얼리 ~1/15) / 정규 60,000원 · 앱솔 25,000→30,000원',
+        url: 'https://www.flowcomp.co.kr/championship/124'
+      },
+      {
+        id: 'cheonhajeil-4-gimhae', name: '제4회 천하제일주짓수대회 in 김해',
+        start: '2027-02-27', end: '2027-02-27', region: 'kr',
+        city: '경남 김해', venue: '김해실내체육관', host: '천하제일주짓수', style: ['gi', 'nogi'],
+        deadline: '2027-02-21', fee: null,
+        url: 'https://www.flowcomp.co.kr/championship/125',
+        note: '2027년 개정 IBJJF 룰을 적용하는 첫 대회 중 하나예요.'
+      },
+      {
+        id: 'wsgf-2027-seoul', name: '세계서브미션 그래플링 연맹 주짓수 챔피언십',
+        start: '2027-03-13', end: '2027-03-13', region: 'kr',
+        city: '서울 강서', venue: '가양레포츠센터', host: 'WSGF', style: ['gi', 'nogi'],
+        deadline: '2027-02-28', fee: null,
+        url: 'https://www.flowcomp.co.kr/championship/130',
+        note: '기(Gi) 체급전 + 노기 서브미션 온리 최강자전이 함께 열려요.'
+      },
+      {
+        id: 'ibjjf-seoul-open-2027', name: 'IBJJF 서울 오픈 2027 (Seoul International Open)',
+        start: '2027-03-27', end: '2027-03-28', region: 'kr',
+        city: '경기 수원', venue: '아주대학교 체육관', host: 'IBJJF', style: ['gi', 'nogi'],
+        deadline: '2027-03-19', fee: '1종목 $114(~1/1) → $121(~2/26) → $127(~3/19) · 기+노기 콤보 $194~',
+        url: 'https://ibjjf.com/events/seoul-international-open-ibjjf-jiu-jitsu-championship-2027',
+        note: '이름은 서울 오픈이지만 경기장은 수원 아주대학교 체육관 · IBJJF 회원·체육관 등록은 3/4까지 권장'
+      },
+      {
+        id: 'zelo-daegu-2027', name: '젤로 주짓수 챔피언십 2027 대구 그랜드슬램',
+        start: '2027-05-09', end: '2027-05-09', region: 'kr',
+        city: '대구', venue: '대구 EXCO(엑스코) 1층', host: 'ZELO JIU-JITSU', style: ['gi', 'nogi'],
+        deadline: '2027-05-04', fee: null,
+        url: 'https://www.flowcomp.co.kr/championship/135',
+        note: '수련 6개월 이하를 위한 비기너 부문이 따로 있어요.'
+      },
+      /* ----- 해외·메이저 ----- */
+      {
+        id: 'adcc-osaka-open-2027', name: 'ADCC JAPAN – OSAKA OPEN 2027',
+        start: '2027-01-10', end: '2027-01-10', region: 'intl',
+        city: '일본 오사카', venue: 'Budokan Hibiki Osaka', host: 'ADCC Japan', style: ['nogi'],
+        deadline: '2026-12-31', fee: 'USD 90(12/10~12/31) · 마감 후 USD 250 · 앱솔 USD 70',
+        url: 'https://smoothcomp.com/en/event/35852',
+        note: 'ADCC 공식 안내: adcombat.com/adcc-events/adcc-japan-osaka-open-2027 · 접수 마감 12/31 23:59 JPT'
+      },
+      {
+        id: 'ibjjf-european-2027', name: 'IBJJF 유러피안 챔피언십 2027',
+        start: '2027-01-13', end: '2027-01-23', region: 'intl',
+        city: '포르투갈 오디벨라스(리스본)', venue: 'Pavilhão Multiusos de Odivelas', host: 'IBJJF', style: ['gi'],
+        deadline: '2027-01-03', fee: '$186(~1/3) · 관중 무료',
+        url: 'https://ibjjf.com/events/european-ibjjf-jiu-jitsu-championship-2027',
+        note: '1/13은 정원 초과 시에만 사용 · 성인 블랙벨트는 IBJJF 랭킹 포인트 40점 이상 필요'
+      },
+      {
+        id: 'ajp-abu-dhabi-intl-2027', name: 'AJP TOUR 아부다비 인터내셔널 2027',
+        start: '2027-01-15', end: '2027-01-17', region: 'intl',
+        city: 'UAE 아부다비', venue: 'Mubadala Arena', host: 'AJP Tour', style: ['gi'],
+        deadline: '2027-01-11', fee: '성인 $95(일반) / $105(레이티드) · 키즈·유스 $45 / $55',
+        url: 'https://ajptour.com/en/event/1574',
+        note: '1위 600 랭킹 포인트 · 마스터·프로부는 퍼플·브라운·블랙벨트만 출전'
+      },
+      {
+        id: 'ajp-grand-slam-rome-2027', name: '아부다비 그랜드슬램 로마 2026-27',
+        start: '2027-02-12', end: '2027-02-14', region: 'intl',
+        city: '이탈리아 로마', venue: 'Centro Olimpico Matteo Pellicone (PalaFijlkam)', host: 'AJP Tour', style: ['gi', 'nogi'],
+        deadline: null, fee: null,
+        url: 'https://ajptour.com/en/event/1534'
+      },
+      {
+        id: 'ibjjf-pan-2027', name: 'IBJJF 팬 챔피언십 2027',
+        start: '2027-03-16', end: '2027-03-21', region: 'intl',
+        city: '미국 플로리다 키시미', venue: 'Silver Spurs Arena (Osceola Heritage Park)', host: 'IBJJF', style: ['gi'],
+        deadline: '2027-03-07', fee: '$179(~2/5) → $189(~3/7) · 주차 $20',
+        url: 'https://ibjjf.com/events/pan-ibjjf-jiu-jitsu-championship-2027',
+        note: '3/16은 정원 초과 시에만 사용 · USADA 도핑 검사 시행'
+      },
+      {
+        id: 'adcc-singapore-open-2027', name: 'ADCC SINGAPORE OPEN 2027',
+        start: '2027-03-21', end: '2027-03-21', region: 'intl',
+        city: '싱가포르', venue: 'Winstedt International School Singapore', host: 'ADCC Singapore', style: ['nogi'],
+        deadline: '2027-03-15', fee: '성인 SGD 120(얼리 ~1/3) → 140 → 170 · 앱솔 60',
+        url: 'https://smoothcomp.com/en/event/36908',
+        note: 'ADCC 공식 안내: adcombat.com/adcc-events/adcc-singapore-open-2027'
+      },
+      {
+        id: 'ibjjf-worlds-2027', name: 'IBJJF 월드 챔피언십 2027 (Worlds)',
+        start: '2027-06-17', end: '2027-06-20', region: 'intl',
+        city: '미국 캘리포니아 롱비치', venue: 'CSULB Pyramid', host: 'IBJJF', style: ['gi'],
+        deadline: null, fee: null,
+        url: 'https://ibjjf.com/',
+        note: '2026-12-05 IBJJF 공식 발표로 날짜·장소 확정 · 이벤트 페이지와 등록은 추후 오픈(현재 IBJJF 공식 홈으로 연결)'
+      },
+      {
+        id: 'asjjf-asian-open-2027', name: 'ASJJF Asian Open Jiu-Jitsu Championship 2027',
+        start: '2027-11-20', end: '2027-11-21', region: 'intl',
+        city: '일본 나고야', venue: 'Aichi Budokan(아이치현립무도관)', host: 'ASJJF / SJJIF', style: ['gi'],
+        deadline: '2027-11-11', fee: null,
+        url: 'https://asjjf.org/main/eventInfo/2273',
+        note: '접수 시작 2027-05-01 · 아시아 최대 규모 주짓수 챔피언십 중 하나'
+      }
+    ]
   }
 };
