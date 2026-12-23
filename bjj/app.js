@@ -66,7 +66,9 @@
     evView: 'list',
     evDate: null,
     evMonth: null,
-    eventFavs: new Set(loadJSON(LS_EVENT_FAVS, []))
+    eventFavs: new Set(loadJSON(LS_EVENT_FAVS, [])),
+    modalStack: [],
+    flow: { path: [], idx: 0, comboId: null }
   };
 
   /* ---------------- Toast ---------------- */
@@ -264,6 +266,7 @@
   }
 
   function techCardHTML(t) {
+    // v2.5 클린 카드: 제목 + 핵심 배지(분류·난이도·기/노기) + ▶ 영상 (설명·스텝·점수는 클릭 시 모달에서)
     const fav = state.favs.has(t.id);
     return (
       '<article class="tcard" role="button" tabindex="0" data-tech="' + t.id + '" aria-label="' + esc(t.ko) + ' 상세 보기">' +
@@ -275,12 +278,10 @@
         '<button type="button" class="tcard-fav" data-fav="' + t.id + '" aria-pressed="' + (fav ? 'true' : 'false') + '" aria-label="' + esc(t.ko) + ' 즐겨찾기">★</button>' +
         '<h3 class="tcard-title">' + esc(t.ko) + '</h3>' +
         '<p class="tcard-en">' + esc(t.en) + '</p>' +
-        '<p class="tcard-summary">' + esc(t.summary) + '</p>' +
         '<div class="tcard-foot">' +
-          '<span class="tcard-score">' + esc(shortScore(t)) + '</span>' +
+          '<span class="tcard-more">자세히 →</span>' +
           '<span class="tcard-actions">' +
             '<button type="button" class="tcard-video" data-video="' + t.id + '" aria-label="' + esc(t.ko) + ' 영상 보기">▶ 영상</button>' +
-            '<span class="tcard-more">자세히 →</span>' +
           '</span>' +
         '</div>' +
       '</article>'
@@ -354,10 +355,58 @@
   const modal = $('#techModal');
   const sheet = $('.modal-sheet', modal);
 
+  function renderModalNav(id) {
+    const prevBtn = $('#modalPrevBtn');
+    const trail = $('#modalTrail');
+    if (!prevBtn || !trail) return;
+    if (state.modalStack.length) {
+      const prev = TECH_MAP[state.modalStack[state.modalStack.length - 1]];
+      prevBtn.hidden = false;
+      prevBtn.title = prev ? prev.ko + '(으)로 돌아가기' : '';
+    } else {
+      prevBtn.hidden = true;
+      prevBtn.removeAttribute('title');
+    }
+    const ids = state.modalStack.concat([id]);
+    const start = Math.max(0, ids.length - 4);
+    let html = '';
+    if (start > 0) html += '<span class="mtrail-more" aria-hidden="true">…</span><span class="mtrail-sep" aria-hidden="true">›</span>';
+    ids.slice(start).forEach((tid, k) => {
+      const i = start + k;
+      const tt = TECH_MAP[tid];
+      if (!tt) return;
+      if (i === ids.length - 1) {
+        html += '<span class="mtrail-cur" aria-current="page">' + esc(tt.ko) + '</span>';
+      } else {
+        html += '<button type="button" class="mtrail-step" data-mtrail="' + i + '" title="' + esc(tt.ko) + '로 돌아가기">' + esc(tt.ko) + '</button><span class="mtrail-sep" aria-hidden="true">›</span>';
+      }
+    });
+    trail.innerHTML = html;
+  }
+
+  function modalGoBack() {
+    if (!state.modalStack.length) return;
+    const prev = state.modalStack.pop();
+    openTech(prev);
+  }
+
+  function modalGoTo(index) {
+    if (isNaN(index) || index < 0 || index >= state.modalStack.length) return;
+    const target = state.modalStack[index];
+    state.modalStack = state.modalStack.slice(0, index);
+    openTech(target);
+  }
+
   function openTech(id, opts) {
     const t = TECH_MAP[id];
     if (!t) return;
-    if (modal.hidden) state.lastFocus = document.activeElement;
+    const o = opts || {};
+    if (modal.hidden) {
+      state.lastFocus = document.activeElement;
+      state.modalStack = [];
+    } else if (o.fromChain && state.modalTechId && state.modalTechId !== id) {
+      state.modalStack.push(state.modalTechId);
+    }
     state.modalTechId = id;
     $('#modalKicker').innerHTML =
       '<span class="pill cat-' + CAT_CLASS[t.cat] + '">' + CAT_ICON[t.cat] + ' ' + esc(t.cat) + '</span>' +
@@ -365,11 +414,18 @@
       '<span class="pill pill-mode">' + esc(MODE_LABEL[t.mode]) + '</span>';
     $('#modalTitle').textContent = t.ko;
     $('#modalEn').textContent = t.en;
+    renderModalNav(id);
 
     const chainHTML = (t.chain || []).map(cid => {
       const c = TECH_MAP[cid];
       if (!c) return '';
       return '<button type="button" class="tchip" data-tech="' + c.id + '">' + esc(c.ko) + ' <span>→</span></button>';
+    }).join('');
+    const altIds = (DATA.altLinks || {})[t.id] || [];
+    const altHTML = altIds.map(cid => {
+      const c = TECH_MAP[cid];
+      if (!c) return '';
+      return '<button type="button" class="tchip tchip-alt" data-tech="' + c.id + '">' + esc(c.ko) + ' <span>→</span></button>';
     }).join('');
 
     const counters = (t.counters || []).filter(c => c && c !== '—');
@@ -402,6 +458,14 @@
 
     $('#modalBody').innerHTML =
       '<p class="m-summary">' + esc(t.summary) + '</p>' +
+      '<div class="m-section m-next">' +
+        '<h4 class="m-h4">🔗 다음 연계 기술 <span class="m-h4-arrow" aria-hidden="true">→</span></h4>' +
+        '<div class="m-chips">' + (chainHTML || '<span class="m-counter-empty">연계 기술 정보 없음</span>') + '</div>' +
+      '</div>' +
+      '<div class="m-section m-alt">' +
+        '<h4 class="m-h4">🧯 막혔을 때 대안 <span class="m-h4-arrow" aria-hidden="true">→</span></h4>' +
+        '<div class="m-chips">' + (altHTML || '<span class="m-counter-empty">대안 기술 정보 없음</span>') + '</div>' +
+      '</div>' +
       videoHTML +
       '<div class="m-section">' +
         '<h4 class="m-h4">🎯 핵심 포인트</h4>' +
@@ -414,10 +478,6 @@
         '<div class="m-box m-warn"><b>⚠️ 위험 · 주의사항</b>' + esc(t.danger) + '</div>' +
       '</div>' +
       '<div class="m-section">' +
-        '<h4 class="m-h4">🔗 이어지는 연계 기술</h4>' +
-        '<div class="m-chips">' + (chainHTML || '<span class="m-counter-empty">연계 기술 정보 없음</span>') + '</div>' +
-      '</div>' +
-      '<div class="m-section">' +
         '<h4 class="m-h4">🛡️ 대표 카운터 · 방어법</h4>' + counterHTML +
       '</div>';
 
@@ -427,7 +487,7 @@
     const mBody = $('#modalBody');
     mBody.scrollTop = 0;
     sheet.focus();
-    if (opts && opts.scrollToVideo) {
+    if (o.scrollToVideo) {
       const vs = $('#modalVideo');
       if (vs) {
         const vr = vs.getBoundingClientRect();
@@ -449,6 +509,7 @@
     modal.hidden = true;
     document.body.classList.remove('modal-open');
     state.modalTechId = null;
+    state.modalStack = [];
     if (state.lastFocus && typeof state.lastFocus.focus === 'function') {
       try { state.lastFocus.focus(); } catch (e) { /* ignore */ }
     }
@@ -458,7 +519,10 @@
     modal.addEventListener('click', (e) => {
       if (e.target.closest('[data-close-modal]')) { closeModal(); return; }
       const link = e.target.closest('.tchip[data-tech]');
-      if (link) { openTech(link.dataset.tech); return; }
+      if (link) { openTech(link.dataset.tech, { fromChain: true }); return; }
+      const trailStep = e.target.closest('.mtrail-step[data-mtrail]');
+      if (trailStep) { modalGoTo(parseInt(trailStep.dataset.mtrail, 10)); return; }
+      if (e.target.closest('#modalPrevBtn')) { modalGoBack(); return; }
     });
     $('#modalFavBtn').addEventListener('click', () => {
       if (state.modalTechId) toggleFav(state.modalTechId);
@@ -518,6 +582,201 @@
       const chip = e.target.closest('.pos-tech[data-tech]');
       if (chip) openTech(chip.dataset.tech);
     });
+  }
+
+  /* ---------------- Flow tree (v2.5 · 알고리즘 타고타고) ---------------- */
+  const FT = (DATA.flowTree && DATA.flowTree.nodes) ? DATA.flowTree : null;
+  const FT_STAGE = {
+    standing: { label: '스탠딩', cls: 'st-stand' },
+    guard: { label: '가드', cls: 'st-guard' },
+    pass: { label: '패스', cls: 'st-pass' },
+    control: { label: '컨트롤', cls: 'st-control' },
+    finish: { label: '피니시', cls: 'st-finish' },
+    defense: { label: '방어·탈출', cls: 'st-defense' }
+  };
+  const FT_KIND = {
+    success: '⚡ 성공 / 유리',
+    counter: '🔄 상대가 막음 / 전환',
+    danger: '🛡️ 내가 깔림 / 위기',
+    restart: '↺ 다시 시작 / 루트 탐색'
+  };
+
+  function ftNode(id) { return (FT && FT.nodes[id]) ? FT.nodes[id] : null; }
+  function ftCombo(id) { return ((FT && FT.combos) || []).find(c => c.id === id) || null; }
+
+  function ftRenderCombos() {
+    const box = $('#ftCombos');
+    if (!box) return;
+    box.innerHTML = ((FT && FT.combos) || []).map(c => {
+      const on = state.flow.comboId === c.id;
+      const pathText = c.path.map(pid => { const n = ftNode(pid); return n ? n.ko : pid; }).join(' › ');
+      return '<button type="button" class="ft-combo' + (on ? ' is-active' : '') + '" data-ft-combo="' + esc(c.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span class="ft-combo-num">' + esc(c.num || '') + ' 추천 콤보</span>' +
+        '<span class="ft-combo-title">' + esc(c.title) + '</span>' +
+        '<span class="ft-combo-path">' + esc(pathText) + '</span>' +
+      '</button>';
+    }).join('');
+  }
+
+  function ftTrailHTML() {
+    const f = state.flow;
+    const combo = ftCombo(f.comboId);
+    return f.path.map((nid, i) => {
+      const n = ftNode(nid);
+      if (!n) return '';
+      const cls = 'ft-trail-step' + (i === f.idx ? ' is-current' : '') + (combo && i > f.idx ? ' is-pending' : '');
+      return '<li><button type="button" class="' + cls + '" data-ft-jump="' + i + '"' + (i === f.idx ? ' aria-current="step"' : '') + ' title="' + esc(n.ko) + '로 이동">' + esc(n.ko) + '</button></li>';
+    }).join('');
+  }
+
+  function ftCardHTML(n) {
+    const f = state.flow;
+    const st = FT_STAGE[n.stage] || { label: n.stage, cls: '' };
+    const tech = TECH_MAP[n.tech];
+    const branches = (n.branches || []).map(b => {
+      const bn = ftNode(b.to);
+      return '<button type="button" class="ft-branch k-' + esc(b.kind) + '" data-ft-to="' + esc(b.to) + '">' +
+        '<span class="ft-b-kind">' + esc(FT_KIND[b.kind] || b.kind) + '</span>' +
+        '<span class="ft-b-text">' + esc(b.label || (bn ? bn.ko : b.to)) + '</span>' +
+        '<span class="ft-b-arrow" aria-hidden="true">→</span>' +
+      '</button>';
+    }).join('');
+    return '<article class="ft-card">' +
+      '<div class="ft-card-top">' +
+        '<span class="ft-stage ' + st.cls + '">' + esc(st.label) + '</span>' +
+        '<span class="ft-stepcount">경로 ' + (f.idx + 1) + '단계째 · 다음 분기 ' + (n.branches || []).length + '개</span>' +
+      '</div>' +
+      '<h3 class="ft-title">' + esc(n.ko) + '</h3>' +
+      '<p class="ft-en">' + esc(n.en) + '</p>' +
+      '<p class="ft-goal"><span aria-hidden="true">🎯</span> ' + esc(n.goal) + '</p>' +
+      (tech ? '<div class="ft-card-actions"><button type="button" class="btn btn-ghost ft-detail" data-ft-tech="' + esc(n.tech) + '">상세·영상 보기 <span aria-hidden="true">→</span></button></div>' : '') +
+      '<p class="ft-q">이 상황에서 뭘 할까?</p>' +
+      '<div class="ft-branches">' + branches + '</div>' +
+    '</article>';
+  }
+
+  function renderFlowTree(dir) {
+    if (!FT) return;
+    const f = state.flow;
+    if (!f.path.length || !ftNode(f.path[f.idx])) {
+      f.path = [FT.start];
+      f.idx = 0;
+      f.comboId = null;
+    }
+    const n = ftNode(f.path[f.idx]);
+    const trail = $('#ftTrail');
+    if (trail) trail.innerHTML = ftTrailHTML();
+    const backBtn = $('#ftBack');
+    if (backBtn) backBtn.disabled = f.idx <= 0;
+    const combo = ftCombo(f.comboId);
+    const bar = $('#ftComboBar');
+    if (bar) {
+      if (combo) {
+        const atEnd = f.idx >= f.path.length - 1;
+        bar.hidden = false;
+        bar.innerHTML =
+          '<p class="ft-combo-status"><b>' + esc((combo.num || '') + ' ' + combo.title) + '</b><span>' + (f.idx + 1) + ' / ' + f.path.length + ' 단계' + (atEnd ? ' · 완주 🎉' : '') + '</span></p>' +
+          '<div class="ft-combo-actions">' +
+            '<button type="button" class="ft-nav-btn" id="ftComboPrev"' + (f.idx <= 0 ? ' disabled' : '') + '>← 이전 단계</button>' +
+            '<button type="button" class="ft-nav-btn ft-combo-next" id="ftComboNext"' + (atEnd ? ' disabled' : '') + '>' + (atEnd ? '완료 🎉' : '다음 단계 →') + '</button>' +
+            '<button type="button" class="ft-nav-btn" id="ftComboExit" aria-label="콤보 종료">✕ 종료</button>' +
+          '</div>';
+      } else {
+        bar.hidden = true;
+        bar.innerHTML = '';
+      }
+    }
+    const wrap = $('#ftCardWrap');
+    if (wrap) {
+      const anim = dir === 1 ? ' ft-in-right' : dir === -1 ? ' ft-in-left' : ' ft-in-fade';
+      wrap.innerHTML = '<div class="ft-card-wrap' + anim + '">' + ftCardHTML(n) + '</div>';
+    }
+    ftRenderCombos();
+  }
+
+  function ftBranch(to) {
+    if (!ftNode(to)) return;
+    const f = state.flow;
+    const combo = ftCombo(f.comboId);
+    if (combo && f.path[f.idx + 1] === to) {
+      f.idx += 1;
+      renderFlowTree(1);
+      return;
+    }
+    f.comboId = null;
+    f.path = f.path.slice(0, f.idx + 1).concat([to]);
+    f.idx = f.path.length - 1;
+    renderFlowTree(1);
+  }
+
+  function initFlowTree() {
+    if (!FT) return;
+    const root = $('#panel-map');
+    if (!root) return;
+    root.addEventListener('click', (e) => {
+      const comboBtn = e.target.closest('[data-ft-combo]');
+      if (comboBtn) {
+        const c = ftCombo(comboBtn.dataset.ftCombo);
+        if (c) {
+          state.flow.comboId = c.id;
+          state.flow.path = c.path.slice();
+          state.flow.idx = 0;
+          renderFlowTree(0);
+        }
+        return;
+      }
+      const jump = e.target.closest('[data-ft-jump]');
+      if (jump) {
+        const i = parseInt(jump.dataset.ftJump, 10);
+        if (!isNaN(i) && i >= 0 && i < state.flow.path.length) {
+          const dir = i < state.flow.idx ? -1 : 0;
+          state.flow.comboId = null;
+          state.flow.path = state.flow.path.slice(0, i + 1);
+          state.flow.idx = i;
+          renderFlowTree(dir);
+        }
+        return;
+      }
+      const to = e.target.closest('[data-ft-to]');
+      if (to) { ftBranch(to.dataset.ftTo); return; }
+      const techBtn = e.target.closest('[data-ft-tech]');
+      if (techBtn) { openTech(techBtn.dataset.ftTech); return; }
+      if (e.target.closest('#ftBack')) {
+        const f = state.flow;
+        if (f.idx > 0) {
+          f.comboId = null;
+          f.idx -= 1;
+          f.path = f.path.slice(0, f.idx + 1);
+          renderFlowTree(-1);
+        }
+        return;
+      }
+      if (e.target.closest('#ftReset')) {
+        state.flow.comboId = null;
+        state.flow.path = [FT.start];
+        state.flow.idx = 0;
+        renderFlowTree(-1);
+        return;
+      }
+      if (e.target.closest('#ftComboNext')) {
+        const f = state.flow;
+        if (f.comboId && f.idx < f.path.length - 1) { f.idx += 1; renderFlowTree(1); }
+        return;
+      }
+      if (e.target.closest('#ftComboPrev')) {
+        const f = state.flow;
+        if (f.comboId && f.idx > 0) { f.idx -= 1; renderFlowTree(-1); }
+        return;
+      }
+      if (e.target.closest('#ftComboExit')) {
+        const f = state.flow;
+        f.comboId = null;
+        f.path = f.path.slice(0, f.idx + 1);
+        renderFlowTree(0);
+        return;
+      }
+    });
+    renderFlowTree(0);
   }
 
   /* ---------------- Glossary ---------------- */
@@ -1801,6 +2060,7 @@
     renderFlow();
     renderPositions();
     initPositions();
+    initFlowTree();
     initGlossary();
     initQuiz();
     initRankings();

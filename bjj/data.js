@@ -1,5 +1,5 @@
 /* =========================================================
-   BJJ 도감 데이터 — 기술 88선 · 용어 · IBJJF 퀴즈 · 스타일 테스트
+   BJJ 도감 데이터 — 기술 88선 · 흐름 트리(타고타고) · 용어 · IBJJF 퀴즈 · 스타일 테스트
    기준: IBJJF 룰북 v6.1 (2024.6) / 성인부, 2027년 룰 변경 예고 반영
    ※ 일반 정보용. 공식 규정은 주최 기관 최신 룰북을 확인하세요.
    ========================================================= */
@@ -3098,5 +3098,441 @@ window.BJJ_DATA = {
         note: '접수 시작 2027-05-01 · 아시아 최대 규모 주짓수 챔피언십 중 하나'
       }
     ]
+  },
+  /* =========================================================
+     v2.5 흐름 트리 (알고리즘 타고타고) — 노드 34 · 분기 112 · 원탭 콤보 4
+     stage: standing | guard | pass | control | finish | defense
+     branch.kind: success(⚡ 성공·유리) · counter(🔄 상대가 막음·전환) · danger(🛡️ 위기·탈출) · restart(↺ 다시 시작·루트 탐색)
+     ========================================================= */
+  flowTree: {
+    start: 'standing',
+    combos: [
+      { id: 'c1', num: '①', title: '입문자 정석', path: ['standing', 'takedown', 'side-control', 'mount', 'armbar'] },
+      { id: 'c2', num: '②', title: '가드 공격 루트', path: ['closed-guard', 'scissor-sweep', 'mount', 'cross-collar-choke'] },
+      { id: 'c3', num: '③', title: '노기 압박', path: ['snap-down', 'bodylock-pass', 'back-control', 'rear-naked-choke'] },
+      { id: 'c4', num: '④', title: '하체·현대 가드', path: ['z-guard', 'k-guard', 'single-leg-x', 'back-take'] }
+    ],
+    nodes: {
+      /* ---------- 스탠딩 (3) ---------- */
+      standing: {
+        ko: '스탠딩', en: 'Standing', stage: 'standing', tech: 'double-leg',
+        goal: '그립 싸움에서 주도권을 잡고 2점 테이크다운을 먼저 노린다.',
+        branches: [
+          { kind: 'success', label: '더블렉 테이크다운으로 눕히기', to: 'takedown' },
+          { kind: 'counter', label: '스냅 다운으로 자세 무너뜨리기', to: 'snap-down' },
+          { kind: 'danger', label: '가드 풀로 안전하게 내려가기', to: 'closed-guard' }
+        ]
+      },
+      takedown: {
+        ko: '더블렉 테이크다운', en: 'Double Leg Takedown', stage: 'standing', tech: 'double-leg',
+        goal: '상대를 눕힌 뒤 곧바로 상위 컨트롤로 자리를 잡는다.',
+        branches: [
+          { kind: 'success', label: '사이드 컨트롤로 바로 착지', to: 'side-control' },
+          { kind: 'counter', label: '상대가 가드를 닫으면 니컷 패스', to: 'knee-cut-pass' },
+          { kind: 'danger', label: '스프롤에 밀려 깔리면 엘보 이스케이프', to: 'elbow-escape' }
+        ]
+      },
+      'snap-down': {
+        ko: '스냅 다운', en: 'Snap Down', stage: 'standing', tech: 'snap-down',
+        goal: '상대 머리를 아래로 끌어내려 프론트 헤드락과 바디락 기회를 만든다.',
+        branches: [
+          { kind: 'success', label: '바디락으로 감고 패스', to: 'bodylock-pass' },
+          { kind: 'counter', label: '상대가 목을 빼면 길로틴으로', to: 'guillotine-choke' },
+          { kind: 'danger', label: '상대가 파고들면 가드로 내려가기', to: 'closed-guard' }
+        ]
+      },
+
+      /* ---------- 가드 (8) ---------- */
+      'closed-guard': {
+        ko: '클로즈드 가드', en: 'Closed Guard', stage: 'guard', tech: 'closed-guard',
+        goal: '다리로 상대 자세를 무너뜨리고 스윕과 초크를 노린다.',
+        branches: [
+          { kind: 'success', label: '시저 스윕으로 뒤집기', to: 'scissor-sweep' },
+          { kind: 'counter', label: '상대가 자세를 세우면 트라이앵글', to: 'triangle-choke' },
+          { kind: 'counter', label: '포스처가 안 무너지면 힙 범프 스윕', to: 'hip-bump-sweep' },
+          { kind: 'danger', label: '가드가 열리면 하프 가드로 버티기', to: 'half-guard' }
+        ]
+      },
+      'scissor-sweep': {
+        ko: '시저 스윕', en: 'Scissor Sweep', stage: 'guard', tech: 'scissor-sweep',
+        goal: '소매와 무릎을 잡고 상대를 옆으로 넘겨 바로 상위로 올라간다.',
+        branches: [
+          { kind: 'success', label: '마운트로 올라가기', to: 'mount' },
+          { kind: 'counter', label: '상대가 다리를 빼면 플라워 스윕', to: 'flower-sweep' },
+          { kind: 'danger', label: '스윕이 막히고 압박당하면 하프 가드', to: 'half-guard' }
+        ]
+      },
+      'hip-bump-sweep': {
+        ko: '힙 범프 스윕', en: 'Hip Bump Sweep', stage: 'guard', tech: 'hip-bump-sweep',
+        goal: '엉덩이를 튕겨 상대 무게중심을 넘기고 상위로 전환한다.',
+        branches: [
+          { kind: 'success', label: '마운트로 올라가기', to: 'mount' },
+          { kind: 'counter', label: '상대가 브레이스를 펴면 트라이앵글', to: 'triangle-choke' },
+          { kind: 'danger', label: '스윕이 막히면 클로즈드 가드 유지', to: 'closed-guard' }
+        ]
+      },
+      'flower-sweep': {
+        ko: '플라워 스윕', en: 'Flower Sweep', stage: 'guard', tech: 'flower-sweep',
+        goal: '상대 팔을 깊게 잡고 다리로 감아 옆으로 넘긴다.',
+        branches: [
+          { kind: 'success', label: '마운트로 올라가기', to: 'mount' },
+          { kind: 'counter', label: '상대가 무게를 실으면 시저 스윕', to: 'scissor-sweep' },
+          { kind: 'danger', label: '스윕이 실패하면 하프 가드로', to: 'half-guard' }
+        ]
+      },
+      'z-guard': {
+        ko: 'Z가드 (니 쉴드)', en: 'Z-Guard (Knee Shield)', stage: 'guard', tech: 'z-guard',
+        goal: '무릎 쉴드로 거리를 벌려 패스를 막고 K가드·스윕으로 이어간다.',
+        branches: [
+          { kind: 'success', label: 'K가드로 전환', to: 'k-guard' },
+          { kind: 'counter', label: '상대가 압박하면 하프 가드 언더훅', to: 'half-guard' },
+          { kind: 'danger', label: '쉴드가 밀리면 클로즈드 가드로 복귀', to: 'closed-guard' }
+        ]
+      },
+      'k-guard': {
+        ko: 'K가드', en: 'K-Guard', stage: 'guard', tech: 'k-guard',
+        goal: '다리로 상대 팔을 감아 뒤쪽으로 넘어가 백 테이크·SLX를 노린다.',
+        branches: [
+          { kind: 'success', label: '싱글 레그 X로 전환', to: 'single-leg-x' },
+          { kind: 'counter', label: '상대가 다리를 빼면 트라이앵글', to: 'triangle-choke' },
+          { kind: 'danger', label: '상대가 스태킹하면 하프 가드로', to: 'half-guard' }
+        ]
+      },
+      'single-leg-x': {
+        ko: '싱글 레그 X 가드', en: 'Single Leg X Guard', stage: 'guard', tech: 'single-leg-x',
+        goal: '상대 한쪽 다리를 붙잡고 발을 들어 스윕·백 테이크·앤클락을 노린다.',
+        branches: [
+          { kind: 'success', label: '백 테이크로 넘어가기', to: 'back-take' },
+          { kind: 'success', label: '스트레이트 앤클락으로 마무리', to: 'straight-ankle-lock' },
+          { kind: 'counter', label: '상대가 다리를 빼면 X가드 스윕으로 올라가기', to: 'mount' },
+          { kind: 'danger', label: '발목을 잡히면 스트레이트 앤클락 방어', to: 'straight-ankle-lock-defense' }
+        ]
+      },
+      'half-guard': {
+        ko: '하프 가드', en: 'Half Guard', stage: 'guard', tech: 'half-guard',
+        goal: '언더훅으로 상대 다리를 끼고 스윕하거나 가드를 회복한다.',
+        branches: [
+          { kind: 'success', label: '올드 스쿨 스윕으로 뒤집기', to: 'mount' },
+          { kind: 'counter', label: '상대가 무릎을 넣으면 싱글 레그 X', to: 'single-leg-x' },
+          { kind: 'counter', label: '쉴드를 세워 Z가드로 전환', to: 'z-guard' },
+          { kind: 'danger', label: '패스당하면 사이드 컨트롤 이스케이프', to: 'side-control-escape' }
+        ]
+      },
+
+      /* ---------- 패스 (5) ---------- */
+      'bodylock-pass': {
+        ko: '바디락 패스', en: 'Bodylock Pass', stage: 'pass', tech: 'bodylock-pass',
+        goal: '바디락으로 상대 허리를 감고 사이드·백으로 넘긴다.',
+        branches: [
+          { kind: 'success', label: '백 컨트롤로 넘어가기', to: 'back-control' },
+          { kind: 'counter', label: '상대가 다리를 넣으면 니컷 패스', to: 'knee-cut-pass' },
+          { kind: 'danger', label: '바디락이 풀리면 오버-언더 패스로', to: 'over-under-pass' }
+        ]
+      },
+      'knee-cut-pass': {
+        ko: '니컷 패스', en: 'Knee Cut Pass', stage: 'pass', tech: 'knee-cut-pass',
+        goal: '무릎으로 상대 허벅지를 눌러 지나가 사이드 컨트롤을 잡는다.',
+        branches: [
+          { kind: 'success', label: '사이드 컨트롤로 패스 완료', to: 'side-control' },
+          { kind: 'counter', label: '상대가 언더훅을 잡으면 백스텝 패스', to: 'backstep-pass' },
+          { kind: 'counter', label: '막히면 토레안도로 우회', to: 'torreando-pass' },
+          { kind: 'danger', label: '상대가 스윕하면 하프 가드로', to: 'half-guard' }
+        ]
+      },
+      'torreando-pass': {
+        ko: '토레안도 패스', en: 'Torreando Pass', stage: 'pass', tech: 'torreando-pass',
+        goal: '상대 다리를 옆으로 밀어내며 빠르게 사이드로 돌아간다.',
+        branches: [
+          { kind: 'success', label: '사이드 컨트롤 확보', to: 'side-control' },
+          { kind: 'counter', label: '소매를 잡히면 오버-언더 패스', to: 'over-under-pass' },
+          { kind: 'danger', label: '다리를 걸리면 하프 가드로', to: 'half-guard' }
+        ]
+      },
+      'over-under-pass': {
+        ko: '오버-언더 패스', en: 'Over-Under Pass', stage: 'pass', tech: 'over-under-pass',
+        goal: '상대 한쪽 다리를 어깨에 걸고 반대 다리를 넘겨 압박한다.',
+        branches: [
+          { kind: 'success', label: '사이드 컨트롤로 패스', to: 'side-control' },
+          { kind: 'counter', label: '다리가 빠지면 바디락 패스', to: 'bodylock-pass' },
+          { kind: 'danger', label: '균형을 잃으면 하프 가드로', to: 'half-guard' }
+        ]
+      },
+      'backstep-pass': {
+        ko: '백스텝 패스', en: 'Backstep Pass', stage: 'pass', tech: 'backstep-pass',
+        goal: '뒤로 돌아 서서 상대 다리를 넘기고 사이드·백으로 간다.',
+        branches: [
+          { kind: 'success', label: '사이드 컨트롤로 착지', to: 'side-control' },
+          { kind: 'success', label: '돌아서며 백 테이크', to: 'back-take' },
+          { kind: 'danger', label: '상대가 백을 노리면 백 이스케이프', to: 'back-escape' }
+        ]
+      },
+
+      /* ---------- 컨트롤 (4) ---------- */
+      'side-control': {
+        ko: '사이드 컨트롤', en: 'Side Control', stage: 'control', tech: 'side-control',
+        goal: '팔과 목을 격리해 서브미션과 마운트를 노린다.',
+        branches: [
+          { kind: 'success', label: '마운트로 올라가기', to: 'mount' },
+          { kind: 'counter', label: '팔이 나오면 키무라', to: 'kimura' },
+          { kind: 'counter', label: '상대가 터틀로 돌면 백 테이크', to: 'back-take' },
+          { kind: 'danger', label: '상대가 가드를 회복하면 하프 가드', to: 'half-guard' }
+        ]
+      },
+      mount: {
+        ko: '마운트', en: 'Mount', stage: 'control', tech: 'mount',
+        goal: '상대 팔을 격리해 암바·크로스 칼라·트라이앵글을 노린다.',
+        branches: [
+          { kind: 'success', label: '암바로 팔 펴기', to: 'armbar' },
+          { kind: 'counter', label: '기(Gi)면 크로스 칼라 초크', to: 'cross-collar-choke' },
+          { kind: 'counter', label: '팔이 들어오면 트라이앵글', to: 'triangle-choke' },
+          { kind: 'danger', label: '브릿지에 뒤집히면 업아로 탈출', to: 'upa' }
+        ]
+      },
+      'back-control': {
+        ko: '백 컨트롤', en: 'Back Control', stage: 'control', tech: 'back-control',
+        goal: '후크와 시트벨트를 지키며 초크를 완성한다.',
+        branches: [
+          { kind: 'success', label: '리어네이키드 초크 완성', to: 'rear-naked-choke' },
+          { kind: 'counter', label: '턱이 막히면 보우 앤 애로우', to: 'bow-and-arrow-choke' },
+          { kind: 'danger', label: '후크가 벗겨지면 백 이스케이프', to: 'back-escape' }
+        ]
+      },
+      'back-take': {
+        ko: '백 테이크', en: 'Back Take', stage: 'control', tech: 'body-lock-back-take',
+        goal: '상대 등을 잡고 후크를 걸어 백 컨트롤로 굳힌다.',
+        branches: [
+          { kind: 'success', label: '백 컨트롤로 굳히기', to: 'back-control' },
+          { kind: 'counter', label: '상대가 옆으로 돌면 마운트로', to: 'mount' },
+          { kind: 'danger', label: '후크를 못 걸면 사이드 컨트롤', to: 'side-control' }
+        ]
+      },
+
+      /* ---------- 피니시 (8) ---------- */
+      armbar: {
+        ko: '암바', en: 'Armbar', stage: 'finish', tech: 'armbar',
+        goal: '팔꿈치를 엉덩이에 고정하고 천천히 펴서 탭을 받는다.',
+        branches: [
+          { kind: 'counter', label: '팔을 붙이면 트라이앵글', to: 'triangle-choke' },
+          { kind: 'counter', label: '상대가 일어나면 키무라', to: 'kimura' },
+          { kind: 'restart', label: '다른 루트: 스탠딩부터', to: 'standing' }
+        ]
+      },
+      'rear-naked-choke': {
+        ko: '리어네이키드 초크', en: 'Rear Naked Choke', stage: 'finish', tech: 'rear-naked-choke',
+        goal: '팔을 턱 밑으로 넣고 양손을 잠가 목을 조인다.',
+        branches: [
+          { kind: 'counter', label: '턱을 숨기면 보우 앤 애로우', to: 'bow-and-arrow-choke' },
+          { kind: 'danger', label: '후크가 풀리면 백 이스케이프', to: 'back-escape' },
+          { kind: 'restart', label: '다른 루트: 스탠딩부터', to: 'standing' }
+        ]
+      },
+      'cross-collar-choke': {
+        ko: '크로스 칼라 초크', en: 'Cross Collar Choke', stage: 'finish', tech: 'cross-collar-choke',
+        goal: '마운트에서 깃을 깊게 넣고 팔꿈치를 모아 조인다.',
+        branches: [
+          { kind: 'counter', label: '팔을 막으면 키무라', to: 'kimura' },
+          { kind: 'danger', label: '뒤집히면 업아로 탈출', to: 'upa' },
+          { kind: 'restart', label: '다른 루트: 가드 루트', to: 'closed-guard' }
+        ]
+      },
+      'triangle-choke': {
+        ko: '트라이앵글 초크', en: 'Triangle Choke', stage: 'finish', tech: 'triangle-choke',
+        goal: '상대 머리와 팔을 가둔 뒤 엉덩이를 올려 초크를 건다.',
+        branches: [
+          { kind: 'counter', label: '팔로 막으면 암바로 전환', to: 'armbar' },
+          { kind: 'danger', label: '각이 풀리면 트라이앵글 이스케이프', to: 'triangle-escape' },
+          { kind: 'restart', label: '다른 루트: 스탠딩부터', to: 'standing' }
+        ]
+      },
+      kimura: {
+        ko: '키무라', en: 'Kimura', stage: 'finish', tech: 'kimura',
+        goal: '손목을 잠가 팔을 등 뒤로 비틀어 탭을 받는다.',
+        branches: [
+          { kind: 'counter', label: '팔이 펴지면 암바로', to: 'armbar' },
+          { kind: 'danger', label: '상대가 일어서면 백 테이크로', to: 'back-take' },
+          { kind: 'restart', label: '다른 루트: 스탠딩부터', to: 'standing' }
+        ]
+      },
+      'guillotine-choke': {
+        ko: '길로틴 초크', en: 'Guillotine Choke', stage: 'finish', tech: 'guillotine-choke',
+        goal: '상대 목을 팔로 감고 가슴을 들어 올려 조인다.',
+        branches: [
+          { kind: 'counter', label: '상대가 다리를 넘으면 하프 가드로', to: 'half-guard' },
+          { kind: 'danger', label: '상대가 목을 빼면 클로즈드 가드로', to: 'closed-guard' },
+          { kind: 'restart', label: '다른 루트: 스탠딩부터', to: 'standing' }
+        ]
+      },
+      'bow-and-arrow-choke': {
+        ko: '보우 앤 애로우 초크', en: 'Bow and Arrow Choke', stage: 'finish', tech: 'bow-and-arrow-choke',
+        goal: '백에서 깃과 벨트를 잡고 옆으로 기울여 조인다.',
+        branches: [
+          { kind: 'counter', label: '팔을 막으면 리어네이키드', to: 'rear-naked-choke' },
+          { kind: 'danger', label: '후크가 풀리면 백 이스케이프', to: 'back-escape' },
+          { kind: 'restart', label: '다른 루트: 스탠딩부터', to: 'standing' }
+        ]
+      },
+      'straight-ankle-lock': {
+        ko: '스트레이트 앤클락', en: 'Straight Ankle Lock', stage: 'finish', tech: 'straight-ankle-lock',
+        goal: '발목을 겨드랑이에 끼고 아킬레스건을 눌러 조인다.',
+        branches: [
+          { kind: 'counter', label: '상대가 다리를 빼면 싱글 레그 X', to: 'single-leg-x' },
+          { kind: 'danger', label: '상대가 반대로 돌면 앤클락 방어로', to: 'straight-ankle-lock-defense' },
+          { kind: 'restart', label: '다른 루트: 스탠딩부터', to: 'standing' }
+        ]
+      },
+
+      /* ---------- 방어·탈출 (6) ---------- */
+      'side-control-escape': {
+        ko: '사이드 컨트롤 이스케이프', en: 'Side Control Escape', stage: 'defense', tech: 'side-control-escape',
+        goal: '프레임과 쉬림프로 하프 가드까지 되돌아간다.',
+        branches: [
+          { kind: 'success', label: '하프 가드로 복귀', to: 'half-guard' },
+          { kind: 'success', label: '프레임 성공 시 클로즈드 가드', to: 'closed-guard' },
+          { kind: 'danger', label: '상대가 니온벨리로 오면 업아로', to: 'upa' },
+          { kind: 'restart', label: '다른 루트: 스탠딩부터', to: 'standing' }
+        ]
+      },
+      'elbow-escape': {
+        ko: '엘보 이스케이프', en: 'Elbow Escape', stage: 'defense', tech: 'elbow-escape',
+        goal: '팔꿈치를 바닥에 대고 엉덩이를 빼 하프 가드로 돌아간다.',
+        branches: [
+          { kind: 'success', label: '하프 가드로 복귀', to: 'half-guard' },
+          { kind: 'counter', label: '팔이 격리되면 사이드 컨트롤 이스케이프로', to: 'side-control-escape' },
+          { kind: 'danger', label: '마운트가 유지되면 업아로', to: 'upa' },
+          { kind: 'restart', label: '다른 루트: 스탠딩부터', to: 'standing' }
+        ]
+      },
+      upa: {
+        ko: '업아 (브릿지 앤 롤)', en: 'Upa (Bridge and Roll)', stage: 'defense', tech: 'upa',
+        goal: '브릿지와 롤로 상대를 뒤집고 마운트를 뺏는다.',
+        branches: [
+          { kind: 'success', label: '뒤집어서 마운트로 역전', to: 'mount' },
+          { kind: 'counter', label: '브릿지가 막히면 엘보 이스케이프', to: 'elbow-escape' },
+          { kind: 'danger', label: '팔이 격리되면 트라이앵글 방어로', to: 'triangle-escape' },
+          { kind: 'restart', label: '다른 루트: 스탠딩부터', to: 'standing' }
+        ]
+      },
+      'back-escape': {
+        ko: '백 이스케이프', en: 'Back Escape', stage: 'defense', tech: 'back-escape',
+        goal: '후크를 하나씩 벗기고 옆으로 돌아 가드로 복귀한다.',
+        branches: [
+          { kind: 'success', label: '옆으로 돌아 클로즈드 가드 복귀', to: 'closed-guard' },
+          { kind: 'counter', label: '후크를 벗기고 하프 가드로', to: 'half-guard' },
+          { kind: 'restart', label: '다른 루트: 스탠딩부터', to: 'standing' }
+        ]
+      },
+      'triangle-escape': {
+        ko: '트라이앵글 이스케이프', en: 'Triangle Escape', stage: 'defense', tech: 'triangle-escape',
+        goal: '발목을 풀고 몸을 돌려 트라이앵글 각을 무너뜨린다.',
+        branches: [
+          { kind: 'success', label: '빠져나와 클로즈드 가드 복귀', to: 'closed-guard' },
+          { kind: 'counter', label: '각이 다시 잡히면 스택으로 하프', to: 'half-guard' },
+          { kind: 'danger', label: '팔이 펴지면 암바 방어로', to: 'armbar' },
+          { kind: 'restart', label: '다른 루트: 스탠딩부터', to: 'standing' }
+        ]
+      },
+      'straight-ankle-lock-defense': {
+        ko: '스트레이트 앤클락 방어', en: 'Straight Ankle Lock Defense', stage: 'defense', tech: 'straight-ankle-lock-defense',
+        goal: '발을 돌려 아킬레스 압박을 풀고 상대 다리를 넘어간다.',
+        branches: [
+          { kind: 'success', label: '발을 빼고 사이드 컨트롤로', to: 'side-control' },
+          { kind: 'counter', label: '상대가 각을 유지하면 싱글 레그 X', to: 'single-leg-x' },
+          { kind: 'restart', label: '다른 루트: 스탠딩부터', to: 'standing' }
+        ]
+      }
+    }
+  },
+
+  /* v2.5 모달 '막혔을 때 대안' 연결표 — 88종 전체, 모두 실존 기술 ID */
+  altLinks: {
+    'mount': ['knee-on-belly', 'side-control', 'back-control'],
+    'back-control': ['mount', 'side-control', 'crucifix-choke'],
+    'side-control': ['mount', 'knee-on-belly', 'back-control'],
+    'knee-on-belly': ['mount', 'side-control', 'back-control'],
+    'turtle': ['back-control', 'darce-choke', 'anaconda-choke'],
+    'closed-guard': ['open-guard', 'half-guard', 'butterfly-guard'],
+    'open-guard': ['de-la-riva', 'butterfly-guard', 'half-guard'],
+    'half-guard': ['z-guard', 'deep-half-guard', 'closed-guard'],
+    'deep-half-guard': ['half-guard', 'x-guard', 'single-leg-x'],
+    'butterfly-guard': ['open-guard', 'half-guard', 'de-la-riva'],
+    'de-la-riva': ['spider-guard', 'reverse-dlr', 'open-guard'],
+    'spider-guard': ['de-la-riva', 'open-guard', 'butterfly-guard'],
+    'x-guard': ['single-leg-x', 'deep-half-guard', 'butterfly-guard'],
+    'reverse-dlr': ['de-la-riva', 'octopus-guard', 'open-guard'],
+    'rubber-guard': ['octopus-guard', 'half-guard', 'k-guard'],
+    'k-guard': ['single-leg-x', 'z-guard', 'x-guard'],
+    'worm-guard': ['lapel-guard', 'de-la-riva', 'k-guard'],
+    'z-guard': ['half-guard', 'k-guard', 'butterfly-guard'],
+    'lapel-guard': ['worm-guard', 'de-la-riva', 'open-guard'],
+    'octopus-guard': ['rubber-guard', 'half-guard', 'reverse-dlr'],
+    'single-leg-x': ['x-guard', 'k-guard', 'z-guard'],
+    'rear-naked-choke': ['bow-and-arrow-choke', 'armbar', 'crucifix-choke'],
+    'guillotine-choke': ['darce-choke', 'anaconda-choke', 'arm-triangle'],
+    'triangle-choke': ['armbar', 'omoplata', 'reverse-triangle'],
+    'armbar': ['triangle-choke', 'kimura', 'omoplata'],
+    'kimura': ['americana', 'armbar', 'triangle-choke'],
+    'americana': ['kimura', 'armbar', 'north-south-choke'],
+    'omoplata': ['armbar', 'triangle-choke', 'kimura'],
+    'cross-collar-choke': ['ezekiel-choke', 'loop-choke', 'bow-and-arrow-choke'],
+    'ezekiel-choke': ['cross-collar-choke', 'loop-choke', 'brabo-choke'],
+    'bow-and-arrow-choke': ['rear-naked-choke', 'cross-collar-choke', 'crucifix-choke'],
+    'straight-ankle-lock': ['toe-hold', 'kneebar', 'heel-hook'],
+    'kneebar': ['straight-ankle-lock', 'toe-hold', 'heel-hook'],
+    'heel-hook': ['straight-ankle-lock', 'toe-hold', 'kneebar'],
+    'north-south-choke': ['darce-choke', 'anaconda-choke', 'kimura'],
+    'darce-choke': ['anaconda-choke', 'guillotine-choke', 'brabo-choke'],
+    'anaconda-choke': ['darce-choke', 'guillotine-choke', 'north-south-choke'],
+    'loop-choke': ['cross-collar-choke', 'ezekiel-choke', 'baseball-bat-choke'],
+    'toe-hold': ['straight-ankle-lock', 'heel-hook', 'kneebar'],
+    'arm-triangle': ['north-south-choke', 'darce-choke', 'anaconda-choke'],
+    'buggy-choke': ['ninja-choke', 'loop-choke', 'baseball-bat-choke'],
+    'ninja-choke': ['buggy-choke', 'loop-choke', 'crucifix-choke'],
+    'brabo-choke': ['darce-choke', 'cross-collar-choke', 'loop-choke'],
+    'crucifix-choke': ['rear-naked-choke', 'bow-and-arrow-choke', 'ninja-choke'],
+    'reverse-triangle': ['triangle-choke', 'armbar', 'omoplata'],
+    'estima-lock': ['toe-hold', 'straight-ankle-lock', 'calf-slicer'],
+    'calf-slicer': ['bicep-slicer', 'kneebar', 'toe-hold'],
+    'bicep-slicer': ['calf-slicer', 'armbar', 'estima-lock'],
+    'baseball-bat-choke': ['loop-choke', 'cross-collar-choke', 'ninja-choke'],
+    'torreando-pass': ['leg-drag-pass', 'long-step-pass', 'knee-cut-pass'],
+    'knee-cut-pass': ['long-step-pass', 'bodylock-pass', 'over-under-pass'],
+    'over-under-pass': ['double-under-pass', 'bodylock-pass', 'knee-cut-pass'],
+    'double-under-pass': ['over-under-pass', 'bodylock-pass', 'leg-drag-pass'],
+    'leg-drag-pass': ['torreando-pass', 'long-step-pass', 'knee-cut-pass'],
+    'long-step-pass': ['knee-cut-pass', 'torreando-pass', 'leg-drag-pass'],
+    'bodylock-pass': ['knee-cut-pass', 'over-under-pass', 'backstep-pass'],
+    'headquarters-pass': ['knee-cut-pass', 'torreando-pass', 'j-point-pass'],
+    'j-point-pass': ['headquarters-pass', 'torreando-pass', 'leg-drag-pass'],
+    'backstep-pass': ['bodylock-pass', 'knee-cut-pass', 'over-under-pass'],
+    'hip-bump-sweep': ['flower-sweep', 'scissor-sweep', 'butterfly-sweep'],
+    'flower-sweep': ['hip-bump-sweep', 'scissor-sweep', 'pendulum-sweep'],
+    'scissor-sweep': ['hip-bump-sweep', 'flower-sweep', 'pendulum-sweep'],
+    'butterfly-sweep': ['hip-bump-sweep', 'x-guard-sweep', 'old-school-sweep'],
+    'pendulum-sweep': ['scissor-sweep', 'flower-sweep', 'hip-bump-sweep'],
+    'old-school-sweep': ['deep-half-sweep', 'hip-bump-sweep', 'butterfly-sweep'],
+    'deep-half-sweep': ['old-school-sweep', 'x-guard-sweep', 'pendulum-sweep'],
+    'tripod-sweep': ['hip-bump-sweep', 'scissor-sweep', 'butterfly-sweep'],
+    'x-guard-sweep': ['butterfly-sweep', 'deep-half-sweep', 'tripod-sweep'],
+    'double-leg': ['single-leg', 'inside-trip', 'snap-down'],
+    'single-leg': ['double-leg', 'inside-trip', 'arm-drag'],
+    'hip-toss': ['osoto-gari', 'inside-trip', 'single-leg'],
+    'osoto-gari': ['hip-toss', 'inside-trip', 'double-leg'],
+    'snap-down': ['russian-tie', 'arm-drag', 'double-leg'],
+    'guard-pull': ['snap-down', 'single-leg', 'double-leg'],
+    'body-lock-back-take': ['snap-down', 'russian-tie', 'single-leg'],
+    'imanari-roll': ['single-leg', 'double-leg', 'guard-pull'],
+    'russian-tie': ['arm-drag', 'snap-down', 'single-leg'],
+    'inside-trip': ['osoto-gari', 'hip-toss', 'double-leg'],
+    'arm-drag': ['russian-tie', 'snap-down', 'single-leg'],
+    'bridge-and-shrimp': ['elbow-escape', 'side-control-escape', 'granby-roll'],
+    'upa': ['elbow-escape', 'bridge-and-shrimp', 'triangle-escape'],
+    'elbow-escape': ['upa', 'bridge-and-shrimp', 'side-control-escape'],
+    'side-control-escape': ['bridge-and-shrimp', 'knee-on-belly-escape', 'elbow-escape'],
+    'knee-on-belly-escape': ['side-control-escape', 'bridge-and-shrimp', 'elbow-escape'],
+    'back-escape': ['granby-roll', 'bridge-and-shrimp', 'triangle-escape'],
+    'triangle-escape': ['granby-roll', 'upa', 'bridge-and-shrimp'],
+    'straight-ankle-lock-defense': ['granby-roll', 'bridge-and-shrimp', 'elbow-escape'],
+    'granby-roll': ['back-escape', 'bridge-and-shrimp', 'triangle-escape']
   }
+
 };
