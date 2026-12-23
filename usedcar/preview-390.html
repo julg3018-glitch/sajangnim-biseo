@@ -11,5 +11,9 @@
 </head>
 <body>
   <iframe id="m" src="./index.html?v=1.1" title="중고차 허브 모바일 390×844 미리보기" width="390" height="844"></iframe>
+  <script>
+    // 해시로 탭을 바로 열 수 있게 전달 (예: preview-390.html#models)
+    if (location.hash) document.getElementById('m').src = './index.html?v=1.1' + location.hash;
+  </script>
 </body>
 </html>

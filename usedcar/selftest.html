@@ -153,6 +153,8 @@
     ok('checklist 10', qa('#checklist .check-item').length === 10);
     var cbs = qa('#checklist input[type=checkbox]');
     cbs[0].checked = true; cbs[0].dispatchEvent(new w.Event('change', { bubbles: true }));
+    await wait(40);
+    cbs = qa('#checklist input[type=checkbox]');
     cbs[3].checked = true; cbs[3].dispatchEvent(new w.Event('change', { bubbles: true }));
     await wait(40);
     ok('checklist progress 2/10', /2 \/ 10/.test(txt(q('#checkProgressText'))), txt(q('#checkProgressText')));
@@ -161,8 +163,10 @@
     // restore 2 items for persistence test after reload
     cbs = qa('#checklist input[type=checkbox]');
     cbs[1].checked = true; cbs[1].dispatchEvent(new w.Event('change', { bubbles: true }));
+    await wait(30);
+    cbs = qa('#checklist input[type=checkbox]');
     cbs[2].checked = true; cbs[2].dispatchEvent(new w.Event('change', { bubbles: true }));
-    await wait(20);
+    await wait(30);
 
     // 10. overflow
     ok('desktop no horizontal overflow', d.documentElement.scrollWidth <= fr.contentWindow.innerWidth, d.documentElement.scrollWidth + ' vs ' + fr.contentWindow.innerWidth);
@@ -242,7 +246,9 @@
     ok('m: safety overflow 0', d.documentElement.scrollWidth <= w.innerWidth + 1, d.documentElement.scrollWidth + '/' + w.innerWidth);
     var cbs = qa('#checklist input[type=checkbox]');
     cbs[0].checked = true; cbs[0].dispatchEvent(new w.Event('change', { bubbles: true })); await wait(20);
-    ok('m: checklist toggles', /1 \/ 10/.test(txt(q('#checkProgressText'))));
+    cbs = qa('#checklist input[type=checkbox]');
+    cbs[1].checked = true; cbs[1].dispatchEvent(new w.Event('change', { bubbles: true })); await wait(20);
+    ok('m: checklist toggles to 2/10', /2 \/ 10/.test(txt(q('#checkProgressText'))), txt(q('#checkProgressText')));
     try { w.localStorage.removeItem('usedcar.check.v1'); w.localStorage.removeItem('usedcar.wish.v1'); } catch (e) {}
     // scroll image load check
     w.scrollTo(0, 300); await wait(300);
