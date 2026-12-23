@@ -1376,7 +1376,7 @@ body.gm-pass-on .tool-btn.gm-tool { background: linear-gradient(135deg, rgba(255
 
 /* ── 이야기 화면: 넓은 일러스트 + 시원한 대사 · 선택지 ── */
 .story-scroll { padding: 0; }
-.scene-hero { border-radius: 0; border: none; aspect-ratio: 16 / 11; max-height: 40dvh; box-shadow: none; background: #0d0a1c; }
+.scene-hero { border-radius: 0; border: none; aspect-ratio: 16 / 10; max-height: 36dvh; box-shadow: none; background: #0d0a1c; }
 .scene-body { padding: 0 18px 16px; }
 .scene-title { font-size: 27px; line-height: 1.24; margin: 16px 0 10px; }
 .system-list { gap: 4px; margin-bottom: 14px; }
@@ -1403,9 +1403,9 @@ body.gm-pass-on .tool-btn.gm-tool { background: linear-gradient(135deg, rgba(255
 .scene-end-space { height: 24px; }
 
 /* 선택지: 큼직한 터치 영역 · 한 단어 잠금 표시 */
-.choice-panel { padding: 10px 12px 10px; max-height: 50dvh; }
+.choice-panel { padding: 10px 12px 10px; max-height: 45dvh; }
 .choice-list { gap: 8px; }
-.choice-btn { min-height: 56px; align-items: center; gap: 11px; padding: 13px 13px; border-radius: 16px; font-size: 15px; font-weight: 700; line-height: 1.42; }
+.choice-btn { min-height: 54px; align-items: center; gap: 11px; padding: 12px 13px; border-radius: 16px; font-size: 15px; font-weight: 700; line-height: 1.42; }
 .choice-ico {
   flex: none; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
   background: rgba(255, 212, 121, 0.14); border: 1px solid rgba(255, 212, 121, 0.42); color: var(--gold);
@@ -1413,9 +1413,9 @@ body.gm-pass-on .tool-btn.gm-tool { background: linear-gradient(135deg, rgba(255
 }
 .choice-sub { font-size: 11.5px; margin-top: 3px; }
 .choice-lock {
-  display: block; width: fit-content; font-size: 10.5px; font-weight: 800; color: #ffb3a8;
+  flex: none; align-self: center; white-space: nowrap; font-size: 10px; font-weight: 800; color: #ffb3a8;
   background: rgba(224, 68, 68, 0.14); border: 1px solid rgba(224, 68, 68, 0.32);
-  padding: 2px 8px; border-radius: 99px; margin-top: 5px;
+  padding: 3px 8px; border-radius: 99px;
 }
 
 /* 하단 고정 네비게이션: 딱 4개 · 큼직하게 */

@@ -529,7 +529,7 @@
       else if (ch.combat) tag = `<span class="choice-tag battle">BATTLE</span>`;
       else if (ch.shop && !ch.next) tag = `<span class="choice-tag shop">성장</span>`;
       if (gmUnlock) tag += `<span class="choice-tag gm">👑 GM</span>`;
-      btn.innerHTML = `<span class="choice-ico">${NUMERALS[idx] || "▸"}</span><span class="choice-main"><span class="choice-t">${esc(ch.t)}</span>${tag}${ok ? "" : `<span class="choice-lock">${esc(shortLockText(ch))}</span>`}</span>`;
+      btn.innerHTML = `<span class="choice-ico">${NUMERALS[idx] || "▸"}</span><span class="choice-main"><span class="choice-t">${esc(ch.t)}${tag}</span></span>${ok ? "" : `<span class="choice-lock">${esc(shortLockText(ch))}</span>`}`;
       if (ok) btn.onclick = () => { sfx("click"); onChoice(ch); };
       else btn.disabled = true;
       list.appendChild(btn);
@@ -1349,7 +1349,7 @@
       <div class="panel-head"><b class="panel-title">⋯ 더보기</b><span class="panel-coin">🪙 ${st.coin}</span></div>
       <div class="more-quest"><span class="mq-tag">MAIN QUEST</span><span id="quest-goal">${esc((q && q.goal) || "")}</span><span id="gm-badge" class="gm-badge ${prefs.gmPass ? "" : "hidden"}">👑 GM</span></div>
       <div class="more-grid">${cards.map(([k, ico, name, sub]) => `<button class="more-card" data-more="${k}" type="button"><i>${ico}</i><b>${name}</b><small>${sub}</small></button>`).join("")}</div>`;
-    if (spc) h += `<div class="more-sponsor" style="--c:${spc.color}">${spc.glyph} ${st.sponsor === "NONE_REJECTED" ? "🚫 무성좌 · 자유의 독자 — 독립 각성 버프" : `후원 계약 · ${esc(spc.name)} — ${esc(spc.contract.name)}`}</div>`;
+    if (spc) h += `<div class="more-sponsor" style="--c:${spc.color}">${st.sponsor === "NONE_REJECTED" ? "🚫 무성좌 · 자유의 독자 — 독립 각성 버프" : `${spc.glyph} 후원 계약 · ${esc(spc.name)} — ${esc(spc.contract.name)}`}</div>`;
     h += `<p class="more-foot">진행 상황은 장면마다 자동 저장됩니다 · v5.0</p></div>`;
     box.innerHTML = h;
   }
