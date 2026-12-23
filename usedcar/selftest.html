@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>usedcar selftest</title>
+<style>
+  body { margin: 0; background: #111; color: #ddd; font: 12px/1.4 monospace; }
+  iframe { border: 0; display: block; }
+  #d { width: 1280px; height: 900px; }
+  #m { width: 390px; height: 844px; }
+  #out { white-space: pre-wrap; padding: 8px; }
+</style>
+</head>
+<body>
+<iframe id="d" src="./index.html?st=desk"></iframe>
+<iframe id="m" src="./index.html?st=mob"></iframe>
+<pre id="out">running…</pre>
+<script>
+(function () {
+  var results = [];
+  var errors = [];
+  function ok(name, cond, extra) { results.push((cond ? 'PASS ' : 'FAIL ') + name + (extra !== undefined ? ' :: ' + extra : '')); }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function loadFrame(fr) { return new Promise(function (res) { if (fr.contentDocument && fr.contentDocument.readyState === 'complete' && fr.contentWindow.USEDCAR_DATA) res(); else fr.addEventListener('load', function () { setTimeout(res, 400); }, { once: true }); }); }
+  function hook(fr) {
+    var w = fr.contentWindow;
+    w.addEventListener('error', function (e) { errors.push('err: ' + (e.message || e.type)); });
+    w.addEventListener('unhandledrejection', function (e) { errors.push('rej: ' + e.reason); });
+  }
+  function txt(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+
+  async function runDesktop() {
+    var fr = document.getElementById('d');
+    await loadFrame(fr); hook(fr);
+    var w = fr.contentWindow, d = fr.contentDocument;
+    var q = function (s) { return d.querySelector(s); };
+    var qa = function (s) { return Array.prototype.slice.call(d.querySelectorAll(s)); };
+    var click = function (s) { var e = typeof s === 'string' ? q(s) : s; if (!e) { results.push('FAIL missing ' + s); return false; } e.click(); return true; };
+
+    // 1. initial
+    ok('tabs=4', qa('.tab').length === 4);
+    ok('initial finder active', /맞춤 찾기/.test(txt(q('.tab.is-active'))));
+    ok('finder count 40', txt(q('#finderCount')) === '40', txt(q('#finderCount')));
+    ok('finder cards 40', qa('#finderGrid .model-card').length === 40);
+    ok('platform cards 5', qa('.platform-card').length === 5);
+    var pl = qa('#platformGrid a');
+    ok('platform links 7', pl.length === 7, pl.length);
+    ok('platform links target/rel', pl.every(function (a) { return a.target === '_blank' && a.rel === 'noopener noreferrer'; }));
+    ok('platform links https', pl.every(function (a) { return /^https:\/\//.test(a.href); }), pl.map(function (a) { return a.host; }).join(','));
+    ok('legal banner text', txt(q('.legal-banner')).indexOf('타 중고차 플랫폼의 실제 매물을 무단 복제하지 않는 합법적 통합 검색·비교 허브입니다') >= 0);
+    ok('hero image loaded', q('.hero-img').naturalWidth > 0);
+
+    // 2. filters
+    click('[data-budget="b3"]'); ok('budget b3 -> 30', txt(q('#finderCount')) === '30', txt(q('#finderCount')));
+    click('[data-brand="hyundai"]'); ok('brand hyundai -> 7', txt(q('#finderCount')) === '7', txt(q('#finderCount')));
+    click('[data-brand="kia"]'); ok('brand kia -> 14', txt(q('#finderCount')) === '14', txt(q('#finderCount')));
+    ok('heydealer brand links', qa('.pf-brandlink').length === 2, qa('.pf-brandlink').map(function (a) { return a.getAttribute('href'); }).join(' '));
+    click('[data-body="SUV"]'); ok('body SUV -> 6', txt(q('#finderCount')) === '6', txt(q('#finderCount')));
+    click('[data-fuel="하이브리드"]'); ok('fuel hybrid -> 5', txt(q('#finderCount')) === '5', txt(q('#finderCount')));
+    click('[data-opt="vent"]'); ok('opt vent -> 5', txt(q('#finderCount')) === '5', txt(q('#finderCount')));
+    click('[data-opt="hud"]'); ok('opt hud -> 2', txt(q('#finderCount')) === '2', txt(q('#finderCount')));
+    ok('filtered names', qa('#finderGrid .card-title').map(function (e) { return txt(e); }).join(',') === '쏘렌토,코나', qa('#finderGrid .card-title').map(function (e) { return txt(e); }).join(','));
+    ok('summary text', txt(q('#fSummary')) === '예산 2,000~3,500만원 · 브랜드 현대, 기아 · 차종 SUV · 연료 하이브리드 · 필수 옵션 통풍시트, 헤드업디스플레이', txt(q('#fSummary')));
+
+    // 3. copy
+    click('#btnCopyCond'); await wait(120);
+    ok('copy toast', /복사/.test(txt(q('#toast'))), txt(q('#toast')));
+
+    // 4. reset
+    click('#btnResetFinder'); ok('reset -> 40', txt(q('#finderCount')) === '40', txt(q('#finderCount')));
+    ok('summary after reset', /조건 없음/.test(txt(q('#fSummary'))), txt(q('#fSummary')));
+
+    // 5. models tab
+    click('.tab[data-tab="models"]'); await wait(60);
+    ok('models panel active', !q('#panel-models').hidden && q('#panel-finder').hidden);
+    ok('dex count 40', txt(q('#dexCount')) === '40' && qa('#dexGrid .model-card').length === 40);
+    click('[data-dexbrand="kia"]'); ok('dex kia -> 9', txt(q('#dexCount')) === '9', txt(q('#dexCount')));
+    click('[data-dexbrand="all"]'); ok('dex all -> 40', txt(q('#dexCount')) === '40', txt(q('#dexCount')));
+
+    // 6. detail modal (아반떼)
+    var avantCard = q('#dexGrid .model-card[data-id="avante"]');
+    click(avantCard.querySelector('[data-open]')); await wait(60);
+    ok('modal open', !q('#modal').hidden);
+    ok('modal title', /아반떼/.test(txt(q('#modalTitle'))), txt(q('#modalTitle')));
+    var mdLinks = qa('#modalBody .md-links a');
+    ok('modal 4 site links', mdLinks.length === 4, mdLinks.length);
+    ok('modal encar domestic link', mdLinks[0] && mdLinks[0].href === 'https://www.encar.com/dc/dc_carsearchlist.do?carType=kor', mdLinks[0] && mdLinks[0].href);
+    ok('modal heydealer brand link', mdLinks[3] && mdLinks[3].href === 'https://www.heydealer.com/market/cars?brand=xoKegB', mdLinks[3] && mdLinks[3].href);
+    ok('modal checks 2', qa('#modalBody .md-checks li').length === 2);
+    ok('modal tip', txt(q('#modalBody .md-tip')).length > 10);
+    ok('modal links target/rel', mdLinks.every(function (a) { return a.target === '_blank' && a.rel === 'noopener noreferrer'; }));
+
+    // wish from modal
+    click('#modalBody [data-wish="avante"]'); await wait(50);
+    ok('wish saved', (w.localStorage.getItem('usedcar.wish.v1') || '').indexOf('avante') >= 0, w.localStorage.getItem('usedcar.wish.v1'));
+    ok('wish pressed in modal', q('#modalBody [data-wish="avante"]').getAttribute('aria-pressed') === 'true');
+    ok('wish card reflected', q('#dexGrid .model-card[data-id="avante"] .wish-btn').classList.contains('is-on'));
+    // close via Escape
+    d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await wait(40);
+    ok('modal closed by Esc', q('#modal').hidden);
+
+    // 7. compare: add 3
+    ['avante', 'sonata', 'tucson'].forEach(function (id) {
+      click(q('#dexGrid .model-card[data-id="' + id + '"] [data-cmp]'));
+    });
+    await wait(40);
+    ok('compare count 3', txt(q('#compareCount')) === '3' && !q('#compareBar').hidden, txt(q('#compareCount')));
+    click(q('#dexGrid .model-card[data-id="sportage"] [data-cmp]')); await wait(30);
+    ok('compare max 3 block', txt(q('#compareCount')) === '3' && /최대 3대/.test(txt(q('#toast'))), txt(q('#toast')));
+    click('#btnCompareOpen'); await wait(50);
+    ok('compare modal open', !q('#modal').hidden && /비교함/.test(txt(q('#modalTitle'))));
+    ok('compare has 3 names', qa('#modalBody .cmp-name').map(function (b) { return txt(b); }).join(',') === '아반떼,쏘나타,투싼', qa('#modalBody .cmp-name').map(function (b) { return txt(b); }).join(','));
+    ok('compare rows 9', qa('#modalBody .cmp-row').length === 9, qa('#modalBody .cmp-row').length);
+    // remove one -> 2 remains, modal rerenders
+    click(q('#modalBody [data-cmp="tucson"]')); await wait(50);
+    ok('compare remove 1 -> 2', txt(q('#compareCount')) === '2' && !q('#modal').hidden && qa('#modalBody .cmp-name').length === 2, txt(q('#compareCount')));
+    click(q('#modalBody [data-cmp="sonata"]')); await wait(50);
+    ok('compare remove to 1 -> modal closed', q('#modal').hidden && txt(q('#compareCount')) === '1', txt(q('#compareCount')));
+    click('#btnCompareClear'); await wait(30);
+    ok('compare clear -> bar hidden', q('#compareBar').hidden && txt(q('#compareCount')) === '0');
+    ok('wish persists in localStorage', JSON.parse(w.localStorage.getItem('usedcar.wish.v1')).length === 1);
+
+    // 8. calc
+    click('.tab[data-tab="calc"]'); await wait(60);
+    ok('calc panel active', !q('#panel-calc').hidden);
+    ok('calc default general 2000 -> 21,404,000', txt(q('#calcResult')).indexOf('21,404,000원') >= 0, txt(q('#calcResult')).slice(0, 220));
+    click('[data-ctype="light"]'); await wait(30);
+    ok('calc light -> 20,054,000', txt(q('#calcResult')).indexOf('20,054,000원') >= 0, txt(q('#calcResult')).slice(0, 260));
+    click('[data-ctype="eco"]'); await wait(30);
+    ok('calc eco -> 20,004,000', txt(q('#calcResult')).indexOf('20,004,000원') >= 0);
+    click('[data-ctype="commercial"]'); await wait(30);
+    ok('calc commercial -> 21,004,000', txt(q('#calcResult')).indexOf('21,004,000원') >= 0);
+    click('[data-ctype="general"]'); await wait(30);
+    var u16 = q('#calcUnder1600'); u16.checked = false; u16.dispatchEvent(new w.Event('change', { bubbles: true })); await wait(30);
+    ok('calc general + bond 6% -> 21,524,000', txt(q('#calcResult')).indexOf('21,524,000원') >= 0, txt(q('#calcResult')).slice(0, 260));
+    ok('calc cash needed 22,604,000', txt(q('#calcResult')).indexOf('22,604,000원') >= 0);
+    var dl = q('#calcDealer'); dl.checked = true; dl.dispatchEvent(new w.Event('change', { bubbles: true })); await wait(30);
+    ok('calc + dealer -> 21,824,000', txt(q('#calcResult')).indexOf('21,824,000원') >= 0);
+    dl.checked = false; dl.dispatchEvent(new w.Event('change', { bubbles: true })); await wait(20);
+    click('[data-price="500"]'); await wait(30);
+    ok('calc price 500 -> 5,384,000', txt(q('#calcResult')).indexOf('5,384,000원') >= 0, txt(q('#calcResult')).slice(0, 240));
+    var pi = q('#calcPrice'); pi.value = '1000'; pi.dispatchEvent(new w.Event('input', { bubbles: true })); await wait(30);
+    ok('calc input 1000 (bond 60만*10%=6만) -> 10,764,000', txt(q('#calcResult')).indexOf('10,764,000원') >= 0, txt(q('#calcResult')).slice(0, 240));
+    u16.checked = true; u16.dispatchEvent(new w.Event('change', { bubbles: true })); await wait(30);
+    ok('calc 1000 under1600 -> 10,704,000', txt(q('#calcResult')).indexOf('10,704,000원') >= 0);
+
+    // 9. safety
+    click('.tab[data-tab="safety"]'); await wait(60);
+    ok('safety panel active', !q('#panel-safety').hidden);
+    ok('safety links 7', qa('#safetyLinks .safety-card').length === 7, qa('#safetyLinks .safety-card').length);
+    ok('safety links target', qa('#safetyLinks a').every(function (a) { return a.target === '_blank' && a.rel === 'noopener noreferrer' && /^https:\/\//.test(a.href); }));
+    ok('checklist 10', qa('#checklist .check-item').length === 10);
+    var cbs = qa('#checklist input[type=checkbox]');
+    cbs[0].checked = true; cbs[0].dispatchEvent(new w.Event('change', { bubbles: true }));
+    cbs[3].checked = true; cbs[3].dispatchEvent(new w.Event('change', { bubbles: true }));
+    await wait(40);
+    ok('checklist progress 2/10', /2 \/ 10/.test(txt(q('#checkProgressText'))), txt(q('#checkProgressText')));
+    ok('checklist saved', w.localStorage.getItem('usedcar.check.v1') === '[0,3]', w.localStorage.getItem('usedcar.check.v1'));
+    ok('checklist reset', (function () { click('#btnResetChecklist'); return txt(q('#checkProgressText')).indexOf('0 / 10') === 0; })());
+    // restore 2 items for persistence test after reload
+    cbs = qa('#checklist input[type=checkbox]');
+    cbs[1].checked = true; cbs[1].dispatchEvent(new w.Event('change', { bubbles: true }));
+    cbs[2].checked = true; cbs[2].dispatchEvent(new w.Event('change', { bubbles: true }));
+    await wait(20);
+
+    // 10. overflow
+    ok('desktop no horizontal overflow', d.documentElement.scrollWidth <= fr.contentWindow.innerWidth, d.documentElement.scrollWidth + ' vs ' + fr.contentWindow.innerWidth);
+
+    // images: scroll to load lazy images then check
+    w.scrollTo(0, d.body.scrollHeight); await wait(600); w.scrollTo(0, 0);
+    var imgs = qa('img');
+    var broken = imgs.filter(function (i) { return i.complete && i.naturalWidth === 0; }).map(function (i) { return i.getAttribute('src'); });
+    ok('no broken images (loaded ' + imgs.filter(function (i) { return i.naturalWidth > 0; }).length + '/' + imgs.length + ')', broken.length === 0, broken.join(','));
+    return w;
+  }
+
+  async function reloadDesktopForPersistence(fr) {
+    // reload iframe and check persistence after reload
+    fr.contentWindow.location.reload();
+    await new Promise(function (res) { fr.addEventListener('load', function () { setTimeout(res, 400); }, { once: true }); });
+    var w = fr.contentWindow, d = fr.contentDocument;
+    var q = function (s) { return d.querySelector(s); };
+    var qa = function (s) { return Array.prototype.slice.call(d.querySelectorAll(s)); };
+    var cbs = qa('#checklist input[type=checkbox]');
+    ok('persist wish after reload', q('#finderGrid .model-card[data-id="avante"] .wish-btn').classList.contains('is-on'));
+    ok('persist checklist after reload', cbs[1].checked && cbs[2].checked && /2 \/ 10/.test(txt(q('#checkProgressText'))), txt(q('#checkProgressText')));
+    // cleanup storage we set in test
+    try { w.localStorage.removeItem('usedcar.wish.v1'); w.localStorage.removeItem('usedcar.check.v1'); w.localStorage.removeItem('usedcar.compare.v1'); } catch (e) {}
+  }
+
+  async function runMobile() {
+    var fr = document.getElementById('m');
+    await loadFrame(fr); hook(fr);
+    var w = fr.contentWindow, d = fr.contentDocument;
+    var q = function (s) { return d.querySelector(s); };
+    var qa = function (s) { return Array.prototype.slice.call(d.querySelectorAll(s)); };
+    var click = function (s) { var e = typeof s === 'string' ? q(s) : s; if (e) e.click(); };
+
+    ok('m: viewport ~390', w.innerWidth <= 390 && w.innerWidth >= 360, w.innerWidth);
+    ok('m: no horizontal overflow', d.documentElement.scrollWidth <= w.innerWidth + 1, d.documentElement.scrollWidth + '/' + w.innerWidth);
+    var tabs = qa('.tab');
+    ok('m: 4 tabs fit', tabs.every(function (t) { return t.scrollWidth <= t.clientWidth + 1; }), tabs.map(function (t) { return t.clientWidth + '/' + t.scrollWidth; }).join(' '));
+    ok('m: tabbar height single row', q('.tabbar-inner').getBoundingClientRect().height < 60, q('.tabbar-inner').getBoundingClientRect().height);
+    ok('m: cards 2 columns', w.getComputedStyle(q('#finderGrid')).gridTemplateColumns.split(' ').length === 2, w.getComputedStyle(q('#finderGrid')).gridTemplateColumns);
+    ok('m: finder cards 40', qa('#finderGrid .model-card').length === 40);
+    // filter then switch deck
+    click('[data-budget="b2"]'); await wait(40);
+    ok('m: budget b2 -> 13', txt(q('#finderCount')) === '13', txt(q('#finderCount')));
+    click('#btnResetFinder'); await wait(20);
+    click('.tab[data-tab="models"]'); await wait(60);
+    ok('m: models tab active', !q('#panel-models').hidden);
+    ok('m: dex overflow 0 while models tab', d.documentElement.scrollWidth <= w.innerWidth + 1, d.documentElement.scrollWidth + '/' + w.innerWidth);
+    // open detail modal
+    var card = q('#dexGrid .model-card[data-id="sorento"]');
+    click(card.querySelector('[data-open]')); await wait(80);
+    var sheet = q('.modal-sheet');
+    ok('m: modal open & fits width', !q('#modal').hidden && sheet.getBoundingClientRect().width <= w.innerWidth, sheet.getBoundingClientRect().width);
+    ok('m: modal title', /쏘렌토/.test(txt(q('#modalTitle'))));
+    // add compare from modal (sorento) 
+    click('#modalBody [data-cmp="sorento"]'); await wait(40);
+    click('#modalClose'); await wait(40);
+    ok('m: modal closed by button', q('#modal').hidden);
+    // add two more
+    click(q('#dexGrid .model-card[data-id="k5"] [data-cmp]'));
+    click(q('#dexGrid .model-card[data-id="ev6"] [data-cmp]')); await wait(40);
+    ok('m: compare bar 3', txt(q('#compareCount')) === '3' && !q('#compareBar').hidden);
+    click('#btnCompareOpen'); await wait(80);
+    ok('m: compare modal open', !q('#modal').hidden && /비교함/.test(txt(q('#modalTitle'))));
+    var grid = q('#modalBody .cmp-grid');
+    ok('m: compare grid fits', grid.getBoundingClientRect().width <= w.innerWidth, grid.getBoundingClientRect().width);
+    ok('m: compare no h-scroll', q('#modalBody .cmp-scroll').scrollWidth <= q('#modalBody .cmp-scroll').clientWidth + 1, q('#modalBody .cmp-scroll').scrollWidth + '/' + q('#modalBody .cmp-scroll').clientWidth);
+    click('#modalClose'); await wait(40);
+    click('#btnCompareClear'); await wait(30);
+    // calc tab
+    click('.tab[data-tab="calc"]'); await wait(60);
+    ok('m: calc overflow 0', d.documentElement.scrollWidth <= w.innerWidth + 1, d.documentElement.scrollWidth + '/' + w.innerWidth);
+    ok('m: calc total visible', txt(q('#calcResult')).indexOf('21,404,000원') >= 0);
+    ok('m: calc card fits', q('#calcResult').getBoundingClientRect().width <= w.innerWidth, q('#calcResult').getBoundingClientRect().width);
+    // safety tab
+    click('.tab[data-tab="safety"]'); await wait(60);
+    ok('m: safety overflow 0', d.documentElement.scrollWidth <= w.innerWidth + 1, d.documentElement.scrollWidth + '/' + w.innerWidth);
+    var cbs = qa('#checklist input[type=checkbox]');
+    cbs[0].checked = true; cbs[0].dispatchEvent(new w.Event('change', { bubbles: true })); await wait(20);
+    ok('m: checklist toggles', /1 \/ 10/.test(txt(q('#checkProgressText'))));
+    try { w.localStorage.removeItem('usedcar.check.v1'); w.localStorage.removeItem('usedcar.wish.v1'); } catch (e) {}
+    // scroll image load check
+    w.scrollTo(0, 300); await wait(300);
+    ok('m: no broken images', qa('img').filter(function (i) { return i.complete && i.naturalWidth === 0; }).length === 0);
+  }
+
+  async function run() {
+    try {
+      var w = await runDesktop();
+      await reloadDesktopForPersistence(document.getElementById('d'));
+      await runMobile();
+    } catch (e) {
+      results.push('ERROR ' + (e && e.stack ? e.stack : e));
+    }
+    ok('console errors 0', errors.length === 0, errors.join(' | '));
+    var fails = results.filter(function (r) { return r.indexOf('PASS ') !== 0; });
+    var summary = 'TOTAL ' + results.length + ' / FAIL ' + fails.length;
+    document.getElementById('out').textContent = summary + '\n' + results.join('\n');
+    document.title = 'SELFTEST ' + (fails.length ? 'FAIL' : 'OK') + ' ' + fails.length + '/' + results.length;
+    window.__done = true;
+  }
+  run();
+})();
+</script>
+</body>
+</html>

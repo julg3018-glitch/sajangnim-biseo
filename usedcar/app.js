@@ -179,6 +179,12 @@
     return html;
   }
 
+  function fuelTags(m) {
+    return m.fuel.filter(function (f) { return !(m.fuel.length === 1 && f === m.body); }).map(function (f) {
+      return '<span class="tag tag-fuel">' + esc(f) + '</span>';
+    }).join('');
+  }
+
   function cardHTML(m) {
     var b = brandById[m.brand];
     var img = D.images[m.img];
@@ -192,7 +198,7 @@
       '</div>' +
       '<div class="card-body">' +
         '<div class="card-title-row"><h3 class="card-title">' + esc(m.name) + '</h3><span class="card-gen">' + esc(m.gen) + '</span></div>' +
-        '<p class="card-tags"><span class="tag">' + esc(m.body) + '</span>' + m.fuel.map(function (f) { return '<span class="tag tag-fuel">' + esc(f) + '</span>'; }).join('') + '</p>' +
+        '<p class="card-tags"><span class="tag">' + esc(m.body) + '</span>' + fuelTags(m) + '</p>' +
         '<p class="card-price"><small>2026.12 참고 시세</small><strong>' + num(m.price[0]) + '~' + num(m.price[1]) + '만원</strong></p>' +
         '<div class="opt-chips">' + optChipsSmall(m) + '</div>' +
         '<div class="card-actions">' +
@@ -352,7 +358,7 @@
       '<div class="md-media"><img src="' + img.webp + '" alt="' + esc(b.name + ' ' + m.name + ' — ' + img.alt) + '" width="800" height="450" />' +
       '<span class="brand-badge" style="--bc:' + b.color + '">' + esc(b.name) + '</span></div>' +
       '<h2 class="md-title" id="modalTitle">' + esc(m.name) + ' <small>' + esc(m.gen) + '</small></h2>' +
-      '<p class="md-tags"><span class="tag">' + esc(m.body) + '</span>' + m.fuel.map(function (f) { return '<span class="tag tag-fuel">' + esc(f) + '</span>'; }).join('') + '<span class="tag tag-year">' + esc(m.years) + '</span></p>' +
+      '<p class="md-tags"><span class="tag">' + esc(m.body) + '</span>' + fuelTags(m) + '<span class="tag tag-year">' + esc(m.years) + '</span></p>' +
       '<div class="md-price"><small>2026.12 참고 시세</small><strong>' + num(m.price[0]) + '~' + num(m.price[1]) + '만원</strong><span>실제 매물 가격·옵션은 공식 사이트에서 확인</span></div>' +
       '<div class="md-actions">' +
         '<button type="button" class="btn ' + (inWish ? 'btn-primary' : 'btn-ghost') + '" data-wish="' + m.id + '" aria-pressed="' + (inWish ? 'true' : 'false') + '">' + (inWish ? '★ 찜함' : '☆ 찜하기') + '</button>' +
