@@ -2714,6 +2714,1316 @@
     afRenderRecent();
   }
 
+  /* =========================================================
+     v2.8 · 🤖 AI 주짓수 코치 (내장 지식 엔진 + BYOK Gemini)
+     + 📸 화면 보고 분석 (Vision AI · BYOK Gemini)
+     - 키는 localStorage(내 브라우저)에만 저장 — 어떤 키도 코드/서버에 하드코딩하지 않음
+     ========================================================= */
+  const LS_GEMINI_KEY = 'bjj_gemini_key_v1';
+  const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/';
+  const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  const GEMINI_KEY_URL = 'https://aistudio.google.com/apikey';
+  const COACH_STARTERS = ['기무라 걸렸을 때 탈출법', '화이트벨트 금지 기술', '다음 국내 대회 언제?', '클로즈드 가드 공격 추천'];
+
+  function geminiGetKey() {
+    try { return String(localStorage.getItem(LS_GEMINI_KEY) || '').trim(); } catch (e) { return ''; }
+  }
+  function geminiSetKey(k) {
+    try {
+      if (k) localStorage.setItem(LS_GEMINI_KEY, String(k));
+      else localStorage.removeItem(LS_GEMINI_KEY);
+      return true;
+    } catch (e) { return false; }
+  }
+  function geminiKeyFormatOk(k) { return /^[A-Za-z0-9_\-]{20,}$/.test(String(k || '')); }
+  function geminiMasked(k) {
+    const s = String(k || '');
+    return s.length <= 8 ? '••••' : s.slice(0, 4) + '…' + s.slice(-4);
+  }
+  function geminiExtractText(data) {
+    try {
+      const c = data && data.candidates && data.candidates[0];
+      if (!c) return '';
+      const parts = (c.content && c.content.parts) || [];
+      return parts.map(p => (p && typeof p.text === 'string') ? p.text : '').join('').trim();
+    } catch (e) { return ''; }
+  }
+  function geminiErrText(r) {
+    if (!r) return '알 수 없는 오류';
+    if (r.noKey) return 'Gemini 키 없음';
+    if (r.status === 400 && /api\s*key|api_key|apikey|invalid/i.test(r.message || '')) return 'API 키가 올바르지 않아요 — ⚙️에서 키를 확인해 주세요';
+    if (r.status === 401 || r.status === 403) return 'API 키 권한 오류 (' + r.status + ')';
+    if (r.status === 429) return '무료 사용 한도 초과 — 잠시 후 다시 시도해 주세요';
+    if (r.status === 0) return r.message || '네트워크 오류';
+    if (r.status === 404) return '모델을 찾을 수 없어요 (' + (r.model || '') + ')';
+    return r.message || ('HTTP ' + r.status);
+  }
+  async function geminiRequest(body, timeoutMs) {
+    const key = geminiGetKey();
+    if (!key) return { ok: false, noKey: true, status: 0, message: 'Gemini 키 없음' };
+    let last = { ok: false, status: 0, message: '요청하지 못했어요' };
+    for (let i = 0; i < GEMINI_MODELS.length; i++) {
+      const model = GEMINI_MODELS[i];
+      const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      let timer = null;
+      try {
+        timer = setTimeout(() => { try { if (ctrl) ctrl.abort(); } catch (e) { /* ignore */ } }, timeoutMs || 45000);
+        const res = await fetch(GEMINI_ENDPOINT + model + ':generateContent?key=' + encodeURIComponent(key), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        clearTimeout(timer);
+        let j = null;
+        try { j = await res.json(); } catch (e) { j = null; }
+        if (res.ok) {
+          const text = geminiExtractText(j);
+          if (text) return { ok: true, model: model, text: text, data: j };
+          last = { ok: false, status: res.status, message: '빈 응답', model: model };
+          continue;
+        }
+        const errMsg = (j && j.error && j.error.message) || ('HTTP ' + res.status);
+        last = { ok: false, status: res.status, message: errMsg, model: model };
+        if (res.status === 401 || res.status === 403) break;
+        if (res.status === 400 && /api\s*key|api_key|apikey|invalid/i.test(errMsg)) break;
+      } catch (e) {
+        if (timer) clearTimeout(timer);
+        const aborted = e && (e.name === 'AbortError' || /abort/i.test(String(e.message || e)));
+        last = { ok: false, status: 0, message: aborted ? '시간 초과 (' + Math.round((timeoutMs || 45000) / 1000) + '초)' : '네트워크 오류', model: model };
+      }
+    }
+    return last;
+  }
+
+  /* ---------- 내장 지식 엔진: 보충 용어 + 별칭 ---------- */
+  const COACH_EXTRA_GLOSSARY = [
+    { term: '언더훅', en: 'Underhook', def: '상대 팔 아래(겨드랑이·허리)로 내 팔을 넣어 감아 잡는 그립. 하프 가드·사이드 컨트롤·패스에서 상대가 도망가지 못하게 몸을 붙드는 핵심 컨트롤이에요.', aliases: ['언더 훅', 'underhook'] },
+    { term: '오버훅', en: 'Overhook', def: '상대 팔 위쪽(어깨·등 쪽)으로 내 팔을 감아 상대가 돌지 못하게 막는 그립이에요.', aliases: ['오버 훅', 'overhook'] },
+    { term: '2-on-1', en: 'Two on One', def: '상대 한쪽 팔(손목)을 두 손으로 잡아 통제하는 그립. 러시안 타이·암 드래그·패스의 기본이에요.', aliases: ['2 on 1', '투온원', '러시안 타이'] },
+    { term: '브릿지', en: 'Bridge', def: '엉덩이를 바닥에서 들어 올려 상대 무게중심을 옮기는 동작. 업아·이스케이프·탈출의 기본기예요.', aliases: ['bridge', '브릿지 앤 롤'] },
+    { term: '쉬림프', en: 'Shrimp', def: '엉덩이를 옆·뒤로 빼며 상대와 거리를 만드는 동작(힙 이스케이프). 가드 회복·이스케이프의 기본이에요.', aliases: ['힙 이스케이프', 'shrimp'] },
+    { term: '스파이더 가드', en: 'Spider Guard', def: '상대 소매를 잡고 발바닥을 상대 팔(이두·팔꿈치)에 걸어 거리와 각도를 만드는 오픈 가드예요.', aliases: ['스파이더', 'spider'] },
+    { term: '딥 하프 가드', en: 'Deep Half Guard', def: '상대 한쪽 다리 아래로 깊게 들어가 머리를 들고 언더훅을 잡는 하프 가드. 상대 무게를 업어 스윕·백테이크로 이어가요.', aliases: ['딥하프', 'deep half'] },
+    { term: '크로스페이스', en: 'Crossface', def: '상대 얼굴·턱을 내 어깨·팔로 옆으로 밀어 엉덩이와 다리가 돌지 못하게 막는 사이드 컨트롤의 핵심 컨트롤이에요.', aliases: ['크로스 페이스'] },
+    { term: '포스처', en: 'Posture', def: '상대 위에서 상체를 세운 자세. 클로즈드 가드에서는 상대 포스처를 무너뜨리며(포스처 브레이크) 공격해요.', aliases: ['posture'] },
+    { term: '리스트락', en: 'Wrist Lock', def: '손목을 꺾어 거는 관절기. IBJJF에서는 화이트벨트 금지 기술이에요.', aliases: ['손목 꺾기', '리스트 락'] }
+  ];
+  const COACH_GLOSSARY_ALIASES = {
+    '패스': ['가드패스', '가드 패스'],
+    '스윕': ['스위프', '스위핑'],
+    '리어네이키드 초크': ['rnc', '백초크', '백 초크', '리어네이키드'],
+    '트라이앵글 초크': ['삼각초크', '삼각 초크', '트라이앵글'],
+    '어드밴티지': ['어드벤티지', 'advantage'],
+    '가드 풀': ['가드풀', '가드 풀기'],
+    '페널티': ['패널티', 'penalty'],
+    '데라히바': ['dlr', '데라히바 가드', 'de la riva'],
+    '버터플라이 가드': ['버터플라이', '버플'],
+    '사이드 컨트롤': ['side control'],
+    '롤링': ['스파링'],
+    '니온벨리': ['무릎 온 벨리', 'knee on belly', 'kob']
+  };
+  let coachGlossCache = null;
+  function coachGlossaryList() {
+    if (coachGlossCache) return coachGlossCache;
+    const base = (DATA.glossary || []).map(g => {
+      const short = String(g.term || '').replace(/\s*\(.*?\)\s*/g, '').trim();
+      const al = [].concat(COACH_GLOSSARY_ALIASES[short] || [], COACH_GLOSSARY_ALIASES[g.term] || []);
+      return { term: g.term, short: short, en: g.en || '', def: g.def || '', aliases: al, extra: false };
+    });
+    const extras = COACH_EXTRA_GLOSSARY.map(g => ({ term: g.term, short: g.term, en: g.en || '', def: g.def || '', aliases: g.aliases || [], extra: true }));
+    coachGlossCache = base.concat(extras);
+    return coachGlossCache;
+  }
+  function cFindGloss(raw) {
+    const qc = afCompact(raw);
+    const qs = ' ' + afSpaced(raw) + ' ';
+    if (!qc) return null;
+    let best = null;
+    coachGlossaryList().forEach(g => {
+      const keys = [g.short, g.term].concat(g.aliases || []);
+      if (g.en) String(g.en).split(/\s*\/\s*/).forEach(e => keys.push(e));
+      keys.forEach(k => {
+        const kc = afCompact(k);
+        if (!kc) return;
+        let hit = false;
+        if (kc.length >= 2 && qc.indexOf(kc) !== -1) hit = true;
+        if (!hit) {
+          const ks = afSpaced(k);
+          if (ks.length >= 4 && qs.indexOf(' ' + ks + ' ') !== -1) hit = true;
+        }
+        if (!hit) return;
+        let score = kc.length * 2;
+        if (kc === qc) score += 60;
+        if (/[가-힣]/.test(kc)) score += 2;
+        if (!best || score > best.score) best = { g: g, key: k, kc: kc, score: score };
+      });
+    });
+    return best;
+  }
+  function cGlossTech(g) {
+    const targets = [g.short, g.term, g.en].map(afCompact).filter(Boolean);
+    for (let i = 0; i < TECHS.length; i++) {
+      const t = TECHS[i];
+      const names = [t.ko, t.en].map(afCompact);
+      if (targets.some(x => names.indexOf(x) !== -1)) return t;
+    }
+    for (let i = 0; i < TECHS.length; i++) {
+      const t = TECHS[i];
+      const nk = afCompact(t.ko);
+      if (targets.some(x => x.length >= 3 && nk.length >= 3 && (nk.indexOf(x) !== -1 || x.indexOf(nk) !== -1))) return t;
+    }
+    return null;
+  }
+  function cTechKo(id) { const t = TECH_MAP[id]; return t ? t.ko : id; }
+  function cTechChip(id, label) {
+    const t = TECH_MAP[id];
+    if (!t) return '';
+    return '<button type="button" class="tchip coach-techchip" data-tech="' + esc(id) + '">' + esc(label || (t.ko + ' 상세 보기 →')) + '</button>';
+  }
+  function coachFollowHTML(list, exclude) {
+    const ex = exclude ? afCompact(exclude) : '';
+    const seen = {};
+    const arr = [];
+    (list || []).forEach(x => {
+      if (!x) return;
+      const k = afCompact(x);
+      if (!k || seen[k] || (ex && k === ex)) return;
+      seen[k] = true;
+      arr.push(x);
+    });
+    const cut = arr.slice(0, 3);
+    if (!cut.length) return '';
+    return '<div class="coach-followups" role="group" aria-label="추천 후속 질문">' +
+      cut.map(q => '<button type="button" class="chip coach-follow" data-coach-ask="' + esc(q) + '">' + esc(q) + '</button>').join('') + '</div>';
+  }
+
+  /* ---------- 내장 지식 엔진: 답변 빌더 ---------- */
+  function coachHelpHTML() {
+    const key = geminiGetKey();
+    return '<div class="coach-intro coach-answer">' +
+      '<p class="coach-hello">🥋 안녕하세요! <b>BJJ 도감 AI 주짓수 코치</b>예요.</p>' +
+      '<p class="coach-a-p">도감에 수록된 <b>88종 기술</b> · 흐름 트리 34노드 · 쉬운 룰 · 2027 대회 23개 · 선수 랭킹 · 용어 37개(+보충 용어)를 바로 찾아 답해요.</p>' +
+      '<ul class="coach-eg">' +
+        '<li><b>기술</b> — “기무라”, “트라이앵글 초크”</li>' +
+        '<li><b>탈출법</b> — “기무라 걸렸을 때 탈출법”</li>' +
+        '<li><b>룰·반칙</b> — “화이트벨트 금지 기술”, “테이크다운 몇 점?”</li>' +
+        '<li><b>추천·대회·랭킹</b> — “클로즈드 가드 공격 추천”, “다음 국내 대회 언제?”, “기 1위 누구?”</li>' +
+      '</ul>' +
+      '<p class="coach-hint">아래 시작 질문을 눌러 보거나 궁금한 걸 입력하세요.' + (key ? '' : ' 자유로운 질문은 <b>⚙️ AI 키 연결</b>로 무료 Gemini 키를 연결하면 더 자연스럽게 답해요.') + '</p>' +
+    '</div>';
+  }
+
+  function coachTechHTML(t) {
+    const steps = (t.steps || []).slice(0, 2).map(s => '<li>' + esc(s) + '</li>').join('');
+    const chain = (t.chain || []).filter(id => TECH_MAP[id]).slice(0, 3);
+    const counters = (t.counters || []).filter(c => c && c !== '—');
+    const counterItems = counters.map(c => {
+      if (typeof c === 'string') return '<span class="coach-ci">↳ ' + esc(c) + '</span>';
+      const label = c.t || c.label || '';
+      if (c.techId && TECH_MAP[c.techId]) return '<button type="button" class="tchip coach-techchip" data-tech="' + esc(c.techId) + '">' + esc(label) + ' <span>→</span></button>';
+      return '<span class="coach-ci">↳ ' + esc(label) + '</span>';
+    }).join('');
+    const follow = [t.ko + ' 걸렸을 때 탈출법'];
+    if (chain[0]) follow.push(TECH_MAP[chain[0]].ko + ' 알려줘');
+    follow.push(t.cat + ' 추천 기술 보여줘');
+    return '<div class="coach-answer">' +
+      '<p class="coach-a-kicker">🥋 ' + CAT_ICON[t.cat] + ' ' + esc(t.cat) + ' · 난이도 ' + esc(t.level) + ' · ' + esc(MODE_LABEL[t.mode]) + '</p>' +
+      '<h3 class="coach-a-title">' + esc(t.ko) + ' <small>' + esc(t.en) + '</small></h3>' +
+      '<p class="coach-a-p">' + esc(t.summary) + '</p>' +
+      (steps ? '<div class="coach-box"><b>🎯 핵심 포인트</b><ol class="coach-ol">' + steps + '</ol></div>' : '') +
+      '<div class="coach-box coach-box-gold"><b>📊 IBJJF 점수</b>' + esc(t.score) + '</div>' +
+      (chain.length ? '<div class="coach-kv"><span>🔗 연계 기술 — 누르면 상세</span><div class="coach-chips">' + chain.map(id => cTechChip(id, TECH_MAP[id].ko + ' →')).join('') + '</div></div>' : '') +
+      '<div class="coach-cta">' +
+        cTechChip(t.id, t.ko + ' 상세 보기 →') +
+        '<button type="button" class="chip coach-toggle" data-coach-counters="' + esc(t.id) + '" aria-expanded="false">🛡️ 카운터 보기</button>' +
+      '</div>' +
+      '<div class="coach-counters" data-coach-cpanel="' + esc(t.id) + '" hidden>' +
+        (t.defenseTip ? '<div class="coach-box coach-box-sky"><b>💡 핵심 방어 원칙</b>' + esc(t.defenseTip) + '</div>' : '') +
+        '<div class="coach-chips">' + (counterItems || '<span class="coach-ci">방어보다 먼저 자세를 지키는 것이 최선입니다.</span>') + '</div>' +
+        '<a class="coach-link" href="' + ytSearchUrl(t.ko + ' ' + t.en + ' counter defense escape bjj') + '" target="_blank" rel="noopener noreferrer">▶ Counter 영상 검색 ↗</a>' +
+      '</div>' +
+      coachFollowHTML(follow) +
+    '</div>';
+  }
+
+  function cFindEscapeTech(t) {
+    const tk = afSpaced(t.ko).split(' ')[0];
+    for (let i = 0; i < TECHS.length; i++) {
+      const x = TECHS[i];
+      if (x.cat !== '이스케이프' || x.id === t.id) continue;
+      const xk = afCompact(x.ko);
+      const tk2 = afCompact(t.ko);
+      if (xk.indexOf(tk2) === 0) return x;
+      if (tk.length >= 2 && afSpaced(x.ko).indexOf(tk) === 0) return x;
+    }
+    return null;
+  }
+  function coachEscapeHTML(t) {
+    const counters = (t.counters || []).filter(c => c && c !== '—');
+    const items = counters.map(c => {
+      if (typeof c === 'string') return '<span class="coach-ci">↳ ' + esc(c) + '</span>';
+      const label = c.t || c.label || '';
+      if (c.techId && TECH_MAP[c.techId]) return '<button type="button" class="tchip coach-techchip" data-tech="' + esc(c.techId) + '">' + esc(label) + ' <span>→</span></button>';
+      return '<span class="coach-ci">↳ ' + esc(label) + '</span>';
+    }).join('');
+    const escTech = cFindEscapeTech(t);
+    const chain = (t.chain || []).filter(id => TECH_MAP[id]);
+    return '<div class="coach-answer">' +
+      '<p class="coach-a-kicker">🛡️ 탈출 · 방어 · 카운터</p>' +
+      '<h3 class="coach-a-title">' + esc(t.ko) + ' 걸렸을 때 탈출법 <small>' + esc(t.en) + '</small></h3>' +
+      (t.defenseTip ? '<div class="coach-box coach-box-sky"><b>💡 핵심 방어 원칙</b>' + esc(t.defenseTip) + '</div>' : '') +
+      '<div class="coach-box"><b>🛡️ 카운터 · 탈출법 ' + counters.length + '가지</b><div class="coach-chips">' + (items || '<span class="coach-ci">방어보다 먼저 자세를 지키는 것이 최선입니다.</span>') + '</div></div>' +
+      '<div class="coach-cta">' +
+        cTechChip(t.id, t.ko + ' 상세 보기 →') +
+        (escTech ? cTechChip(escTech.id, escTech.ko + ' 단계별 보기 →') : '') +
+        (chain[0] && TECH_MAP[chain[0]] ? cTechChip(chain[0], TECH_MAP[chain[0]].ko + ' →') : '') +
+      '</div>' +
+      '<a class="coach-link" href="' + ytSearchUrl(t.ko + ' ' + t.en + ' counter defense escape bjj') + '" target="_blank" rel="noopener noreferrer">▶ ' + esc(t.ko) + ' 카운터 영상 검색 ↗</a>' +
+      coachFollowHTML([t.ko + ' 핵심 포인트 알려줘', t.cat + ' 추천 기술 보여줘', '화이트벨트 금지 기술'], t.ko + ' 걸렸을 때 탈출법') +
+    '</div>';
+  }
+
+  function coachForbiddenHTML(q) {
+    const qs = afSpaced(q);
+    const belt = /퍼플|purple/.test(qs) ? '퍼플' : /블루|blue/.test(qs) ? '블루' : /브라운|brown/.test(qs) ? '브라운' : /블랙|black/.test(qs) ? '블랙' : '화이트';
+    const beg = DATA.beginner || {};
+    const fouls = beg.fouls || [];
+    const foulPicks = [];
+    [3, 4, 0].forEach(i => { if (fouls[i]) foulPicks.push(fouls[i]); });
+    const bannedChips = ['heel-hook', 'kneebar', 'toe-hold', 'calf-slicer', 'bicep-slicer', 'estima-lock', 'straight-ankle-lock'];
+    const beltLine = belt === '화이트'
+      ? '성인 화이트벨트는 <b>암바·키무라·아메리카나·오모플라타, 일반 초크, 스트레이트 앤클락</b>까지 허용돼요. 하체 관절기(힐훅·니바·토홀드·캘프/바이셉 슬라이서·에스티마 락), 니 리핑, 손목 꺾기(리스트락)는 금지예요!'
+      : (belt === '블루' || belt === '퍼플')
+        ? '성인 블루·퍼플은 <b>스트레이트 앤클락까지 허용</b>, 니바·토홀드는 브라운벨트부터예요. 힐훅은 성인 갈색·검정 노기에서만, 캘프/바이셉 슬라이서·에스티마 락은 갈색·검정에서만 허용돼요. 니 리핑은 기 전 벨트 금지예요!'
+        : '성인 갈색·검정벨트는 니바·토홀드·캘프/바이셉 슬라이서·에스티마 락까지 허용돼요. 힐훅은 <b>성인 갈색·검정 노기에서만</b> 허용(기 전 벨트 금지), 니 리핑은 기 전 벨트 금지예요.';
+    return '<div class="coach-answer">' +
+      '<p class="coach-a-kicker">🚫 IBJJF 반칙 · 금지 기술 · 룰북 v6.1</p>' +
+      '<h3 class="coach-a-title">' + esc(belt) + '벨트 금지 기술</h3>' +
+      '<div class="coach-box"><b>🚫 금지 기술 — 누르면 상세</b>' +
+        '<div class="coach-chips">' + bannedChips.map(id => cTechChip(id, cTechKo(id) + ' →')).join('') + '</div>' +
+        '<p class="coach-ci" style="margin:5px 0 0">손가락·발가락 꺾기, 목·등 꺾기(크랭크), 손목 꺾기(리스트락 · 화이트 금지), 슬램은 즉시 실격이에요.</p>' +
+      '</div>' +
+      '<div class="coach-box coach-box-gold"><b>✅ ' + esc(belt) + '벨트 기준</b>' + beltLine + '</div>' +
+      '<div class="coach-box coach-box-sky"><b>⚠️ 2027-01-01 룰 변경 예고</b>성인 화이트벨트·청소년(16~17세)의 <b>스트레이트 앤클락이 금지</b>돼요. (현재 v6.1은 성인 화이트 허용)</div>' +
+      (foulPicks.length ? '<div class="coach-box"><b>🚨 반칙 · 부상 주의</b><ul class="coach-eg">' + foulPicks.map(f => '<li><b>' + esc(f.title) + '</b> — ' + esc(f.why) + '</li>').join('') + '</ul></div>' : '') +
+      (beg.foulNote ? '<p class="coach-a-note">' + esc(beg.foulNote) + '</p>' : '') +
+      coachFollowHTML(['스트레이트 앤클락 2027년 룰 변경', '화이트벨트 경기 시간은?', '페널티 몇 번이면 실격?'], q) +
+      '<div class="coach-cta"><button type="button" class="chip coach-follow" data-goto="ref" data-anchor="bg-fouls">📖 쉬운 룰 탭에서 전체 보기 →</button></div>' +
+    '</div>';
+  }
+
+  const COACH_SCORE_ROWS = [
+    { keys: ['테이크다운', '태클', '테이크'], name: '테이크다운', pts: '2점', cond: '서서 상대를 바닥에 넘어뜨리고 상위 통제 3초' },
+    { keys: ['가드패스', '가드 패스', '패스'], name: '가드 패스', pts: '3점', cond: '다리를 넘어 사이드·노스사우스 통제 3초' },
+    { keys: ['마운트'], name: '마운트', pts: '4점', cond: '하프가드 없이 상대 몸통 위에서 3초' },
+    { keys: ['백컨트롤', '백 컨트롤', '백'], name: '백 컨트롤', pts: '4점', cond: '양 뒤꿈치를 허벅지 안쪽에, 다리 교차 없이 3초' },
+    { keys: ['니온벨리'], name: '니온벨리', pts: '2점', cond: '무릎을 복부에 대고 반대 발이 바닥, 3초' },
+    { keys: ['스윕', '스위프'], name: '스윕', pts: '2점', cond: '가드·하프에서 상대를 뒤집고 상위 유지 3초 (50/50 가드 스윕은 0점)' }
+  ];
+  function coachRulesHTML(q) {
+    const qc = afCompact(q);
+    const qs = afSpaced(q);
+    const found = [];
+    COACH_SCORE_ROWS.forEach(r => {
+      if (found.indexOf(r) !== -1) return;
+      const hit = r.keys.some(k => {
+        const kc = afCompact(k);
+        return (kc.length >= 2 && qc.indexOf(kc) !== -1) || (' ' + qs + ' ').indexOf(' ' + afSpaced(k) + ' ') !== -1;
+      });
+      if (hit) found.push(r);
+    });
+    const wantPenalty = /페널|패널|penalt/.test(qs);
+    const wantTime = /(경기 ?시간|몇 ?분|타임|time)/.test(qs);
+    const wantAdv = /어드밴티지|어드벤티지|동점|advantage/.test(qs);
+    const wantChange = /(2027|변경|바뀌|예고)/.test(qs);
+    const wantGeneric = /(룰|규칙|점수표|score|rule)/.test(qs) || (!found.length && !wantPenalty && !wantTime && !wantAdv && !wantChange);
+
+    let title = 'IBJJF 점수·페널티 요약';
+    if (found.length === 1) title = found[0].name + ' — ' + found[0].pts;
+    else if (found.length > 1) title = found.map(r => r.name + ' ' + r.pts).join(' · ');
+    else if (wantPenalty) title = '페널티 누적 규칙 (IBJJF v6.1)';
+    else if (wantTime) title = '벨트별 경기 시간 (성인)';
+    else if (wantAdv) title = '어드밴티지 (ADV)';
+    else if (wantChange) title = '2027-01-01 룰 변경 예고';
+
+    const blocks = [];
+    if (found.length) {
+      blocks.push('<div class="coach-box"><b>📊 점수</b><table class="coach-tbl">' +
+        found.map(r => '<tr><td><b>' + esc(r.name) + '</b> — ' + esc(r.cond) + '</td><td>' + esc(r.pts) + '</td></tr>').join('') +
+        '</table></div>');
+      blocks.push('<p class="coach-a-note">※ 모든 점수 포지션은 3초 이상 유지해야 인정. 가드 패스(3점) 직후 마운트(4점)까지 가면 7점처럼 연속 합산돼요. 스윕이 아닌 단순 리버설은 점수 없음.</p>');
+    }
+    if (wantPenalty) blocks.push('<div class="coach-box"><b>⚠️ 페널티 누적 (v6.1)</b>1차 기록만 → 2차 상대에게 어드밴티지 1개 → 3차 상대에게 2점 → 4차 실격(DQ). 고의 슬램·금지 기술은 즉시 실격(severe foul)이에요.</div>');
+    if (wantTime) blocks.push('<div class="coach-box"><b>⏱️ 성인 경기 시간</b><table class="coach-tbl"><tr><td>화이트</td><td>5분</td></tr><tr><td>블루</td><td>6분</td></tr><tr><td>퍼플</td><td>7분</td></tr><tr><td>브라운</td><td>8분</td></tr><tr><td>블랙</td><td>10분</td></tr></table></div>');
+    if (wantAdv) blocks.push('<div class="coach-box"><b>➕ 어드밴티지 (ADV)</b>점수 포지션에 거의 도달했거나 서브미션으로 위협했을 때 주는 보조 점수. 동점이면 어드밴티지가 많은 선수가 이기고, 그것도 같으면 심판 판정이에요.</div>');
+    if (wantChange) blocks.push('<div class="coach-box coach-box-gold"><b>⚠️ 2027-01-01 룰 변경 예고</b>성인 화이트벨트·청소년(16~17세)의 <b>스트레이트 앤클락이 금지</b>돼요. 블루·퍼플은 스트레이트 풋락에서 공격받지 않는 발 방향으로 도는 것이 허용됩니다. (현재 v6.1은 성인 화이트 허용)</div>');
+    if (wantGeneric) {
+      if (!found.length) {
+        blocks.push('<div class="coach-box"><b>📊 IBJJF 점수표 (성인 · v6.1)</b><table class="coach-tbl">' +
+          COACH_SCORE_ROWS.slice().sort((a, b) => parseInt(a.pts, 10) - parseInt(b.pts, 10)).map(r => '<tr><td><b>' + esc(r.name) + '</b> — ' + esc(r.cond) + '</td><td>' + esc(r.pts) + '</td></tr>').join('') +
+          '</table></div>');
+      }
+      blocks.push('<div class="coach-box"><b>3줄로 끝내는 룰</b><ul class="coach-eg">' + ((DATA.beginner && DATA.beginner.quickRules) || []).map(r => '<li><b>' + esc(r.title) + '</b> — ' + esc(r.desc) + '</li>').join('') + '</ul></div>');
+      blocks.push('<p class="coach-a-note">※ 페널티: 1차 기록 → 2차 상대 ADV 1 → 3차 상대 2점 → 4차 실격 · 경기 시간: 화이트 5분~블랙 10분.</p>');
+    }
+    if (!blocks.length) blocks.push('<p class="coach-a-p">질문에 맞는 점수·룰 항목을 찾지 못했어요. “테이크다운 몇 점?”, “페널티 누적 규칙”, “화이트벨트 경기 시간은?”처럼 물어봐 주세요.</p>');
+    return '<div class="coach-answer">' +
+      '<p class="coach-a-kicker">📖 IBJJF 룰북 v6.1 (2024.6) · 성인</p>' +
+      '<h3 class="coach-a-title">' + esc(title) + '</h3>' +
+      blocks.join('') +
+      coachFollowHTML(['가드 패스 몇 점?', '페널티 몇 번이면 실격?', '화이트벨트 경기 시간은?'], q) +
+      '<div class="coach-cta"><button type="button" class="chip coach-follow" data-goto="ref" data-anchor="bg-ref">📖 쉬운 룰·점수표 탭에서 보기 →</button></div>' +
+    '</div>';
+  }
+
+  function coachBeltHTML(q) {
+    const qs = afSpaced(q);
+    const beg = DATA.beginner || {};
+    const belts = beg.belts || [];
+    const gi = beg.giCompare || [];
+    const blocks = [];
+    const askBelt = /(벨트|승급|순서|기간|얼마나|단계|종류|belt|white|blue|purple|brown|black)/.test(qs);
+    const askMode = /(노기|nogi|no ?gi|도복|차이|비교|기 gi|gi )/.test(qs);
+    if (belts.length && (askBelt || !askMode)) {
+      blocks.push('<div class="coach-box"><b>🥋 성인 벨트 순서</b><ul class="coach-belts">' +
+        belts.map(b => '<li><span class="coach-belt-dot" style="background:' + esc(b.color) + '"></span><span><b>' + esc(b.ko) + '</b> (' + esc(b.en) + ') · ' + esc(b.phase) + ' · ' + esc(b.period) + '</span></li>').join('') +
+        '</ul></div>');
+      if (beg.beltNote) blocks.push('<p class="coach-a-note">' + esc(beg.beltNote) + '</p>');
+    }
+    if (gi.length && (askMode || !blocks.length)) {
+      blocks.push('<div class="coach-box"><b>🥋 기(Gi) vs 👕 노기(No-Gi)</b>' +
+        gi.map(r => '<p class="coach-ci" style="margin:3px 0 0"><b>' + esc(r.label) + '</b><br>🥋 기: ' + esc(r.gi) + '<br>👕 노기: ' + esc(r.nogi) + '</p>').join('') +
+        '</div>');
+    }
+    return '<div class="coach-answer">' +
+      '<p class="coach-a-kicker">🥋 벨트 · 복장 가이드</p>' +
+      '<h3 class="coach-a-title">벨트 순서 &amp; 기(Gi) vs 노기(No-Gi)</h3>' +
+      blocks.join('') +
+      coachFollowHTML(['화이트벨트 금지 기술', '화이트벨트 경기 시간은?', '기 1위 누구?'], q) +
+    '</div>';
+  }
+
+  function coachRankHTML(q) {
+    const qs = afSpaced(q);
+    const mode = /(노기|nogi|no ?gi)/.test(qs) ? 'nogi' : 'gi';
+    const gender = /(여자|여성|women|female)/.test(qs) ? 'women' : /(남자|남성|men|male)/.test(qs) ? 'men' : 'all';
+    const isIb = /(ibjjf|포인트|points?)/.test(qs);
+    const modeLabel = mode === 'gi' ? '기(Gi)' : '노기(No-Gi)';
+    const genderLabel = gender === 'all' ? '' : (gender === 'women' ? ' 여성' : ' 남성');
+    const ids = gender === 'all' ? [mode + '-m', mode + '-w'] : [mode + '-' + (gender === 'women' ? 'w' : 'm')];
+    const boards = isIb ? (RANK.ibjjf || {}) : (RANK.boards || {});
+    const take = gender === 'all' ? 1 : 3;
+    let rows = '';
+    ids.forEach(bid => {
+      const b = boards[bid];
+      if (!b) return;
+      const isW = bid.slice(-2) === '-w';
+      if (isIb) {
+        const list = (b.rows || []).slice(0, take);
+        rows += '<p class="coach-a-note"><b>' + (isW ? '👩 여성' : '👨 남성') + ' IBJJF 포인트</b></p><div class="coach-rank">' + list.map(r =>
+          '<div class="coach-rank-row"><span class="coach-rank-num' + (r.rank === 1 ? ' r1' : '') + '">' + r.rank + '</span><span class="coach-rank-main"><strong>' + esc(r.name) + '</strong><small>' + esc(r.team || '') + '</small></span><span class="coach-rank-t">' + esc(fmtPts(r.pts)) + '점</span></div>'
+        ).join('') + '</div>';
+      } else {
+        const list = (b.fighters || []).slice(0, take);
+        rows += '<p class="coach-a-note"><b>' + (isW ? '👩 여성' : '👨 남성') + ' P4P</b></p><div class="coach-rank">' + list.map(f =>
+          '<div class="coach-rank-row"><span class="coach-rank-num' + (f.rank === 1 ? ' r1' : '') + '">' + f.rank + '</span><span class="coach-rank-main"><strong>' + esc(f.ko || f.name) + ' <small>' + esc(f.name) + '</small></strong><small>' + esc(f.team || '') + (f.weight ? ' · ' + esc(f.weight) : '') + '</small>' + (((f.titles || [])[0]) ? '<span class="coach-rank-t">🏆 ' + esc(f.titles[0]) + '</span>' : '') + '</span></div>'
+        ).join('') + '</div>';
+      }
+    });
+    const updated = isIb ? (RANK.ibjjfUpdated || '2026-12-21') : (RANK.p4pUpdated || '2026-12-15');
+    const title = '2026 ' + modeLabel + genderLabel + ' ' + (isIb ? 'IBJJF 공식 포인트' : 'FloGrappling P4P') + ' 랭킹';
+    return '<div class="coach-answer">' +
+      '<p class="coach-a-kicker">🏆 선수 랭킹 · 2026-12-23 조회</p>' +
+      '<h3 class="coach-a-title">' + esc(title) + '</h3>' +
+      (rows || '<p class="coach-a-p">해당 랭킹 보드를 찾지 못했어요.</p>') +
+      '<p class="coach-a-note">※ ' + esc(updated) + ' 갱신 기준 · 공식 발표 참고용(수시 변동). 자세한 순위·체급·타이틀은 랭킹 탭에서 확인하세요.</p>' +
+      coachFollowHTML([mode === 'gi' ? '노기 1위는?' : '기 1위는?', '여자부 랭킹 보여줘', 'IBJJF 공식 포인트 1위는?'], q) +
+      '<div class="coach-cta"><button type="button" class="chip coach-follow" data-goto="rankings">🏆 랭킹 탭에서 전체 보기 →</button></div>' +
+    '</div>';
+  }
+
+  function coachEventsHTML(q) {
+    const qs = afSpaced(q);
+    const all = EVENTS.slice();
+    const today = evToday();
+    const isPast = (e) => evDays(today, e.end || e.start) < 0;
+    const stop = { '언제': 1, '언제야': 1, '대회': 1, '일정': 1, '일정은': 1, '알려줘': 1, '보여줘': 1, '다음': 1, '이번': 1, '달': 1, '뭐': 1, '있어': 1, '있어요': 1, '국내': 1, '해외': 1, '주짓수': 1, '시합': 1, '날짜': 1, '다가오는': 1, '어떤': 1, '개최': 1, '컴페티션': 1, '토너먼트': 1, '대회일정': 1, '언제인가요': 1, '있나요': 1, '열려': 1 };
+    const tokens = qs.split(' ').map(x => x.trim()).filter(x => x.length >= 2 && !stop[x]);
+    let matched = [];
+    if (tokens.length) {
+      const scored = all.map(e => {
+        const hay = afSpaced(e.name + ' ' + (e.city || '') + ' ' + (e.venue || '') + ' ' + (e.host || ''));
+        let s = 0;
+        tokens.forEach(tk => { if (hay.indexOf(tk) !== -1) s += 1; });
+        return { e: e, s: s };
+      }).filter(x => x.s > 0).sort((a, b) => b.s - a.s || a.e.start.localeCompare(b.e.start));
+      if (scored.length) {
+        const mx = scored[0].s;
+        matched = scored.filter(x => x.s === mx).map(x => x.e);
+      }
+    }
+    let list, scope, total;
+    if (matched.length) {
+      list = matched.slice(0, 4);
+      scope = '검색한 대회';
+      total = matched.length;
+    } else {
+      const region = /(국내|한국|우리 ?나라)/.test(q) ? 'kr' : (/(해외|메이저|유럽|유러피언|아부다비|일본|오사카|로마|싱가포르|월드|world|ibjjf|adcc|ajp|팬)/.test(qs) ? 'intl' : 'all');
+      const pool = region === 'all' ? all : all.filter(e => e.region === region);
+      const upcoming = pool.filter(e => !isPast(e));
+      list = (upcoming.length ? upcoming : pool).slice(0, 4);
+      scope = region === 'kr' ? '국내 대회' : region === 'intl' ? '해외·메이저 대회' : '전체 대회';
+      total = pool.length;
+    }
+    const items = list.map(e => {
+      const d = evDday(e);
+      const sd = evParse(e.start);
+      const dateTxt = evShortDate(e.start) + (e.end && e.end !== e.start ? '~' + evShortDate(e.end) : '') + ' (' + EV_WD[sd.getDay()] + ')';
+      const dl = e.deadline
+        ? ('마감 ' + evShortDate(e.deadline) + (evDeadlineClosed(e) ? ' · 마감됨' : (evDays(today, e.deadline) === 0 ? ' · 오늘 마감' : ' (D-' + evDays(today, e.deadline) + ')')))
+        : '마감 공식 페이지 확인';
+      return '<li class="coach-ev">' +
+        '<div class="coach-ev-top"><b class="coach-ev-date">' + esc(dateTxt) + '</b><span class="coach-ev-dday ' + esc(d.cls) + '">' + esc(d.label) + '</span>' +
+        '<span class="coach-ev-region ' + esc(e.region) + '">' + (e.region === 'kr' ? '국내' : '해외') + '</span>' +
+        (e.style || []).map(s => '<span class="coach-ev-style">' + (s === 'gi' ? 'Gi' : 'No-Gi') + '</span>').join('') + '</div>' +
+        '<a class="coach-ev-name" href="' + esc(e.url || '#') + '" target="_blank" rel="noopener noreferrer">' + esc(e.name) + ' ↗</a>' +
+        '<p class="coach-ev-meta">' + esc(evShortCity(e.city || '') + (e.host ? ' · ' + e.host : '') + ' · ' + dl) + '</p>' +
+      '</li>';
+    }).join('');
+    return '<div class="coach-answer">' +
+      '<p class="coach-a-kicker">📅 대회 일정 · ' + esc(EV.updated || '2026-12-23') + ' 기준</p>' +
+      '<h3 class="coach-a-title">' + esc(scope) + ' — 다가오는 순</h3>' +
+      (items ? '<ol class="coach-ev-list">' + items + '</ol>' : '<p class="coach-a-p">조건에 맞는 대회를 찾지 못했어요.</p>') +
+      '<p class="coach-a-note">※ ' + total + '개 중 ' + list.length + '개 표시 · 일정·참가비·마감은 바뀔 수 있으니 신청 전 공식 페이지에서 최종 확인하세요.</p>' +
+      coachFollowHTML(['해외 대회 일정 보여줘', 'ADCC 대회 언제?', 'IBJJF 월드 챔피언십 언제?'], q) +
+      '<div class="coach-cta"><button type="button" class="chip coach-follow" data-goto="events">📅 대회 탭 전체 ' + all.length + '개 보기 →</button></div>' +
+    '</div>';
+  }
+
+  function coachFlowHTML(nodeId) {
+    const n = ftNode(nodeId);
+    if (!n) return '';
+    const st = FT_STAGE[n.stage] || { label: n.stage };
+    const tech = n.tech && TECH_MAP[n.tech];
+    const branches = (n.branches || []).map(b => {
+      const to = ftNode(b.to);
+      const toKo = to ? to.ko : b.to;
+      return '<li class="coach-branch coach-branch-' + esc(b.kind) + '">' +
+        '<span class="coach-b-k">' + esc(FT_KIND[b.kind] || b.kind) + '</span>' +
+        '<button type="button" class="coach-b-btn" data-coach-node="' + esc(b.to) + '">' + esc(b.label || toKo) + ' → <small>' + esc(toKo) + '</small></button>' +
+      '</li>';
+    }).join('');
+    const combos = ((FT && FT.combos) || []).filter(c => (c.path || []).indexOf(nodeId) !== -1);
+    const follow = (n.branches || []).map(b => ftNode(b.to)).filter(Boolean).map(x => x.ko + ' 알려줘').slice(0, 2);
+    return '<div class="coach-answer">' +
+      '<p class="coach-a-kicker">🧭 흐름 트리 · ' + esc(st.label) + '</p>' +
+      '<h3 class="coach-a-title">' + esc(n.ko) + ' <small>' + esc(n.en) + '</small></h3>' +
+      '<p class="coach-a-p">🎯 ' + esc(n.goal) + '</p>' +
+      '<div class="coach-box"><b>다음 수 추천 — 누르면 이어서 탐색</b><ul class="coach-branches">' + branches + '</ul></div>' +
+      (tech ? '<div class="coach-cta">' + cTechChip(tech.id, tech.ko + ' 상세 보기 →') + '<button type="button" class="chip coach-follow" data-ft-go="' + esc(nodeId) + '">🧭 흐름 트리에서 보기 →</button></div>' : '') +
+      (combos.length ? '<p class="coach-a-note">추천 콤보: ' + combos.map(c => esc((c.num || '') + ' ' + c.title)).join(' · ') + '</p>' : '') +
+      coachFollowHTML(follow, n.ko) +
+    '</div>';
+  }
+
+  function coachCategoryHTML(cat) {
+    const list = TECHS.filter(t => t.cat === cat);
+    const rows = list.map(t => cTechChip(t.id, t.ko + ' →')).join('');
+    return '<div class="coach-answer">' +
+      '<p class="coach-a-kicker">' + CAT_ICON[cat] + ' 분류별 기술</p>' +
+      '<h3 class="coach-a-title">' + esc(cat) + ' 기술 ' + list.length + '종</h3>' +
+      '<p class="coach-a-p">칩을 누르면 도감 상세(핵심 포인트·점수·영상·카운터)가 열려요.</p>' +
+      '<div class="coach-chips">' + rows + '</div>' +
+      coachFollowHTML(['화이트벨트 금지 기술', '다음 국내 대회 언제?', '클로즈드 가드 공격 추천']) +
+    '</div>';
+  }
+
+  function coachGlossHTML(g) {
+    const t = cGlossTech(g);
+    const follow = t
+      ? [t.ko + ' 알려줘', t.ko + ' 걸렸을 때 탈출법', '클로즈드 가드 공격 추천']
+      : ['클로즈드 가드 공격 추천', '화이트벨트 금지 기술', '다음 국내 대회 언제?'];
+    return '<div class="coach-answer">' +
+      '<p class="coach-a-kicker">📖 주짓수 용어' + (g.extra ? ' · 보충 용어' : '') + '</p>' +
+      '<h3 class="coach-a-title">' + esc(g.term) + (g.en ? ' <small>' + esc(g.en) + '</small>' : '') + '</h3>' +
+      '<p class="coach-a-p">' + esc(g.def) + '</p>' +
+      (t ? '<div class="coach-cta">' + cTechChip(t.id, t.ko + ' 상세 보기 →') + '</div>' : '') +
+      coachFollowHTML(follow, g.term) +
+    '</div>';
+  }
+
+  function coachFallbackHTML(q) {
+    const key = geminiGetKey();
+    return '<div class="coach-answer">' +
+      '<p class="coach-a-kicker">🤔 도감 데이터에서 바로 찾지 못했어요</p>' +
+      '<p class="coach-a-p">“' + esc(String(q || '').slice(0, 60)) + '”에 딱 맞는 답을 내장 데이터에서 찾지 못했어요. 이렇게 물어보면 바로 답할 수 있어요:</p>' +
+      '<ul class="coach-eg">' +
+        '<li>기술 — “기무라”, “트라이앵글 초크”, “하프 가드”</li>' +
+        '<li>탈출 — “기무라 걸렸을 때 탈출법”</li>' +
+        '<li>룰 — “화이트벨트 금지 기술”, “테이크다운 몇 점?”</li>' +
+        '<li>대회·랭킹 — “다음 국내 대회 언제?”, “기 1위 누구?”</li>' +
+      '</ul>' +
+      (key ? '' : '<p class="coach-a-note">💡 자유로운 상황 질문은 <b>⚙️ AI 키 연결</b>에서 무료 Gemini API 키를 연결하면 AI 코치가 대화형으로 답해줘요.</p>') +
+      coachFollowHTML(COACH_STARTERS, q) +
+    '</div>';
+  }
+
+  function coachBuiltin(raw) {
+    const q = String(raw || '').trim();
+    const qc = afCompact(q);
+    const qs = afSpaced(q);
+    const hits = afScoreText(q);
+    const top = hits.length ? hits[0] : null;
+    const topT = (top && top.score >= 3) ? TECH_MAP[top.id] : null;
+
+    // 0) 인사 · 도움말
+    if (/^(안녕|하이|헬로|ㅎㅇ|반가|누구|뭐 ?할|뭘 ?할|도움|help|사용법|기능|어떻게 ?사용)/i.test(q) || qc === 'help' || qc === '도움말') {
+      return { html: coachHelpHTML() };
+    }
+
+    // 1) 금지 · 반칙
+    if (/(금지|반칙|실격|하면 ?안|못 ?써|못 ?쓰|쓸 ?수 ?있|합법|허용|illegal|foul|legal)/i.test(q) && !/(페널|패널|penalt|몇 ?번)/.test(q)) {
+      return { html: coachForbiddenHTML(q) };
+    }
+
+    // 2) 대회 일정
+    const eventKw = /(대회|시합|일정|토너먼트|컴페티션|tournament|competition)/i.test(q);
+    const eventAsk = /(언제|날짜|개최|열려|열리|있어|알려|보여)/i.test(q);
+    const eventName = /(월드|챔피언십|오픈|컵|그랑프리|그랜드슬램|ibjjf|adcc|ajp|유러피안|아부다비)/i.test(q);
+    if (eventKw || (eventName && eventAsk)) return { html: coachEventsHTML(q) };
+
+    // 3) 랭킹
+    if (/(랭킹|순위|1위|탑 ?\d|p4p|포인트 ?1위)/i.test(q)) return { html: coachRankHTML(q) };
+
+    // 4) 탈출 · 방어 · 카운터
+    if (/(탈출|빠져나|벗어나|이스케이프|방어법|방어|막는|막아|카운터|풀기|대처|escape|defense|counter|걸렸을|당했을|당하면|걸리면)/i.test(q) && topT && topT.cat !== '이스케이프') {
+      return { html: coachEscapeHTML(topT) };
+    }
+
+    // 5) 흐름 트리 추천 (포지션 노드 + 추천/다음 수 의도)
+    if (FT && /(추천|공격|다음|뭐 ?해|뭘 ?해|뭐 ?함|뭐하지|어떻게|다음 ?수|이어|전환|뭐가 ?좋)/i.test(q)) {
+      const nodes = FT.nodes || {};
+      const keys = Object.keys(nodes);
+      let bestNode = null, bestLen = 0;
+      keys.forEach(id => {
+        const n = nodes[id];
+        if (!n) return;
+        [afCompact(n.ko), afCompact(n.en)].filter(Boolean).forEach(k => {
+          if (k.length >= 2 && qc.indexOf(k) !== -1 && k.length > bestLen) { bestLen = k.length; bestNode = id; }
+        });
+      });
+      if (bestNode) return { html: coachFlowHTML(bestNode) };
+    }
+
+    // 6) 분류별 기술 목록
+    if (/(추천|보여|목록|리스트|뭐 ?있|뭐가 ?있|기술들|모음|싹)/i.test(q)) {
+      const cats = ['포지션', '서브미션', '가드', '패스', '스윕', '테이크다운', '이스케이프'];
+      let hitCat = null, hitLen = 0;
+      cats.forEach(c => {
+        const kc = afCompact(c);
+        if (qc.indexOf(kc) !== -1 && kc.length > hitLen) { hitCat = c; hitLen = kc.length; }
+      });
+      if (hitCat) return { html: coachCategoryHTML(hitCat) };
+    }
+
+    // 7) 점수 · 룰
+    if (/(몇 ?점|점수|스코어|어드밴티지|어드벤티지|페널티|패널티|스톨링|경기 ?시간|3초|삼초|룰|규칙|2027|변경)/i.test(q)) {
+      return { html: coachRulesHTML(q) };
+    }
+
+    // 8) 벨트 · 기/노기
+    if (/(벨트|승급)/.test(q) || /(노기|no.?gi).*(차이|비교|뭐|뜻)/i.test(q) || /(도복|gi).*(차이|비교)/i.test(q)) {
+      return { html: coachBeltHTML(q) };
+    }
+
+    // 9) 용어 사전
+    const gl = cFindGloss(q);
+    const glossKw = /(뜻|의미|정의|뭐야|뭐에요|뭐임|무슨 ?말|이란|뭐지)/i.test(q);
+    if (gl && (glossKw || !topT)) return { html: coachGlossHTML(gl.g) };
+
+    // 10) 기술 조회
+    if (topT) return { html: coachTechHTML(topT) };
+
+    // 11) 용어 매칭만 (기술 없음)
+    if (gl) return { html: coachGlossHTML(gl.g) };
+
+    // 12) 토큰 부분 검색
+    const tokens = qs.split(' ').filter(x => x.length >= 2);
+    if (tokens.length) {
+      let bestT = null, bestScore = 0;
+      TECHS.forEach(t => {
+        const hay = afSpaced([t.ko, t.en, t.summary || ''].join(' '));
+        let s = 0;
+        tokens.forEach(tk => { if (hay.indexOf(tk) !== -1) s += 1; });
+        if (s > bestScore) { bestScore = s; bestT = t; }
+      });
+      if (bestT && bestScore >= 1) return { html: coachTechHTML(bestT) };
+    }
+    return { html: coachFallbackHTML(q) };
+  }
+
+  /* ---------- Gemini 코치 (BYOK · 도감 컨텍스트 동봉) ---------- */
+  const COACH_SYSTEM = [
+    '너는 대한민국 무료 주짓수 도감 사이트 "BJJ 도감"의 AI 주짓수 코치다. 아래 [BJJ 도감 데이터]만 근거로 한국어로 친절하고 간결하게 답한다.',
+    '규칙:',
+    '1. 기술 이름은 도감의 한글명을 정확히 그대로 쓴다. (예: 키무라, 트라이앵글 초크, 클로즈드 가드)',
+    '2. 데이터에 없는 사실(선수 개인 신상, 최신 대회 결과, 의학적 진단 등)은 모른다고 솔직히 말하고 지어내지 않는다.',
+    '3. 보통 3~6줄, 필요하면 짧은 목록. 이모지는 1~2개만.',
+    '4. 질문이 탈출·방어면 카운터/방어법을 2~3개, 대회면 날짜·D-day·장소·마감, 랭킹이면 순위·이름·소속, 룰이면 점수·페널티를 데이터 그대로 말한다.',
+    '5. 부상 위험이 있는 기술은 "지도자 지도 아래, 탭은 즉시" 같은 안전 한 줄을 덧붙인다.',
+    '6. 유료 결제·개인정보 요구·사이트 밖 행동을 권하지 않는다.'
+  ].join('\n');
+  let coachCtxCache = null;
+  function coachContextText() {
+    if (coachCtxCache) return coachCtxCache;
+    const lines = [];
+    lines.push('[기준일 2026-12-23 · IBJJF 룰북 v6.1 (2024.6) · 성인 기준]');
+    lines.push('■ 기술 도감 88종 (id | 한글명 | 영문명 | 분류 | 난이도 | 복장 | 요약)');
+    TECHS.forEach(t => lines.push(t.id + ' | ' + t.ko + ' | ' + t.en + ' | ' + t.cat + ' | ' + t.level + ' | ' + MODE_LABEL[t.mode] + ' | ' + t.summary));
+    lines.push('■ 흐름 트리 34노드 (id (한글명): 목표 / 다음 분기)');
+    if (FT) Object.keys(FT.nodes).forEach(id => {
+      const n = FT.nodes[id];
+      if (!n) return;
+      lines.push(id + ' (' + n.ko + '): ' + n.goal + ' / 다음: ' + (n.branches || []).map(b => (b.label || '') + '→' + ((FT.nodes[b.to] || {}).ko || b.to)).join(', '));
+    });
+    const beg = DATA.beginner || {};
+    lines.push('■ 벨트 순서: ' + (beg.belts || []).map(b => b.ko + '(' + b.phase + ', ' + b.period + ')').join(' → '));
+    lines.push('■ 기(Gi) / 노기(No-Gi): ' + (beg.giCompare || []).map(r => r.label + ': 기=' + r.gi + ' / 노기=' + r.nogi).join(' ; '));
+    lines.push('■ 3줄 룰: ' + (beg.quickRules || []).map(r => r.title + ' — ' + r.desc).join(' / '));
+    lines.push('■ IBJJF 점수(성인): 테이크다운 2점 · 스윕 2점 · 니온벨리 2점 · 가드 패스 3점 · 마운트 4점 · 백 컨트롤 4점 (모두 3초 이상 유지). 스윕 아닌 단순 리버설은 점수 없음. 50/50 가드 스윕은 0점.');
+    lines.push('■ 어드밴티지: 동점이면 어드밴티지 많은 쪽 승리, 같으면 심판 판정. ■ 페널티: 1차 기록만, 2차 상대 ADV 1, 3차 상대 2점, 4차 실격.');
+    lines.push('■ 반칙·부상 주의: ' + (beg.fouls || []).map(f => f.title + ' — ' + f.why).join(' / '));
+    lines.push('■ 금지 기술: ' + ((beg.foulNote) || ''));
+    lines.push('■ 2027-01-01 룰 변경 예고: 성인 화이트벨트·청소년(16~17세) 스트레이트 앤클락 금지. (현재 v6.1은 성인 화이트 허용)');
+    lines.push('■ 경기 시간(성인): 화이트 5분 · 블루 6분 · 퍼플 7분 · 브라운 8분 · 블랙 10분');
+    lines.push('■ 용어 사전: ' + coachGlossaryList().map(g => g.term + ': ' + g.def).join(' / '));
+    lines.push('■ 랭킹 (P4P ' + (RANK.p4pUpdated || '2026-12-15') + ' 갱신 · IBJJF 공식 포인트 ' + (RANK.ibjjfUpdated || '2026-12-21') + ' 갱신 · 2026-12-23 조회)');
+    ['gi-m', 'gi-w', 'nogi-m', 'nogi-w'].forEach(k => {
+      const b = (RANK.boards || {})[k];
+      if (b) lines.push('  ' + (b.label || k) + ' P4P Top3: ' + (b.fighters || []).slice(0, 3).map(f => f.rank + '위 ' + (f.ko || f.name) + '(' + f.name + ', ' + (f.team || '') + ')').join(', '));
+      const ib = (RANK.ibjjf || {})[k];
+      if (ib) lines.push('  ' + (ib.label || k) + ' IBJJF 포인트 Top3: ' + (ib.rows || []).slice(0, 3).map(r => r.rank + '위 ' + r.name + '(' + (r.team || '') + ', ' + r.pts + '점)').join(', '));
+    });
+    lines.push('■ 다가오는 대회 (기준 2026-12-23 · 전체 ' + EV.list.length + '개): ' + EVENTS.filter(e => evDays(evToday(), e.end || e.start) >= 0).slice(0, 12).map(e => e.start + (e.end && e.end !== e.start ? '~' + e.end : '') + ' ' + e.name + ' (' + e.region + ', ' + evShortCity(e.city || '') + ', ' + evStyleText(e) + ', 마감 ' + (e.deadline || '공식 확인') + ')').join(' / '));
+    coachCtxCache = lines.join('\n');
+    return coachCtxCache;
+  }
+
+  function coachMarkdownHTML(text) {
+    const safe = esc(String(text || '').trim())
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/^#{1,4}\s*(.+)$/gm, '<b>$1</b>')
+      .replace(/^[-*•]\s+(.+)$/gm, '• $1');
+    return safe.split(/\n{2,}/).map(p => '<p class="coach-a-p">' + p.replace(/\n/g, '<br>') + '</p>').join('');
+  }
+  function coachGeminiHTML(q, r) {
+    const md = coachMarkdownHTML(r.text);
+    const hits = afScoreText(r.text).slice(0, 4);
+    const chips = hits.map(h => cTechChip(h.id, cTechKo(h.id) + ' →')).join('');
+    return '<div class="coach-answer coach-answer-ai">' +
+      '<p class="coach-a-kicker">🤖 Gemini 코치 · ' + esc(r.model || '') + '</p>' +
+      md +
+      (chips ? '<div class="coach-kv"><span>도감 기술 — 누르면 상세</span><div class="coach-chips">' + chips + '</div></div>' : '') +
+      '<p class="coach-a-note">※ AI 답변은 참고용 — 정확한 내용은 도감 기술 카드·영상으로 확인하세요.</p>' +
+      coachFollowHTML(['화이트벨트 금지 기술', '다음 국내 대회 언제?'], q) +
+    '</div>';
+  }
+  async function coachGeminiAsk(q) {
+    const hist = [];
+    const prev = coach.msgs.filter(m => m.role === 'user' || m.role === 'bot').slice(-9, -1);
+    prev.forEach(m => {
+      const text = m.role === 'user'
+        ? String(m.text || '')
+        : String(m.html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 1200);
+      if (!text) return;
+      const role = m.role === 'user' ? 'user' : 'model';
+      if (hist.length && hist[hist.length - 1].role === role) hist[hist.length - 1].parts[0].text += '\n' + text;
+      else hist.push({ role: role, parts: [{ text: text }] });
+    });
+    if (hist.length && hist[0].role !== 'user') hist.shift();
+    if (hist.length && hist[hist.length - 1].role === 'user') hist.pop();
+    hist.push({ role: 'user', parts: [{ text: q }] });
+    const body = {
+      systemInstruction: { parts: [{ text: COACH_SYSTEM + '\n\n[BJJ 도감 데이터]\n' + coachContextText() }] },
+      contents: hist,
+      generationConfig: { temperature: 0.5, maxOutputTokens: 1500 }
+    };
+    return geminiRequest(body, 45000);
+  }
+
+  /* ---------- AI 코치 UI ---------- */
+  const coach = { msgs: [], busy: false };
+
+  function cScrollBottom() {
+    const body = $('#coachBody');
+    if (!body) return;
+    requestAnimationFrame(() => { body.scrollTop = body.scrollHeight; });
+  }
+  function coachRender() {
+    const box = $('#coachMsgs');
+    if (!box) return;
+    let html = coach.msgs.map(m => {
+      if (m.role === 'user') return '<div class="coach-msg is-user"><div class="coach-bubble">' + esc(m.text || '') + '</div></div>';
+      return '<div class="coach-msg is-bot"><span class="coach-avatar" aria-hidden="true">🤖</span><div class="coach-bubble">' + (m.html || '') + '</div></div>';
+    }).join('');
+    if (coach.busy) html += '<div class="coach-msg is-bot"><span class="coach-avatar" aria-hidden="true">🤖</span><div class="coach-bubble coach-typing"><span></span><span></span><span></span> 생각 중…</div></div>';
+    box.innerHTML = html;
+    cScrollBottom();
+  }
+  function renderCoachStarters() {
+    const box = $('#coachStarters');
+    if (!box) return;
+    box.innerHTML = COACH_STARTERS.map(q => '<button type="button" class="coach-starter" data-coach-ask="' + esc(q) + '">' + esc(q) + '</button>').join('');
+  }
+  function cUpdateModeBadge() {
+    const key = geminiGetKey();
+    const badge = $('#coachModeBadge');
+    if (badge) {
+      badge.textContent = key ? '⚡ Gemini 연결됨 · 자유 질문 가능' : '기본 내장 모드 · 키 없이 무료';
+      badge.classList.toggle('is-ai', !!key);
+    }
+    const st = $('#coachKeyStatus');
+    if (st) st.textContent = key ? ('연결됨 · ' + geminiMasked(key)) : '연결 안 됨 · 기본 내장 모드';
+    const del = $('#coachKeyDelete');
+    if (del) del.disabled = !key;
+    const inp = $('#coachKeyInput');
+    if (inp) inp.placeholder = key ? '저장됨 · 바꾸려면 새 키 입력' : 'Gemini API 키 (AIza…)';
+    if (typeof vwOnKeyChange === 'function') vwOnKeyChange();
+  }
+  function coachSaveKeyFrom(inputEl) {
+    if (!inputEl) return false;
+    const v = String(inputEl.value || '').trim();
+    if (!v) { toast('키를 입력해 주세요'); inputEl.focus(); return false; }
+    if (!geminiKeyFormatOk(v)) { toast('Gemini API 키 형식이 아니에요 (AIza… 로 시작하는 긴 키)'); inputEl.focus(); return false; }
+    if (!geminiSetKey(v)) { toast('브라우저 저장소에 키를 저장하지 못했어요 (시크릿 모드?)'); return false; }
+    inputEl.value = '';
+    cUpdateModeBadge();
+    toast('Gemini 키를 이 브라우저에만 저장했어요');
+    return true;
+  }
+  function coachDeleteKey() {
+    if (!geminiGetKey()) { toast('저장된 키가 없어요'); return; }
+    geminiSetKey('');
+    cUpdateModeBadge();
+    toast('키를 삭제했어요 · 기본 내장 모드로 돌아갑니다');
+  }
+  function coachToggleSettings(force) {
+    const sec = $('#coachSettings');
+    const btn = $('#coachSettingsBtn');
+    if (!sec || !btn) return;
+    const open = (typeof force === 'boolean') ? force : sec.hidden;
+    sec.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) cUpdateModeBadge();
+  }
+  function openCoach() {
+    const drawer = $('#coachDrawer');
+    if (!drawer || !drawer.hidden) return;
+    drawer.hidden = false;
+    document.body.classList.add('coach-open');
+    const fab = $('#coachFab');
+    if (fab) fab.setAttribute('aria-expanded', 'true');
+    cUpdateModeBadge();
+    cScrollBottom();
+    setTimeout(() => {
+      const inp = $('#coachInput');
+      if (inp) { try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); } }
+    }, 80);
+  }
+  function closeCoach() {
+    const drawer = $('#coachDrawer');
+    if (!drawer || drawer.hidden) return;
+    drawer.hidden = true;
+    document.body.classList.remove('coach-open');
+    coachToggleSettings(false);
+    const fab = $('#coachFab');
+    if (fab) { fab.setAttribute('aria-expanded', 'false'); try { fab.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  }
+  async function coachAsk(text) {
+    const q = String(text || '').trim();
+    if (!q) return;
+    if (coach.busy) { toast('앞 질문에 답하는 중이에요. 잠시만요'); return; }
+    coach.msgs.push({ role: 'user', text: q });
+    if (geminiGetKey()) {
+      coach.busy = true;
+      coachRender();
+      const r = await coachGeminiAsk(q);
+      coach.busy = false;
+      if (r && r.ok) {
+        coach.msgs.push({ role: 'bot', html: coachGeminiHTML(q, r) });
+      } else {
+        const ans = coachBuiltin(q);
+        coach.msgs.push({ role: 'bot', html: '<div class="coach-note coach-note-warn">⚠️ Gemini 호출에 실패해 내장 도감 지식으로 답했어요 (' + esc(geminiErrText(r)) + ')</div>' + ans.html });
+      }
+      coachRender();
+    } else {
+      const ans = coachBuiltin(q);
+      coach.msgs.push({ role: 'bot', html: ans.html });
+      coachRender();
+    }
+  }
+
+  /* =========================================================
+     v2.8 · 📸 화면 보고 분석 (Vision AI) — 프레임 추출 + Gemini Vision
+     ========================================================= */
+  const VW_MAX_FRAMES = 3;
+  const VW_MAX_SIDE = 768;
+  const vw = { frames: [], kind: '', label: '', busy: false, loading: false, result: null, error: '' };
+
+  function vwCanvasDataURL(src, sw, sh) {
+    const scale = Math.min(1, VW_MAX_SIDE / Math.max(sw, sh));
+    const w = Math.max(1, Math.round(sw * scale));
+    const h = Math.max(1, Math.round(sh * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(src, 0, 0, w, h);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+    return { dataUrl: dataUrl, b64: dataUrl.split(',')[1] || '', w: w, h: h };
+  }
+  function vwWaitEvent(el, ev, timeoutMs) {
+    return new Promise(resolve => {
+      let done = false;
+      const finish = (ok) => { if (!done) { done = true; el.removeEventListener(ev, on); clearTimeout(tm); resolve(ok); } };
+      const on = () => finish(true);
+      const tm = setTimeout(() => finish(false), timeoutMs);
+      el.addEventListener(ev, on, { once: true });
+    });
+  }
+  function vwFmtTime(sec) {
+    const s0 = Math.max(0, Number(sec) || 0);
+    return Math.floor(s0 / 60) + ':' + String(Math.floor(s0 % 60)).padStart(2, '0');
+  }
+  function vwIsVideo(file) { return /^video\//.test(file.type || '') || /\.(mp4|mov|webm|m4v)$/i.test(file.name || ''); }
+  function vwIsImage(file) { return /^image\/(jpeg|png|webp)$/i.test(file.type || '') || /\.(jpe?g|png|webp)$/i.test(file.name || ''); }
+
+  async function vwExtractVideoFrames(file) {
+    const url = URL.createObjectURL(file);
+    const video = document.createElement('video');
+    video.muted = true;
+    video.playsInline = true;
+    video.setAttribute('playsinline', '');
+    video.setAttribute('muted', '');
+    video.preload = 'auto';
+    video.style.position = 'fixed';
+    video.style.left = '-9999px';
+    video.style.top = '0';
+    video.style.width = '2px';
+    video.style.height = '2px';
+    video.style.opacity = '0';
+    video.src = url;
+    try {
+      document.body.appendChild(video);
+      const metaOk = await vwWaitEvent(video, 'loadedmetadata', 9000);
+      if (!metaOk || !video.videoWidth || !video.videoHeight) throw new Error('영상 정보를 읽지 못했어요. 짧은 mp4·mov·webm 파일로 다시 시도해 주세요.');
+      const dur = video.duration;
+      if (!isFinite(dur) || dur <= 0.2) throw new Error('영상 길이를 확인할 수 없어요. 짧은 mp4·mov·webm 파일로 다시 시도해 주세요.');
+      if (video.readyState < 2) await vwWaitEvent(video, 'loadeddata', 6000);
+      const pcts = [15, 50, 85];
+      const out = [];
+      for (let i = 0; i < pcts.length; i++) {
+        const t = Math.max(0.05, Math.min(dur - 0.05, dur * pcts[i] / 100));
+        try { video.currentTime = t; } catch (e) { /* ignore */ }
+        const seekOk = await vwWaitEvent(video, 'seeked', 6000);
+        if (!seekOk) continue;
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        if (video.readyState < 2) await vwWaitEvent(video, 'loadeddata', 3000);
+        if (!video.videoWidth || !video.videoHeight) continue;
+        const fr = vwCanvasDataURL(video, video.videoWidth, video.videoHeight);
+        fr.caption = pcts[i] + '% · ' + vwFmtTime(t);
+        fr.pct = pcts[i];
+        out.push(fr);
+      }
+      if (!out.length) throw new Error('프레임을 추출하지 못했어요. 다른 영상 파일로 시도해 주세요.');
+      return { frames: out, duration: dur };
+    } finally {
+      try { video.removeAttribute('src'); video.load(); } catch (e) { /* ignore */ }
+      try { if (video.parentNode) video.parentNode.removeChild(video); } catch (e) { /* ignore */ }
+      try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ }
+    }
+  }
+  function vwReadImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const fr = vwCanvasDataURL(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+            fr.caption = '';
+            resolve(fr);
+          } catch (e) { reject(new Error('이미지를 변환하지 못했어요.')); }
+        };
+        img.onerror = () => reject(new Error('이미지를 열지 못했어요.'));
+        img.src = String(reader.result);
+      };
+      reader.onerror = () => reject(new Error('파일을 읽지 못했어요.'));
+      reader.readAsDataURL(file);
+    });
+  }
+  function vwReset(doRender) {
+    vw.frames = []; vw.result = null; vw.error = ''; vw.kind = ''; vw.label = '';
+    if (doRender !== false) vwRender();
+  }
+  async function vwHandleFiles(fileList) {
+    if (vw.busy) { toast('분석 중이에요. 잠시만 기다려 주세요'); return; }
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    const videos = files.filter(vwIsVideo);
+    const images = files.filter(vwIsImage);
+    const unknown = files.filter(f => !vwIsVideo(f) && !vwIsImage(f));
+    vwReset(false);
+    if (!videos.length && !images.length) {
+      vw.error = '지원하지 않는 파일 형식이에요. 영상은 mp4·mov·webm, 이미지는 jpg·png·webp를 올려 주세요.';
+      vwRender();
+      return;
+    }
+    vw.busy = true; vw.loading = true; vw.error = '';
+    vw.kind = videos.length ? 'video' : 'image';
+    vwRender();
+    try {
+      if (videos.length) {
+        const v = videos[0];
+        const ex = await vwExtractVideoFrames(v);
+        vw.frames = ex.frames;
+        vw.label = '핵심 프레임 ' + ex.frames.length + '장 · ' + v.name + ' (' + vwFmtTime(ex.duration) + ')';
+        if (images.length) vw.error = '영상이 있으면 영상 1개를 우선 분석해요 (사진 ' + images.length + '장은 이번 요청에서 제외됐어요).';
+      } else {
+        const use = images.slice(0, VW_MAX_FRAMES);
+        const out = [];
+        for (let i = 0; i < use.length; i++) {
+          const fr = await vwReadImage(use[i]);
+          fr.caption = '사진 ' + (i + 1) + ' · ' + String(use[i].name || '').slice(0, 18);
+          fr.pct = null;
+          out.push(fr);
+        }
+        vw.frames = out;
+        vw.label = '사진 ' + out.length + '장';
+        if (images.length > VW_MAX_FRAMES) vw.error = '사진은 최대 3장까지 한 번에 분석할 수 있어요 (앞의 3장만 사용).';
+      }
+      vw.busy = false; vw.loading = false;
+      vw.result = null;
+      if (unknown.length) vw.error = (vw.error ? vw.error + ' ' : '') + '지원하지 않는 형식 ' + unknown.length + '개는 건너뛰었어요.';
+      vwRender();
+      if (geminiGetKey()) vwAnalyze();
+    } catch (err) {
+      vw.busy = false; vw.loading = false; vw.frames = [];
+      vw.error = (err && err.message) ? err.message : '파일을 처리하지 못했어요.';
+      vwRender();
+    }
+  }
+
+  const VW_SYSTEM = '너는 브라질리언 주짓수(BJJ) 블랙벨트 코치이자 영상 분석가다. 주어진 프레임에서 실제로 보이는 손·팔·다리 그립, 몸의 위치, 도복/노기 여부만 근거로 기술을 판별한다. 보이지 않는 것은 추측하지 않고 확신도를 낮춘다. 설명은 한국어로 한다.';
+  const VW_SCHEMA = {
+    type: 'OBJECT',
+    properties: {
+      techniqueKo: { type: 'STRING' },
+      techniqueEn: { type: 'STRING' },
+      matchedTechId: { type: 'STRING' },
+      confidence: { type: 'INTEGER' },
+      evidence: { type: 'ARRAY', items: { type: 'STRING' } },
+      counters: { type: 'ARRAY', items: { type: 'STRING' } },
+      alternatives: { type: 'ARRAY', items: { type: 'STRING' } }
+    },
+    required: ['techniqueKo', 'techniqueEn', 'matchedTechId', 'confidence', 'evidence', 'counters']
+  };
+  function vwPromptText() {
+    const catalog = TECHS.map(t => t.id + '|' + t.ko + '|' + t.en).join('\n');
+    const head = vw.kind === 'video'
+      ? '아래 이미지는 한 주짓수 영상에서 시간 순서(15% → 50% → 85%)로 추출한 프레임 최대 3장이다.'
+      : '아래 이미지는 한 주짓수 영상의 스크린샷/사진 최대 3장(연속 동작일 수 있음)이다.';
+    return head + '\n[도감 기술 목록 — id|한글명|영문명]\n' + catalog + '\n\n' +
+      '지시: 주짓수 블랙벨트 코치 관점에서 이미지에 실제로 보이는 손·팔·다리 그립과 포지션을 근거로 판별하라.\n' +
+      '- techniqueKo: 가장 가능성 높은 기술의 한국어명 (도감에 있으면 도감 한글명 그대로)\n' +
+      '- techniqueEn: 영문명\n' +
+      '- matchedTechId: 도감 목록에서 정확히 일치하는 id. 목록에 없으면 빈 문자열 ""\n' +
+      '- confidence: 0~100 정수 (화면이 흐리거나 자세가 애매하면 낮게)\n' +
+      '- evidence: 왜 그렇게 판별했는지 "보이는 그립·포지션 근거" 2줄 (한국어, 각 1문장)\n' +
+      '- counters: 이 기술에 대한 카운터/방어법 2~3개 (한국어 짧게)\n' +
+      '- alternatives: 다른 가능성 기술명 0~2개 (한국어)\n' +
+      '반드시 지정된 JSON 스키마로만 답하라.';
+  }
+  async function vwAnalyze() {
+    if (vw.busy) return;
+    if (!vw.frames.length) return;
+    if (!geminiGetKey()) {
+      vwRender();
+      toast('무료 Gemini API 키를 먼저 연결해 주세요');
+      const k = $('#vwKeyInput');
+      if (k) k.focus();
+      return;
+    }
+    vw.busy = true; vw.error = ''; vw.result = null;
+    vwRender();
+    const parts = [{ text: vwPromptText() }];
+    vw.frames.forEach(f => parts.push({ inlineData: { mimeType: 'image/jpeg', data: f.b64 } }));
+    const body = {
+      systemInstruction: { parts: [{ text: VW_SYSTEM }] },
+      contents: [{ role: 'user', parts: parts }],
+      generationConfig: { temperature: 0.15, responseMimeType: 'application/json', responseSchema: VW_SCHEMA }
+    };
+    const r = await geminiRequest(body, 45000);
+    vw.busy = false;
+    if (!r.ok) {
+      vw.error = '화면 분석에 실패했어요: ' + geminiErrText(r);
+      vwRender();
+      return;
+    }
+    let parsed = null;
+    try {
+      const txt = String(r.text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '');
+      parsed = JSON.parse(txt);
+    } catch (e) { parsed = null; }
+    if (!parsed || typeof parsed !== 'object') {
+      vw.error = 'AI 응답을 구조화된 JSON으로 읽지 못했어요. 잠시 후 다시 시도해 주세요.';
+      vwRender();
+      return;
+    }
+    vw.result = parsed;
+    vw.result.model = r.model;
+    vwRender();
+  }
+
+  function vwPillsHTML(t) {
+    return '<div class="af-pills">' +
+      '<span class="pill cat-' + CAT_CLASS[t.cat] + '">' + CAT_ICON[t.cat] + ' ' + esc(t.cat) + '</span>' +
+      '<span class="pill pill-level lv-' + esc(t.level) + '">' + esc(t.level) + '</span>' +
+      '<span class="pill pill-mode">' + esc(MODE_LABEL[t.mode]) + '</span>' +
+    '</div>';
+  }
+  function vwResultHTML() {
+    const r = vw.result;
+    if (!r) return '';
+    const conf = Math.max(0, Math.min(100, Math.round(Number(r.confidence) || 0)));
+    const confCls = conf >= 80 ? 'is-perfect' : conf >= 60 ? 'is-mid' : 'is-low';
+    let t = null;
+    if (r.matchedTechId && TECH_MAP[r.matchedTechId]) t = TECH_MAP[r.matchedTechId];
+    if (!t) {
+      const hits = afScoreText([r.techniqueKo, r.techniqueEn].filter(Boolean).join(' '));
+      if (hits.length && hits[0].score >= 3) t = TECH_MAP[hits[0].id];
+    }
+    const evidence = Array.isArray(r.evidence) ? r.evidence.filter(Boolean).slice(0, 4) : [];
+    const counters = Array.isArray(r.counters) ? r.counters.filter(Boolean).slice(0, 5) : [];
+    const alts = Array.isArray(r.alternatives) ? r.alternatives.filter(Boolean).slice(0, 3) : [];
+    const koName = t ? t.ko : (r.techniqueKo || '기술 미상');
+    const enName = t ? t.en : (r.techniqueEn || '');
+    const points = t ? (t.steps || []).slice(0, 2).map(s => '<li>' + esc(s) + '</li>').join('') : '';
+    let html = '<article class="af-top vw-top">' +
+      '<div class="af-top-head">' +
+        '<p class="af-kicker">📸 Vision AI 화면 판별' + (r.model ? ' · ' + esc(r.model) : '') + '</p>' +
+        '<span class="af-conf ' + confCls + '">신뢰도 <b>' + conf + '%</b></span>' +
+      '</div>' +
+      '<h3 class="af-tech-ko">' + esc(koName) + (t ? ' <span class="vw-matchbadge">도감 매칭 ✓</span>' : '') + '</h3>' +
+      (enName ? '<p class="af-tech-en">' + esc(enName) + '</p>' : '') +
+      (t ? vwPillsHTML(t) : '') +
+      (evidence.length ? '<div class="vw-evidence"><b>👁️ 왜 이렇게 판별했나요</b><ul>' + evidence.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '') +
+      (t ? '<p class="af-summary">' + esc(t.summary) + '</p>' + (points ? '<div class="af-points"><b>핵심 포인트</b><ul>' + points + '</ul></div>' : '') : '<p class="af-summary">도감 88종에 정확히 같은 이름은 없지만 AI가 위 근거로 이 기술을 판별했어요. 아래 카운터·다른 가능성을 참고하세요.</p>') +
+      (t ? '<button type="button" class="btn btn-primary af-open-btn" data-af-open="' + esc(t.id) + '">도감 상세 열기 →</button>' : '') +
+    '</article>';
+    if (counters.length) html += '<section class="vw-aicounters"><h4>🤖 코치가 본 카운터 · 방어법</h4><ul>' + counters.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul></section>';
+    if (t) html += afCounterHTML(t);
+    if (alts.length) html += '<section class="af-cands vw-alts"><h4>🤔 다른 가능성 <small>누르면 AI 코치에게 물어봐요</small></h4><div class="af-try">' + alts.map(a => '<button type="button" class="chip" data-coach-ask="' + esc(a + ' 알려줘') + '">' + esc(a) + '</button>').join('') + '</div></section>';
+    html += '<p class="vw-disclaimer">※ AI 화면 판별은 참고용이에요. 프레임에 따라 기술이 달라 보일 수 있으니 도감 카드·영상으로 꼭 확인하고, 정확한 동작은 코치·도장에서 배우세요.</p>';
+    return html;
+  }
+  function vwKeyCardHTML() {
+    return '<section class="vw-keycard" id="vwKeyCard">' +
+      '<p class="vw-keycard-kicker">🔑 한 번만 연결하면 바로 분석돼요</p>' +
+      '<h3 class="vw-keycard-title">실제 화면 속 동작을 AI가 눈으로 보고 판별하려면 무료 Gemini API 키 1회 연결이 필요해요</h3>' +
+      '<p class="vw-keycard-desc">프레임 미리보기까지는 키 없이도 됐어요! <b>무료 티어 발급 30초 · 내 브라우저에만 저장</b> · 사장님 비서 서버로는 전송되지 않아요.</p>' +
+      '<ol class="vw-steps"><li>아래 <b>무료 Gemini 키 발급</b> 버튼으로 Google AI Studio 열기</li><li><b>Create API key</b> 눌러 키 복사</li><li>복사한 키를 아래에 붙여넣고 <b>저장하고 분석</b></li></ol>' +
+      '<div class="vw-keybtns"><a class="btn btn-gold" href="' + GEMINI_KEY_URL + '" target="_blank" rel="noopener noreferrer">🔑 무료 Gemini 키 발급받기 ↗</a></div>' +
+      '<div class="vw-keyrow">' +
+        '<input type="password" id="vwKeyInput" class="search-input vw-keyinput" placeholder="Gemini API 키 (AIza…)" autocomplete="off" spellcheck="false" aria-label="Gemini API 키" />' +
+        '<button type="button" class="btn btn-primary" id="vwKeySave">저장하고 분석</button>' +
+      '</div>' +
+      '<p class="vw-keynote">🔒 키는 이 브라우저(localStorage)에만 저장되고 외부(사장님 비서) 서버로 가지 않아요. 저장하면 ⚙️ AI 코치 질문에도 함께 쓰여요.</p>' +
+      '<p class="vw-keyalt">지금은 <button type="button" class="text-btn vw-goto-link" data-vw-goto="link">유튜브 링크(제목 자동 분석)</button> 또는 <button type="button" class="text-btn vw-goto-link" data-vw-goto="coach">🤖 AI 코치</button>로도 바로 찾을 수 있어요!</p>' +
+    '</section>';
+  }
+  function vwRender() {
+    const framesEl = $('#vwFrames');
+    const resEl = $('#vwResult');
+    if (!framesEl || !resEl) return;
+    const wrap = $('#vwFramesWrap');
+    const statusEl = $('#vwStatus');
+    const actions = $('#vwActions');
+    const btn = $('#vwAnalyze');
+    if (wrap) wrap.hidden = vw.frames.length === 0;
+    const label = $('#vwFramesLabel');
+    if (label) label.textContent = vw.label || '미리보기';
+    framesEl.innerHTML = vw.frames.map(f => '<figure class="vw-frame"><img src="' + esc(f.dataUrl) + '" alt="' + esc(f.caption || '미리보기') + '" />' + (f.caption ? '<figcaption>' + esc(f.caption) + '</figcaption>' : '') + '</figure>').join('');
+    if (statusEl) {
+      if (vw.loading) {
+        statusEl.hidden = false;
+        statusEl.className = 'vw-status is-loading';
+        statusEl.innerHTML = '<span class="af-spinner" aria-hidden="true"></span> 파일을 읽고 핵심 프레임을 추출하고 있어요…';
+      } else if (vw.busy) {
+        statusEl.hidden = false;
+        statusEl.className = 'vw-status is-loading';
+        statusEl.innerHTML = '<span class="af-spinner" aria-hidden="true"></span> AI가 화면 속 그립과 포지션을 보고 있어요… (최대 45초)';
+      } else if (vw.error) {
+        statusEl.hidden = false;
+        statusEl.className = 'vw-status is-warn';
+        statusEl.textContent = vw.error;
+      } else {
+        statusEl.hidden = true;
+        statusEl.textContent = '';
+      }
+    }
+    if (actions) actions.hidden = vw.frames.length === 0;
+    if (btn) {
+      btn.disabled = vw.busy || vw.frames.length === 0 || !geminiGetKey();
+      btn.textContent = vw.busy ? '⏳ 분석 중…' : '🤖 화면 보고 분석하기';
+      btn.title = geminiGetKey() ? '' : '아래에서 무료 Gemini API 키를 먼저 연결해 주세요';
+    }
+    let html = '';
+    if (vw.frames.length && !geminiGetKey()) html = vwKeyCardHTML();
+    else if (vw.result) html = vwResultHTML();
+    resEl.innerHTML = html;
+  }
+  function vwOnKeyChange() {
+    if (!geminiGetKey()) vw.result = null;
+    vwRender();
+  }
+  function vwSetMode(m) {
+    const link = $('#afViewLink');
+    const vis = $('#afViewVision');
+    if (!link || !vis) return;
+    const isV = m === 'vision';
+    link.hidden = isV;
+    vis.hidden = !isV;
+    $$('#afModeSeg .af-seg-btn').forEach(b => {
+      const on = b.dataset.afmode === m;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (isV) vwRender();
+  }
+  function initVision() {
+    const panel = $('#panel-find');
+    if (!panel) return;
+    $$('#afModeSeg .af-seg-btn', panel).forEach(b => b.addEventListener('click', () => vwSetMode(b.dataset.afmode)));
+    const file = $('#vwFile');
+    if (file) file.addEventListener('change', () => {
+      if (file.files && file.files.length) vwHandleFiles(file.files);
+      file.value = '';
+    });
+    const drop = $('#vwDrop');
+    if (drop) {
+      drop.addEventListener('click', () => { if (file) file.click(); });
+      ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); drop.classList.add('is-drag'); }));
+      ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); drop.classList.remove('is-drag'); }));
+      drop.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        if (dt && dt.files && dt.files.length) vwHandleFiles(dt.files);
+      });
+    }
+    const clearBtn = $('#vwClearBtn');
+    if (clearBtn) clearBtn.addEventListener('click', () => {
+      if (vw.busy) { toast('분석 중이에요. 잠시만 기다려 주세요'); return; }
+      vwReset(true);
+    });
+    const go = $('#vwAnalyze');
+    if (go) go.addEventListener('click', vwAnalyze);
+    const result = $('#vwResult');
+    if (result) {
+      result.addEventListener('click', (e) => {
+        if (e.target.closest('#vwKeySave')) {
+          const inp = $('#vwKeyInput');
+          if (coachSaveKeyFrom(inp)) { if (vw.frames.length) vwAnalyze(); }
+          return;
+        }
+        const goto = e.target.closest('[data-vw-goto]');
+        if (goto) {
+          if (goto.dataset.vwGoto === 'link') vwSetMode('link');
+          else if (goto.dataset.vwGoto === 'coach') openCoach();
+          return;
+        }
+        const open = e.target.closest('[data-af-open]');
+        if (open) { openTech(open.dataset.afOpen); return; }
+        const chip = e.target.closest('.tchip[data-tech]');
+        if (chip) { openTech(chip.dataset.tech); return; }
+        const ask = e.target.closest('[data-coach-ask]');
+        if (ask) { openCoach(); coachAsk(ask.dataset.coachAsk); return; }
+      });
+      result.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && e.target && e.target.id === 'vwKeyInput') {
+          e.preventDefault();
+          const inp = $('#vwKeyInput');
+          if (coachSaveKeyFrom(inp)) { if (vw.frames.length) vwAnalyze(); }
+        }
+      });
+    }
+    vwRender();
+  }
+
+  function initCoach() {
+    const drawer = $('#coachDrawer');
+    if (!drawer) return;
+    renderCoachStarters();
+    cUpdateModeBadge();
+    coach.msgs.push({ role: 'bot', html: coachHelpHTML() });
+    coachRender();
+
+    $('#coachFab').addEventListener('click', openCoach);
+    $('#coachCloseBtn').addEventListener('click', closeCoach);
+    $('#coachBackdrop').addEventListener('click', closeCoach);
+    $('#coachSettingsBtn').addEventListener('click', () => coachToggleSettings());
+    $('#coachKeySave').addEventListener('click', () => coachSaveKeyFrom($('#coachKeyInput')));
+    $('#coachKeyDelete').addEventListener('click', coachDeleteKey);
+    $('#coachKeyInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); coachSaveKeyFrom($('#coachKeyInput')); }
+    });
+    $('#coachForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = $('#coachInput');
+      const v = input.value;
+      if (!v || !v.trim()) { input.focus(); return; }
+      input.value = '';
+      coachAsk(v);
+    });
+    $('#coachStarters').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-coach-ask]');
+      if (b) coachAsk(b.dataset.coachAsk);
+    });
+    $('#coachMsgs').addEventListener('click', (e) => {
+      const ask = e.target.closest('[data-coach-ask]');
+      if (ask) { coachAsk(ask.dataset.coachAsk); return; }
+      const nodeBtn = e.target.closest('[data-coach-node]');
+      if (nodeBtn) {
+        const nn = ftNode(nodeBtn.dataset.coachNode);
+        if (nn) coachAsk(nn.ko + ' 다음 수 알려줘');
+        return;
+      }
+      const tog = e.target.closest('[data-coach-counters]');
+      if (tog) {
+        const id = tog.dataset.coachCounters;
+        const ans = tog.closest('.coach-answer');
+        const panel = ans ? ans.querySelector('[data-coach-cpanel="' + id + '"]') : null;
+        if (panel) {
+          const open = panel.hidden;
+          panel.hidden = !open;
+          tog.setAttribute('aria-expanded', open ? 'true' : 'false');
+          tog.textContent = open ? '🛡️ 카운터 접기' : '🛡️ 카운터 보기';
+          cScrollBottom();
+        }
+        return;
+      }
+      const ftGo = e.target.closest('[data-ft-go]');
+      if (ftGo) { closeCoach(); ftGoFlow(ftGo.dataset.ftGo); return; }
+      const tech = e.target.closest('[data-tech]');
+      if (tech && TECH_MAP[tech.dataset.tech]) { closeCoach(); openTech(tech.dataset.tech); return; }
+      const goto = e.target.closest('[data-goto]');
+      if (goto) { closeCoach(); return; }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (drawer.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); closeCoach(); }
+    });
+  }
+
   function handleDeepLink() {
     try {
       const params = new URLSearchParams(location.search);
@@ -2744,6 +4054,8 @@
     initTechGrid();
     initModal();
     initAnalyzer();
+    initVision();
+    initCoach();
     renderFlow();
     renderPositions();
     initPositions();
