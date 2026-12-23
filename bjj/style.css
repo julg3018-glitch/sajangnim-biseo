@@ -2174,3 +2174,8 @@ body.coach-open { overflow: hidden; }
   .coach-form { padding: 7px 10px calc(9px + env(safe-area-inset-bottom, 0px)); }
   .coach-send { padding: 0 13px; }
 }
+
+/* v2.8.1 — 데스크톱에서 추출 프레임 3장이 화면을 너무 많이 차지하지 않게 폭 제한 */
+@media (min-width: 641px) {
+  .vw-frames { grid-template-columns: repeat(3, minmax(0, 250px)); }
+}
