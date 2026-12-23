@@ -12,8 +12,19 @@
 <body>
   <iframe id="m" src="./index.html?v=1.1" title="중고차 허브 모바일 390×844 미리보기" width="390" height="844"></iframe>
   <script>
+    var m = document.getElementById('m');
     // 해시로 탭을 바로 열 수 있게 전달 (예: preview-390.html#models)
-    if (location.hash) document.getElementById('m').src = './index.html?v=1.1' + location.hash;
+    if (location.hash) m.src = './index.html?v=1.1' + location.hash;
+    // 미리보기 안에서는 스크롤바를 숨겨 실제 390px 폭 그대로 보여준다
+    m.addEventListener('load', function () {
+      try {
+        var d = m.contentDocument;
+        d.documentElement.style.scrollbarWidth = 'none';
+        var s = d.createElement('style');
+        s.textContent = '::-webkit-scrollbar{width:0;height:0}';
+        d.head.appendChild(s);
+      } catch (e) { /* 무시 */ }
+    });
   </script>
 </body>
 </html>
