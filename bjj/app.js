@@ -1219,7 +1219,8 @@
     const g = avatarGradient(f.team || f.name);
     const ini = athleteInitials(f.name);
     const country = RANK_COUNTRIES[f.country];
-    const ring = mode === 'nogi' ? 'av-nogi' : 'av-gi';
+    const modeKey = typeof mode === 'string' ? mode : (mode && mode.v);
+    const ring = modeKey === 'nogi' ? 'av-nogi' : 'av-gi';
     const eager = (sizeClass === 'ath-av--p1' || sizeClass === 'ath-av--p');
     const photo = f.photo
       ? '<img src="assets/athletes/' + encodeURIComponent(f.photo) + '" alt="' + esc(f.name) + ' 프로필 사진" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async" onerror="this.style.display=\'none\'" />'
