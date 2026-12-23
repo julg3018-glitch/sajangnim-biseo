@@ -1575,7 +1575,7 @@ a { color: inherit; }
 .af-counter-for { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: var(--sky-soft); border: 1px solid rgba(56, 189, 248, .35); color: var(--sky); font-size: 11px; font-weight: 800; vertical-align: 2px; }
 .af-counter-sub { margin: 0; font-size: 11.5px; font-weight: 800; color: var(--faint); letter-spacing: .04em; }
 .af-counter-sub small { font-weight: 600; letter-spacing: 0; }
-.af-counter-video { align-self: flex-start; }
+.af-counter-card a.af-counter-video { flex: 0 0 auto; align-self: flex-start; width: auto; }
 
 .m-counters { display: flex; flex-wrap: wrap; gap: 7px; }
 .m-counter-item { display: inline-flex; align-items: flex-start; gap: 6px; padding: 8px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); font-size: 12.5px; color: #D2D8E3; line-height: 1.5; font-weight: 600; }
