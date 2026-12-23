@@ -705,7 +705,19 @@
     renderSafety();
 
     var h = (location.hash || '').replace('#', '');
-    if (['finder', 'models', 'calc', 'safety'].indexOf(h) >= 0) setTab(h);
+    if (['finder', 'models', 'calc', 'safety'].indexOf(h) >= 0) {
+      setTab(h);
+      if (h !== 'finder') {
+        // 딥링크(#models 등)로 열면 해당 패널이 바로 보이게 스크롤
+        var panel = document.getElementById('panel-' + h);
+        if (panel) {
+          var bar = $('.tabbar');
+          var offset = (bar ? bar.getBoundingClientRect().height : 0) + ($('.topbar') ? $('.topbar').getBoundingClientRect().height : 0) + 6;
+          var top = panel.getBoundingClientRect().top + window.pageYOffset - offset;
+          if (top > 0) window.scrollTo(0, top);
+        }
+      }
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
