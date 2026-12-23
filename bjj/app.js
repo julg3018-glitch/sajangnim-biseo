@@ -92,9 +92,10 @@
       const anchorEl = opts && opts.anchor ? document.getElementById(opts.anchor) : null;
       const target = () => {
         const stickyBottom = $('.tabbar').getBoundingClientRect().bottom;
-        const baseEl = (anchorEl && anchorEl.getClientRects().length) ? anchorEl : panel;
+        const isAnchor = !!(anchorEl && anchorEl.getClientRects().length);
+        const baseEl = isAnchor ? anchorEl : panel;
         const pTop = baseEl.getBoundingClientRect().top + window.scrollY;
-        return Math.max(0, pTop - stickyBottom + 4);
+        return Math.max(0, pTop - stickyBottom + (isAnchor ? -8 : 4));
       };
       const jump = () => {
         try { window.scrollTo({ top: target(), behavior: 'instant' }); }
