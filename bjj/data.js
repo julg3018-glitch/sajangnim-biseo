@@ -18,7 +18,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 마운트 4점 (3초 이상 안정 유지). 하프가드가 걸린 상태면 점수 없음.',
       danger: '브릿지에 균형을 잃으면 업아로 뒤집힌다. 무게를 항상 낮게 유지하고 상대 팔을 무리하게 비틀지 않는다.',
       chain: ['armbar', 'kimura', 'americana', 'triangle-choke'],
-      counters: ['업아(Upa)로 뒤집기', '엘보 이스케이프로 하프가드 복귀']
+      counters: [
+        { t: '업아(Upa)로 뒤집기', techId: 'upa' },
+        { t: '엘보 이스케이프로 하프가드 복귀', techId: 'elbow-escape' },
+        { t: '브릿지·쉬림프로 공간 만들기', techId: 'bridge-and-shrimp' }
+      ],
+      defenseTip: '팔꿈치를 몸에 붙이고 허리를 바닥에 유지하세요. 브릿지로 무게를 옮긴 직후 바로 쉬림프로 엉덩이를 빼 공간을 벗어나야 합니다.'
     },
     {
       id: 'back-control', ko: '백 컨트롤', en: 'Back Control', cat: '포지션', mode: 'both', level: '화이트',
@@ -32,7 +37,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 백 컨트롤 4점 (양 뒤꿈치가 허벅지 안쪽, 다리 교차 없음, 3초 이상). 보디 트라이앵글·한쪽 후크만은 어드밴티지.',
       danger: '목 뒤로 팔이 넘어가면 오히려 리어네이키드 초크를 허용한다. 팔을 상대 턱 밑에 두지 않는다.',
       chain: ['rear-naked-choke', 'bow-and-arrow-choke', 'armbar'],
-      counters: ['후크 벗기며 측면으로 회전', '백 이스케이프(시트벨트 벗기기)']
+      counters: [
+        { t: '백 이스케이프(후크 벗기고 회전)', techId: 'back-escape' },
+        { t: '브릿지·쉬림프로 후크 하나 빼기', techId: 'bridge-and-shrimp' },
+        { t: '턱 숙이고 손목 2-on-1로 그립 벗기기' }
+      ],
+      defenseTip: '턱을 가슴에 붙여 목을 숨기고, 상대 손은 손목 2-on-1로 벗긴 뒤 약한 쪽으로 돌아 후크를 하나씩 빼세요.'
     },
     {
       id: 'side-control', ko: '사이드 컨트롤', en: 'Side Control', cat: '포지션', mode: 'both', level: '화이트',
@@ -46,7 +56,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 가드 패스 3점 (사이드 컨트롤 3초 이상 유지 시). 포지션 자체의 추가 점수는 없음.',
       danger: '팔을 뻗거나 무게를 위로 두면 상대가 브릿지·언더훅으로 역전한다. 팔꿈치는 몸에 붙인다.',
       chain: ['north-south-choke', 'kimura', 'americana', 'knee-on-belly'],
-      counters: ['언더훅 잡고 가드 복귀', '프레임 후 브릿지로 회전']
+      counters: [
+        { t: '사이드 컨트롤 이스케이프(프레임→쉬림프)', techId: 'side-control-escape' },
+        { t: '언더훅 잡고 하프가드 복귀', techId: 'half-guard' },
+        { t: '업아로 뒤집기', techId: 'upa' }
+      ],
+      defenseTip: '팔꿈치를 몸통에 붙여 프레임을 만들고 상대 겨드랑이 밑 언더훅을 확보하세요. 브릿지 후 바로 쉬림프로 엉덩이를 뺍니다.'
     },
     {
       id: 'knee-on-belly', ko: '니온벨리', en: 'Knee on Belly', cat: '포지션', mode: 'both', level: '화이트',
@@ -60,7 +75,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 니온벨리 2점 (반대 발이 바닥에 닿고 3초 이상). 반대 무릎이 바닥에 닿으면 어드밴티지.',
       danger: '상대가 무릎을 밀어내며 다리로 감으면 트라이앵글·다리 공격에 노출된다. 갈비뼈 부상에 주의하고 무게는 천천히.',
       chain: ['mount', 'side-control', 'armbar'],
-      counters: ['무릎을 밀어내기', '언더훅으로 하프가드 복귀']
+      counters: [
+        { t: '니온벨리 이스케이프(무릎 밀어내고 턴 인)', techId: 'knee-on-belly-escape' },
+        { t: '브릿지로 무게 빼고 옆으로 돌기', techId: 'bridge-and-shrimp' },
+        { t: '언더훅으로 하프가드 복귀', techId: 'half-guard' }
+      ],
+      defenseTip: '무릎이 얹힌 쪽의 반대로 몸을 돌려(턴 인) 무릎 밑에 팔을 넣어 밀어내세요. 정면으로 브릿지하면 오히려 마운트를 허용합니다.'
     },
     {
       id: 'turtle', ko: '터틀', en: 'Turtle', cat: '포지션', mode: 'both', level: '화이트',
@@ -74,7 +94,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음. 상대가 등을 잡으면 백 컨트롤 4점. 터틀이라고 해서 패스 점수가 나지는 않고 사이드·노스사우스 통제 3초가 필요.',
       danger: '목이 노출되면 다스·아나콘다 초크에 걸린다. 고개를 들지 말고 턱을 숨긴다.',
       chain: ['back-control', 'darce-choke', 'anaconda-choke'],
-      counters: ['앉아서 오픈 가드 복귀', '스탠딩으로 일어나기']
+      counters: [
+        { t: '등에 붙어 백테이크', techId: 'back-control' },
+        { t: '다스 초크로 목 공략', techId: 'darce-choke' },
+        { t: '아나콘다 초크로 목 공략', techId: 'anaconda-choke' }
+      ],
+      defenseTip: '터틀은 임시 자세 — 턱을 가슴에 붙이고 팔꿈치를 조여 목·팔을 숨긴 채 2~3초 안에 가드로 앉거나 일어나세요.'
     },
 
     /* ---------- 가드 (9) ---------- */
@@ -90,7 +115,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음. 여기서 스윕하면 2점, 트라이앵글·암바는 곧바로 서브미션 승부.',
       danger: '상대가 일어서며 무게를 실으면 허리·갈비뼈 부담. 발목 교차는 상대가 일어설 때 풀어준다.',
       chain: ['scissor-sweep', 'hip-bump-sweep', 'triangle-choke', 'armbar'],
-      counters: ['포스처를 세우고 로그 가드 열기', '스태킹으로 압박']
+      counters: [
+        { t: '포스처 세우고 그립 깨며 다리 열기' },
+        { t: '니컷 패스로 무릎 넣기', techId: 'knee-cut-pass' },
+        { t: '토레안도 패스로 옆으로 통과', techId: 'torreando-pass' }
+      ],
+      defenseTip: '상대 등에 붙지 말고 허리를 곧게 세운 뒤 무릎·엉덩이를 눌러 다리를 열게 하세요. 소매·칼라 그립을 먼저 끊는 게 우선입니다.'
     },
     {
       id: 'open-guard', ko: '오픈 가드', en: 'Open Guard', cat: '가드', mode: 'both', level: '화이트',
@@ -104,7 +134,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음. 스윕 2점, 서브미션 성공 시 승리.',
       danger: '다리를 뻗은 채 게으르게 있으면 패스당한다. 상대 진입 시 다리를 접고 프레임을 유지한다.',
       chain: ['butterfly-guard', 'de-la-riva', 'half-guard', 'triangle-choke'],
-      counters: ['토레안도·레그드래그 패스', '스택 압박']
+      counters: [
+        { t: '토레안도 패스', techId: 'torreando-pass' },
+        { t: '레그 드래그 패스', techId: 'leg-drag-pass' },
+        { t: '더블 언더 패스로 스택 압박', techId: 'double-under-pass' }
+      ],
+      defenseTip: '다리를 뻗은 채 두지 말고 상대 진입에 맞춰 다리를 접어 프레임을 세우세요. 그립(소매·발)을 잡고 무게가 실리기 전에 스윕·백테이크로 전환합니다.'
     },
     {
       id: 'half-guard', ko: '하프 가드', en: 'Half Guard', cat: '가드', mode: 'both', level: '화이트',
@@ -118,7 +153,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음. 여기서 스윕하면 2점.',
       danger: '상대가 크로스페이스와 휘즈(무릎으로 다리 누르기)로 압박하면 반대쪽으로 넘어가지 않게 주의. 턱을 숨겨 목을 지킨다.',
       chain: ['old-school-sweep', 'deep-half-guard', 'deep-half-sweep'],
-      counters: ['크로스페이스 압박', '휘즈 패스']
+      counters: [
+        { t: '크로스페이스로 상체 압박' },
+        { t: '니컷 패스', techId: 'knee-cut-pass' },
+        { t: '백스텝 패스', techId: 'backstep-pass' }
+      ],
+      defenseTip: '언더훅을 사수하고 상대 무게를 엉덩이로 받으세요. 평평하게 눕지 말고 옆으로 돌아 크로스페이스를 막습니다.'
     },
     {
       id: 'deep-half-guard', ko: '딥 하프 가드', en: 'Deep Half Guard', cat: '가드', mode: 'both', level: '퍼플',
@@ -132,7 +172,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음. 스윕 성공 시 2점(마운트 도달 시 +4점).',
       danger: '상대가 무게를 아래로 실으면(스매시) 압박당하므로 머리를 너무 깊이 넣지 않는다. 목이 접히지 않게 어깨를 이완.',
       chain: ['deep-half-sweep', 'back-control'],
-      counters: ['휘즈로 내리 누르기', '발을 빼며 스매시']
+      counters: [
+        { t: '휘즈(오버훅)로 내리 누르기' },
+        { t: '체중 낮춰 다리 빼고 스매시 패스' },
+        { t: '베이스 넓게 서서 발 빼기' }
+      ],
+      defenseTip: '상대가 머리를 넣으려 하면 즉시 휘즈(오버훅)를 걸고 체중을 낮춰 내리 누르세요. 발을 빼 스매시하면 목·팔 노출 없이 지나갈 수 있습니다.'
     },
     {
       id: 'butterfly-guard', ko: '버터플라이 가드', en: 'Butterfly Guard', cat: '가드', mode: 'both', level: '블루',
@@ -146,7 +191,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음. 스윕 2점.',
       danger: '턱을 들면 길로틴에 걸린다. 상대가 앞으로 밀면 다리를 펴서 스태킹을 막는다.',
       chain: ['butterfly-sweep', 'armbar', 'guillotine-choke'],
-      counters: ['스태킹으로 압박', '다리를 잡고 패스']
+      counters: [
+        { t: '훅 빼고 바디락 패스', techId: 'bodylock-pass' },
+        { t: '스태킹으로 압박' },
+        { t: '한쪽 훅 벗기고 니컷 패스', techId: 'knee-cut-pass' }
+      ],
+      defenseTip: '상대가 무게를 앞으로 싣기 전에 몸을 옆으로 틀어 훅을 지키세요. 자세가 세워지면 즉시 데라히바·하프 가드로 전환합니다.'
     },
     {
       id: 'de-la-riva', ko: '데라히바 가드', en: 'De La Riva Guard', cat: '가드', mode: 'gi', level: '블루',
@@ -160,7 +210,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음. 스윕 2점, 백테이크 성공 시 4점.',
       danger: '상대가 무릎으로 훅을 누르며 패스하는 스매시 패스에 주의. 다리가 꺾이지 않게 무릎을 굽힌다.',
       chain: ['reverse-dlr', 'spider-guard', 'back-control'],
-      counters: ['스매시 패스', '레그드래그']
+      counters: [
+        { t: '스매시 패스로 눌러 통과' },
+        { t: '레그 드래그 패스', techId: 'leg-drag-pass' },
+        { t: '백스텝으로 발 빼고 통과', techId: 'backstep-pass' }
+      ],
+      defenseTip: '데라히바 가드는 소매·발 그립이 생명 — 소매를 끄르면 즉시 리버스 데라히바로 전환하거나 다리를 되돌리세요. 무게가 내려오면 옆으로 돌아 빠집니다.'
     },
     {
       id: 'spider-guard', ko: '스파이더 가드', en: 'Spider Guard', cat: '가드', mode: 'gi', level: '블루',
@@ -174,7 +229,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음. 스윕 2점.',
       danger: '소매 그립을 놓치면 다리가 급히 풀리며 패스당한다. 그립을 놓기 전에 다른 가드로 전환.',
       chain: ['omoplata', 'scissor-sweep', 'triangle-choke'],
-      counters: ['소매를 벗기며 스택', '토레안도']
+      counters: [
+        { t: '소매를 벗기며 스택 압박' },
+        { t: '토레안도 패스', techId: 'torreando-pass' },
+        { t: '레그 드래그 패스', techId: 'leg-drag-pass' }
+      ],
+      defenseTip: '스파이더 가드는 소매 그립을 끊으면 약해집니다. 소매를 밀거나 발을 스텝하면 즉시 데라히바·오픈 가드로 전환하고, 스택이 오면 옆으로 돌며 다리를 내립니다.'
     },
     {
       id: 'x-guard', ko: 'X 가드', en: 'X-Guard', cat: '가드', mode: 'both', level: '퍼플',
@@ -188,7 +248,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음. 스윕 성공 시 2점.',
       danger: '상대가 무게를 실어 내리면 무릎·발목 부담. 다리를 높이 들었을 때는 상대를 완전히 오프밸런스로 만든 뒤 움직인다.',
       chain: ['butterfly-sweep', 'back-control', 'straight-ankle-lock'],
-      counters: ['무게를 내리며 스매시', '백스텝']
+      counters: [
+        { t: '무게를 내리며 스매시' },
+        { t: '백스텝으로 발 빼고 통과', techId: 'backstep-pass' },
+        { t: '힙을 뒤로 빼고 발 빼서 누르기' }
+      ],
+      defenseTip: 'X가드는 상대 무게가 한쪽 발에 실릴 때 생명 — 즉시 무게를 낮춰 스매시하거나 발을 빼고 백스텝으로 통과하세요. 다리를 잡힌 채 일어서지 않습니다.'
     },
     {
       id: 'reverse-dlr', ko: '리버스 데라히바', en: 'Reverse De La Riva', cat: '가드', mode: 'both', level: '블루',
@@ -202,7 +267,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음. 스윕 2점.',
       danger: '훅을 무릎으로 눌리면 아웃. 상대 압박 시 실수로 리핑(무릎 비틀기)이 되지 않도록 다리 각도에 주의.',
       chain: ['de-la-riva', 'x-guard', 'back-control'],
-      counters: ['니컷 패스', '레그드래그']
+      counters: [
+        { t: '니컷 패스', techId: 'knee-cut-pass' },
+        { t: '레그 드래그 패스', techId: 'leg-drag-pass' },
+        { t: '발을 뒤로 빼며 스매시' }
+      ],
+      defenseTip: '리버스 데라히바는 상대가 발을 빼고 몸을 돌리면 허점이 생깁니다. 그립을 끊고 발을 내려 앉은 뒤 니컷·레그 드래그로 통과하세요.'
     },
 
     /* ---------- 서브미션 (16) ---------- */
@@ -218,7 +288,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 즉시 승리 (IBJJF 점수와 무관).',
       danger: '상대가 기절할 수 있으니 탭하면 즉시 풀어준다. 손목·손가락을 얽지 말고, 목 부상 이력자는 강도를 낮춘다.',
       chain: ['back-control', 'armbar', 'bow-and-arrow-choke'],
-      counters: ['턱을 넣어 초크 방지', '손목을 잡고 아래로 당기기']
+      counters: [
+        { t: '턱을 넣어 목과 팔 사이 공간 막기' },
+        { t: '손목 2-on-1로 그립 벗기기' },
+        { t: '백 이스케이프로 후크 벗기고 회전', techId: 'back-escape' }
+      ],
+      defenseTip: '턱을 가슴에 박고 양손으로 상대 팔(포스터)을 2-on-1로 잡아 아래로 당기세요. 초크가 깊어지면 손목을 잡고 몸을 돌려 후크를 뺍니다.'
     },
     {
       id: 'guillotine-choke', ko: '길로틴 초크', en: 'Guillotine Choke', cat: '서브미션', mode: 'both', level: '화이트',
@@ -232,7 +307,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 즉시 승리.',
       danger: '목을 비틀어 드는 넥 크랭크성 힘은 금지·부상 위험. 상대가 어깨로 목을 막으면 풀고 다시 구성한다.',
       chain: ['darce-choke', 'anaconda-choke', 'armbar'],
-      counters: ['몸을 돌려 목 빼기', '다리로 넘기기']
+      counters: [
+        { t: '포스처 업 & 머리 빼기' },
+        { t: '몸 돌려 어깨로 밀고 사이드로 패스', techId: 'side-control' },
+        { t: '스택으로 눌러 통과' }
+      ],
+      defenseTip: '머리를 상대 팔 아래에서 빼고 허리를 곧게 세우세요(포스처 업). 상대 겨드랑이 방향으로 몸을 돌리며 패스하면 초크 각이 풀립니다.'
     },
     {
       id: 'triangle-choke', ko: '트라이앵글 초크', en: 'Triangle Choke', cat: '서브미션', mode: 'both', level: '화이트',
@@ -246,7 +326,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 즉시 승리.',
       danger: '상대가 나를 들어 슬램하면 실격이고 양쪽 모두 부상 위험. 목을 잡아당기는 힘은 주의. 허벅지·무릎 경련 주의.',
       chain: ['armbar', 'omoplata', 'closed-guard'],
-      counters: ['스택으로 압박하며 어깨로 막기', '팔을 빼며 통과']
+      counters: [
+        { t: '포스처 업 & 팔꿈치 안으로 당기기' },
+        { t: '트라이앵글 이스케이프(스택 후 통과)', techId: 'triangle-escape' },
+        { t: '팔 뽑고 스택 패스' }
+      ],
+      defenseTip: '먼저 허리를 세워 포스처를 올리고, 팔꿈치를 안쪽으로 모아 상대 다리 각을 벌리세요. 한 팔을 넣고 일어나 스택하면 초크가 풀립니다.'
     },
     {
       id: 'armbar', ko: '암바', en: 'Armbar', cat: '서브미션', mode: 'both', level: '화이트',
@@ -260,7 +345,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 즉시 승리.',
       danger: '상대 팔을 너무 빠르게 확 꺾지 않는다. 탭하면 즉시 풀기. 상대가 들어 올리면 슬램 주의(실격) — 매트에 최대한 붙는다.',
       chain: ['triangle-choke', 'kimura', 'omoplata'],
-      counters: ['팔을 모아 깍지 끼기', '스택으로 올라오기']
+      counters: [
+        { t: '양손 깍지 끼고 엄지 위로 돌리기' },
+        { t: '스택으로 올라서기' },
+        { t: '팔 빼고 사이드 컨트롤로 통과', techId: 'side-control' }
+      ],
+      defenseTip: '팔꿈치를 굽히고 두 손을 깍지 껴 상대 가슴 쪽으로 모으세요. 일어나 스택한 뒤 팔을 빼고 사이드로 넘어가면 각이 무너집니다.'
     },
     {
       id: 'kimura', ko: '키무라', en: 'Kimura', cat: '서브미션', mode: 'both', level: '화이트',
@@ -274,7 +364,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 즉시 승리.',
       danger: '어깨 회전력이 큰 기술. 상대가 늦게 탭하면 부상 위험이 크니 천천히 조이고 탭에 즉시 반응한다.',
       chain: ['armbar', 'side-control', 'rear-naked-choke'],
-      counters: ['팔꿈치를 몸에 붙이고 회전', '손을 풀고 몸 돌리기']
+      counters: [
+        { t: '포스처 업 후 상대 힙 쪽으로 체중 실어 팔 빼기' },
+        { t: '키무라 트랩에서 암바 역공', techId: 'armbar' },
+        { t: '손 풀고 몸 돌리기(그립 브레이크)' }
+      ],
+      defenseTip: '팔꿈치를 몸통에 붙이고 손을 잡아 상대 힙 방향으로 돌며 팔을 빼세요. 상대 자세가 무너지면 오히려 암바로 역공합니다.'
     },
     {
       id: 'americana', ko: '아메리카나', en: 'Americana', cat: '서브미션', mode: 'both', level: '화이트',
@@ -288,7 +383,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 즉시 승리.',
       danger: '어깨·회전근개 부상 주의. 상대 팔꿈치가 내 몸에 닿지 않는지 확인 후 조인다.',
       chain: ['mount', 'side-control', 'kimura'],
-      counters: ['팔을 뻗어 손목을 잡히지 않기', '롤하며 탑으로']
+      counters: [
+        { t: '팔꿈치 펴고 손목 잡히지 않기' },
+        { t: '업아(롤)로 뒤집어 탑으로', techId: 'upa' },
+        { t: '양손 모아 아래로 당겨 탈출' }
+      ],
+      defenseTip: '손목을 잡히기 전에 팔을 길게 펴고 엄지를 위로 세우세요. 이미 잡혔으면 몸을 굴려(롤) 상대 위로 오며 힘을 뺍니다.'
     },
     {
       id: 'omoplata', ko: '오모플라타', en: 'Omoplata', cat: '서브미션', mode: 'both', level: '블루',
@@ -302,7 +402,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 즉시 승리. 상대가 굴러 넘어가면 스윕으로 2점.',
       danger: '어깨 부상 위험. 상대가 일어설 때 무리하게 누르면 나도 굴러갈 수 있으니 균형 유지.',
       chain: ['triangle-choke', 'armbar', 'back-control'],
-      counters: ['팔을 곧게 펴고 앞으로 굴러 탈출', '일어서서 오모플라타 이스케이프']
+      counters: [
+        { t: '팔 곧게 펴고 앞으로 굴러 탈출' },
+        { t: '일어서서(스탠드 업) 탈출' },
+        { t: '뒤로 굴러 상대 다리 넘어가기' }
+      ],
+      defenseTip: '팔을 굽히지 말고 곧게 펴며 앞으로 굴러(텀블링) 상대 다리 위를 넘으세요. 일어서는 자세가 되면 오모플라타 각이 풀립니다.'
     },
     {
       id: 'cross-collar-choke', ko: '크로스 칼라 초크', en: 'Cross Collar Choke', cat: '서브미션', mode: 'gi', level: '화이트',
@@ -316,7 +421,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 즉시 승리.',
       danger: '목을 비틀지 말고 목깃이 목 앞·옆을 압박하도록. 손가락 관절 무리 주의.',
       chain: ['closed-guard', 'mount', 'bow-and-arrow-choke'],
-      counters: ['목깃 잡은 손 밀어내기', '턱을 내려 공간 막기']
+      counters: [
+        { t: '목깃 잡은 손 2-on-1로 떼기' },
+        { t: '턱을 내려 깃과 목 사이 공간 막기' },
+        { t: '포스처 세우고 상대 팔꿈치 누르기' }
+      ],
+      defenseTip: '상대가 두 번째 깃을 잡기 전에 손을 2-on-1로 떼고 턱을 내려 목과 깃 사이 공간을 없애세요. 허리를 곧게 세우면 초크 각이 안 나옵니다.'
     },
     {
       id: 'ezekiel-choke', ko: '에제키엘 초크', en: 'Ezekiel Choke', cat: '서브미션', mode: 'gi', level: '블루',
@@ -330,7 +440,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 즉시 승리.',
       danger: '소매·손목으로 목을 직접 강하게 누르면 부상 위험. IBJJF 룰에서 소매를 이용한 에제키엘은 연령·벨트별 제한이 있으니 주최측 규정을 확인.',
       chain: ['mount', 'closed-guard', 'cross-collar-choke'],
-      counters: ['팔뚝을 목에서 떼어내기', '손을 잡고 돌리기']
+      counters: [
+        { t: '팔뚝을 목에서 떼고 손목 잡기' },
+        { t: '몸을 돌려 상대 팔 아래로 빠지기' },
+        { t: '상대 팔꿈치를 밀어 공간 만들기' }
+      ],
+      defenseTip: '초크를 거는 팔뚝을 잡아 목에서 떼고 손을 2-on-1로 제압하세요. 턱을 내리고 상대 팔꿈치를 밀면 공간이 생깁니다.'
     },
     {
       id: 'bow-and-arrow-choke', ko: '보우 앤 애로우 초크', en: 'Bow and Arrow Choke', cat: '서브미션', mode: 'gi', level: '블루',
@@ -344,7 +459,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 즉시 승리.',
       danger: '목을 꺾지 않도록. 상대가 다리를 잡히지 않게 하고, 발로 상대 몸을 누를 때 얼굴을 밟지 않는다.',
       chain: ['back-control', 'rear-naked-choke'],
-      counters: ['목깃 잡은 손을 잡고 당기기', '등으로 굴러 후크 벗기기']
+      counters: [
+        { t: '목깃 잡은 손 2-on-1로 당기기' },
+        { t: '등으로 굴러 후크 벗기기', techId: 'back-escape' },
+        { t: '상대 다리(의시) 잡고 후크 풀기' }
+      ],
+      defenseTip: '목깃 잡은 손을 2-on-1로 잡고 옆으로 돌며 후크를 빼세요. 상대 다리를 잡아 당기면 칼라와 팔의 장력이 풀립니다.'
     },
     {
       id: 'straight-ankle-lock', ko: '스트레이트 앤클락', en: 'Straight Ankle Lock', cat: '서브미션', mode: 'both', level: '화이트',
@@ -358,7 +478,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 즉시 승리. IBJJF v6.1에서는 성인 화이트벨트도 허용. 2027년 1월 1일부터 성인 화이트벨트·청소년은 금지 예정.',
       danger: '발목·인대 부상 위험. 천천히 압박하고 탭에 즉시 풀기. 블루·퍼플은 공격받지 않는 발 방향으로 돌면 반칙(2027년부터 허용).',
       chain: ['x-guard', 'straight-ankle-lock-defense'],
-      counters: ['발꿈치를 아래로 돌리기', '발을 빼고 회전']
+      counters: [
+        { t: '발꿈치를 아래로 돌리기(힐 숨기기)' },
+        { t: '스트레이트 앤클락 방어 루틴', techId: 'straight-ankle-lock-defense' },
+        { t: '상대 다리를 밟고 일어서기' }
+      ],
+      defenseTip: '발꿈치(힐)를 아래로 돌려 아킬레스 각을 없애고, 다리를 곧게 펴며 상대 겨드랑이에서 발을 빼세요. 스트레이트 앤클락 방어 루틴을 그대로 쓰면 됩니다.'
     },
     {
       id: 'kneebar', ko: '니바', en: 'Kneebar', cat: '서브미션', mode: 'both', level: '퍼플',
@@ -372,7 +497,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 승리. IBJJF 성인 갈색·검정벨트에서 허용(기·노기), 화이트·블루·퍼플은 금지.',
       danger: '무릎 인대(ACL/PCL) 부상 위험이 매우 크다. 천천히 조이고 탭에 즉시 풀어준다.',
       chain: ['straight-ankle-lock', 'heel-hook'],
-      counters: ['다리를 빼고 안쪽으로 돌기', '반대 발로 밀기']
+      counters: [
+        { t: '다리 빼고 안쪽으로 돌기' },
+        { t: '반대 발로 밀며 스태킹' },
+        { t: '무릎 굽혀 발을 상대 엉덩이 쪽으로 당기기' }
+      ],
+      defenseTip: '무릎을 구부려 발을 상대 엉덩이 안쪽으로 당기고 몸을 반대쪽으로 돌려 다리를 빼세요. 상대 다리를 밟고 뒤로 밀면 각이 풀립니다.'
     },
     {
       id: 'heel-hook', ko: '힐훅', en: 'Heel Hook', cat: '서브미션', mode: 'nogi', level: '퍼플',
@@ -386,7 +516,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 승리. IBJJF에서는 성인 갈색·검정벨트 노기에서만 허용(기·마스터즈 금지). 리핑 동반 시 반칙.',
       danger: '무릎 인대 손상이 즉각 일어날 수 있어 많은 학교에서 초·중급자 연습을 금지한다. 숙련된 지도자 감독 아래에서만.',
       chain: ['kneebar', 'straight-ankle-lock', 'toe-hold'],
-      counters: ['발을 돌려 내리기', '상대 다리를 잡고 일어서기']
+      counters: [
+        { t: '발을 돌려 힐 숨기기' },
+        { t: '상대 다리 잡고 일어서기' },
+        { t: '발을 뒤로 빼고 상대 엉덩이 쪽으로' }
+      ],
+      defenseTip: '발뒤꿈치를 숨기고 엄지발가락 방향으로 다리를 회전시켜 천천히 빼세요. 절대 반대로 비틀지 말고 상대 다리를 잡고 일어서 각을 무너뜨립니다.'
     },
     {
       id: 'north-south-choke', ko: '노스사우스 초크', en: 'North-South Choke', cat: '서브미션', mode: 'both', level: '블루',
@@ -400,7 +535,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 즉시 승리.',
       danger: '목 압박이 강하므로 탭하면 즉시 풀기. 상대가 어깨로 막으면 무리하지 말 것.',
       chain: ['side-control', 'darce-choke'],
-      counters: ['다리를 걸어 넘기기', '턱을 숨기고 옆으로 돌기']
+      counters: [
+        { t: '다리 걸어 옆으로 넘기기' },
+        { t: '옆으로 돌며 사이드 이스케이프', techId: 'side-control-escape' },
+        { t: '턱 숨기고 상대 팔 밑으로 프레임' }
+      ],
+      defenseTip: '목이 노출되지 않게 턱을 숨기고, 상대 팔 밑으로 팔을 넣어 프레임을 만든 뒤 다리를 걸어 옆으로 넘기세요. 정면으로 버티지 말고 옆으로 돌아야 합니다.'
     },
     {
       id: 'darce-choke', ko: '다스 초크', en: 'D’Arce Choke', cat: '서브미션', mode: 'both', level: '블루',
@@ -414,7 +554,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 즉시 승리.',
       danger: '어깨·목 부담. 팔을 얽어 강하게 비틀지 않는다. 상대가 턱을 막으면 각을 조정.',
       chain: ['turtle', 'anaconda-choke', 'guillotine-choke'],
-      counters: ['반대쪽으로 굴러 탈출', '팔을 빼고 자세 세우기']
+      counters: [
+        { t: '반대쪽으로 굴러 탈출' },
+        { t: '팔 빼고 자세 세우기' },
+        { t: '터틀로 팔을 붙여 목 노출 줄이기', techId: 'turtle' }
+      ],
+      defenseTip: '상대 팔이 목에 걸리기 전에 턱을 숨기고 깊이 들어오지 못하게 하세요. 걸린 뒤에는 반대쪽으로 굴어 상대 무게를 빼거나 일어서 자세를 세웁니다.'
     },
     {
       id: 'anaconda-choke', ko: '아나콘다 초크', en: 'Anaconda Choke', cat: '서브미션', mode: 'both', level: '블루',
@@ -428,7 +573,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 즉시 승리.',
       danger: '목·어깨 부상 주의. 상대가 다리로 감아 나를 넘기려 하면 각을 유지한다.',
       chain: ['turtle', 'darce-choke', 'guillotine-choke'],
-      counters: ['다리를 잡고 굴러 탈출', '팔을 빼고 터틀 유지']
+      counters: [
+        { t: '다리 잡고 굴러 탈출' },
+        { t: '팔 빼고 터틀 유지', techId: 'turtle' },
+        { t: '상대 손 못 잡게 하며 반대로 굴기' }
+      ],
+      defenseTip: '목을 감으면 반대로 굴며 상대 다리를 잡아 각을 푸세요. 터틀에서 팔을 몸에 붙이고 목을 숨기면 초크로 이어지기 어렵습니다.'
     },
     {
       id: 'loop-choke', ko: '루프 초크', en: 'Loop Choke', cat: '서브미션', mode: 'gi', level: '퍼플',
@@ -442,7 +592,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 즉시 승리.',
       danger: '목깃 조임이 강하므로 천천히. 어깨·손목 무리 주의.',
       chain: ['cross-collar-choke', 'closed-guard'],
-      counters: ['목깃 잡은 손을 밀기', '상대 팔 아래로 파고들기']
+      counters: [
+        { t: '목깃 잡은 손 옆으로 밀기' },
+        { t: '상대 팔 아래로 파고들기' },
+        { t: '몸을 돌려 등으로 눕기' }
+      ],
+      defenseTip: '목깃을 잡은 팔을 옆으로 밀어내고, 몸을 돌려 상대 팔 아래로 빠지세요. 턱을 내리고 자세를 세우면 루프가 잘 조여지지 않습니다.'
     },
     {
       id: 'toe-hold', ko: '토홀드', en: 'Toe Hold', cat: '서브미션', mode: 'both', level: '퍼플',
@@ -456,7 +611,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 승리. IBJJF 성인 갈색·검정벨트에서 허용(기·노기), 그 외 벨트는 금지.',
       danger: '발목 인대 부상 주의. 허용 벨트·대회 규정을 꼭 확인하고 천천히 조인다.',
       chain: ['straight-ankle-lock', 'kneebar'],
-      counters: ['발을 돌려 빼기', '몸을 일으켜 발목 놓기']
+      counters: [
+        { t: '발 돌려 빼기' },
+        { t: '몸 일으켜 발목 놓게 하기' },
+        { t: '상대 팔을 밟고 안으로 돌기' }
+      ],
+      defenseTip: '발가락을 잡히면 즉시 발을 안쪽으로 돌리고 무릎을 굽혀 몸을 일으켜 상대 손을 떼어내세요. 발목을 펴지 말고 부드럽게 회전하며 뺍니다.'
     },
     {
       id: 'arm-triangle', ko: '암 트라이앵글', en: 'Arm Triangle', cat: '서브미션', mode: 'both', level: '블루',
@@ -470,7 +630,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 즉시 승리.',
       danger: '목·어깨 부상 주의. 상대가 어깨로 막으면 각을 조정한다.',
       chain: ['side-control', 'mount', 'darce-choke'],
-      counters: ['다리로 감아 넘기기', '팔을 빼며 자세 회복']
+      counters: [
+        { t: '다리로 감아 옆으로 넘기기' },
+        { t: '팔 빼며 자세 회복' },
+        { t: '사이드로 돌며 베이스 넓히기', techId: 'side-control-escape' }
+      ],
+      defenseTip: '목을 감은 팔을 밀어 턱 밑 공간을 만들고, 다리를 걸어 상대를 옆으로 넘기세요. 상대가 옆으로 가게 되면 초크 각이 풀립니다.'
     },
 
     /* ---------- 가드 추가 (1) ---------- */
@@ -486,7 +651,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음(가드).',
       danger: '무릎·고관절 유연성 부담이 크다. 준비운동 후 단계적으로. 턱을 숨겨 목 노출을 막는다.',
       chain: ['omoplata', 'triangle-choke', 'butterfly-guard'],
-      counters: ['상대가 자세를 세우기', '스택으로 압박']
+      counters: [
+        { t: '자세 세우고 머리를 밖으로 빼기' },
+        { t: '스택으로 눌러 압박' },
+        { t: '팔 빼고 발목 풀기' }
+      ],
+      defenseTip: '러버 가드는 상대 자세가 무너져야 성립합니다. 허리를 곧게 세우고 머리를 상대 가슴 밖으로 빼면 각이 풀리고, 스택으로 눌러 다리를 내립니다.'
     },
 
     /* ---------- 패스 (6) ---------- */
@@ -502,7 +672,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 가드 패스 3점 (사이드 컨트롤 3초 이상).',
       danger: '상대가 다리를 펴고 스윕·길로틴을 노리면 주의. 바지를 놓으면 다리가 올라온다.',
       chain: ['side-control', 'knee-cut-pass'],
-      counters: ['그립을 떼고 오픈 가드로', '펜듈럼 스윕']
+      counters: [
+        { t: '그립 떼고 힙 뒤로 빼기' },
+        { t: '펜듈럼 스윕', techId: 'pendulum-sweep' },
+        { t: '다리 세워 프레임 후 스윕' }
+      ],
+      defenseTip: '토레안도는 소매·바지 그립이 생명 — 잡히면 즉시 그립을 끊고 힙을 뒤로 빼세요. 상대가 옆으로 달려오면 다리를 세워 프레임을 세우고 펜듈럼 스윕을 노립니다.'
     },
     {
       id: 'knee-cut-pass', ko: '니컷 패스', en: 'Knee Cut Pass', cat: '패스', mode: 'both', level: '화이트',
@@ -516,7 +691,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 가드 패스 3점.',
       danger: '무릎이 상대 골반뼈에 부딪히지 않게. 상대가 다리로 감으면 넘어질 수 있으니 베이스를 넓게.',
       chain: ['side-control', 'leg-drag-pass', 'long-step-pass'],
-      counters: ['하프가드로 복귀', '언더훅 잡고 스윕']
+      counters: [
+        { t: '하프 가드로 복귀', techId: 'half-guard' },
+        { t: '니 쉴드(Z가드)로 막기', techId: 'z-guard' },
+        { t: '언더훅 잡고 일어서기' }
+      ],
+      defenseTip: '니컷이 들어오면 무릎을 안쪽으로 접어 하프 가드(니 쉴드)를 만들고, 상대 겨드랑이 아래 언더훅을 잡으세요. 언더훅을 잡으면 무릎이 더 못 뚫고 들어옵니다.'
     },
     {
       id: 'over-under-pass', ko: '오버-언더 패스', en: 'Over-Under Pass', cat: '패스', mode: 'both', level: '블루',
@@ -530,7 +710,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 가드 패스 3점.',
       danger: '상대가 다리로 목을 감으면(오버 쪽) 주의. 허리를 곧게 펴지 말고 상대 엉덩이를 밀어 각을 만든다.',
       chain: ['side-control', 'double-under-pass'],
-      counters: ['다리를 빼고 오픈 가드', '역으로 스위프']
+      counters: [
+        { t: '다리 빼고 오픈 가드 복귀' },
+        { t: '상대 겨드랑이 언더훅으로 일어서기' },
+        { t: '상대 머리 밀어 역스윕' }
+      ],
+      defenseTip: '오버-언더는 상대가 다리를 잡아 들어올립니다. 그 전에 상대 팔을 내 몸에서 떼고 힙을 뒤로 빼 스매시를 막으세요. 상대 팔을 밟아 다리를 펴면 패스 각이 무너집니다.'
     },
     {
       id: 'double-under-pass', ko: '더블 언더 패스', en: 'Double Under Pass', cat: '패스', mode: 'both', level: '블루',
@@ -544,7 +729,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 가드 패스 3점.',
       danger: '상대가 브릿지·스태킹으로 넘어오면 위험하니 베이스 유지. 목·허리 부담 주의.',
       chain: ['side-control', 'leg-drag-pass'],
-      counters: ['다리를 펴고 밀어내기', '펜듈럼 스윕으로 넘기기']
+      counters: [
+        { t: '다리 펴고 얼굴·어깨 밀어내기' },
+        { t: '펜듈럼 스윕', techId: 'pendulum-sweep' },
+        { t: '상대 머리를 발로 밀어 거리 벌리기' }
+      ],
+      defenseTip: '더블 언더가 들어오면 양손으로 상대 얼굴·어깨를 밀어 거리를 벌리고 다리를 곧게 펴세요. 상대가 몸을 세우면 펜듈럼 스윕으로 넘어갑니다.'
     },
     {
       id: 'leg-drag-pass', ko: '레그 드래그 패스', en: 'Leg Drag Pass', cat: '패스', mode: 'both', level: '블루',
@@ -558,7 +748,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 가드 패스 3점.',
       danger: '상대가 끌려오는 타이밍에 스윕·백테이크를 노린다. 상대 엉덩이를 반드시 막는다.',
       chain: ['side-control', 'knee-cut-pass', 'back-control'],
-      counters: ['다리를 되돌리기', '역으로 백테이크']
+      counters: [
+        { t: '다리 안쪽으로 돌려 되돌리기' },
+        { t: '상대 어깨·목 프레임' },
+        { t: '골반 돌려 역으로 백테이크' }
+      ],
+      defenseTip: '레그 드래그가 들어오면 다리를 안쪽으로 돌려 원위치시키고 상대 어깨·목을 잡아 프레임을 만드세요. 골반을 상대 쪽으로 돌리면 패스가 막힙니다.'
     },
     {
       id: 'long-step-pass', ko: '롱 스텝 패스', en: 'Long Step Pass', cat: '패스', mode: 'both', level: '블루',
@@ -572,7 +767,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 가드 패스 3점.',
       danger: '크게 움직이므로 상대가 다리를 잡고 백테이크할 수 있다. 상대 다리 그립을 유지한다.',
       chain: ['side-control', 'knee-cut-pass'],
-      counters: ['다리를 잡고 따라가기', '하프가드로 복귀']
+      counters: [
+        { t: '다리 잡고 따라가기' },
+        { t: '하프 가드로 복귀', techId: 'half-guard' },
+        { t: '상대 다리 잡고 스윕' }
+      ],
+      defenseTip: '롱 스텝이 오면 다리를 잡고 상대와 같은 방향으로 따라가고, 곧바로 하프 가드로 몸을 돌리세요. 상대 다리를 잡으면 스윕으로 전환할 수 있습니다.'
     },
 
     /* ---------- 스윕 (7) ---------- */
@@ -588,7 +788,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 스윕 2점 (뒤집고 3초 이상 상위 유지).',
       danger: '상대가 일어서며 무게를 실으면 허리 부담. 상대 팔이 내 목에 걸리지 않게.',
       chain: ['armbar', 'scissor-sweep'],
-      counters: ['상대가 일어서며 베이스 잡기', '측면으로 빠지기']
+      counters: [
+        { t: '일어서며 베이스 잡기' },
+        { t: '측면으로 빠지기' },
+        { t: '상대 팔 밀고 뒤로 빼기' }
+      ],
+      defenseTip: '힙 범프 스윕은 내 팔을 잡고 있다가 엉덩이를 들어 올립니다. 상대가 팔을 잡으면 즉시 팔을 빼고 뒤로 빠져 베이스를 넓히세요.'
     },
     {
       id: 'flower-sweep', ko: '플라워 스윕', en: 'Flower Sweep', cat: '스윕', mode: 'both', level: '화이트',
@@ -602,7 +807,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 스윕 2점.',
       danger: '상대가 무게를 뒤로 빼면 실패 후 가드가 열린다. 손목을 무리하게 비틀지 않는다.',
       chain: ['scissor-sweep', 'hip-bump-sweep'],
-      counters: ['상대가 뒤로 빠지기', '가드를 열고 압박']
+      counters: [
+        { t: '뒤로 빠지며 무게 빼기' },
+        { t: '가드 열고 압박' },
+        { t: '소매 그립 떼기' }
+      ],
+      defenseTip: '플라워 스윕은 상대가 앞으로 몸을 숙일 때 나옵니다. 소매 그립을 떼고 무게를 뒤로 빼거나 일어서 가드를 열어 압박하세요.'
     },
     {
       id: 'scissor-sweep', ko: '시저 스윕', en: 'Scissor Sweep', cat: '스윕', mode: 'gi', level: '화이트',
@@ -616,7 +826,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 스윕 2점.',
       danger: '소매 그립이 핵심 — 놓지 않기. 상대가 베이스를 넓히면 각을 조정한다.',
       chain: ['mount', 'hip-bump-sweep', 'cross-collar-choke'],
-      counters: ['상대가 무게를 뒤로', '소매 그립 떼기']
+      counters: [
+        { t: '무게 뒤로 빼며 소매 그립 떼기' },
+        { t: '니컷 패스로 눌러 패스', techId: 'knee-cut-pass' },
+        { t: '포스처 세우고 베이스 유지' }
+      ],
+      defenseTip: '시저 스윕은 상대가 앞으로 기울 때 나옵니다. 소매 그립을 떼고 무게를 뒤로 빼거나 무릎을 세워 베이스를 잡으세요.'
     },
     {
       id: 'butterfly-sweep', ko: '버터플라이 스윕', en: 'Butterfly Sweep', cat: '스윕', mode: 'both', level: '블루',
@@ -630,7 +845,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 스윕 2점.',
       danger: '상대가 다리를 빼며 스태킹하면 훅이 풀린다. 고개를 들지 않는다.',
       chain: ['butterfly-guard', 'armbar', 'back-control'],
-      counters: ['다리를 빼고 압박', '상대 등 쪽으로 피하기']
+      counters: [
+        { t: '훅 빼고 압박' },
+        { t: '상대 등 쪽으로 피하기' },
+        { t: '스태킹으로 압박' }
+      ],
+      defenseTip: '버터플라이 스윕은 상대가 앞으로 기울 때 나옵니다. 무게를 뒤로 빼고 훅을 빼내거나, 한쪽 훅을 누르고 옆으로 돌아 빠지세요.'
     },
     {
       id: 'pendulum-sweep', ko: '펜듈럼 스윕', en: 'Pendulum Sweep', cat: '스윕', mode: 'gi', level: '블루',
@@ -644,7 +864,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 스윕 2점.',
       danger: '상대가 일어서면 실패. 목·무릎 부담 주의.',
       chain: ['scissor-sweep', 'armbar', 'triangle-choke'],
-      counters: ['상대가 뒤로 서기', '다리를 내려 공간 만들기']
+      counters: [
+        { t: '뒤로 서서 무게 빼기' },
+        { t: '다리 내려 공간 만들기' },
+        { t: '소매 그립 떼기' }
+      ],
+      defenseTip: '펜듈럼 스윕은 상대가 무게를 앞에 둘 때 나옵니다. 소매 그립을 떼고 몸을 뒤로 빼거나, 일어서 다리를 내려놓게 하세요.'
     },
     {
       id: 'old-school-sweep', ko: '올드 스쿨 스윕', en: 'Old School Sweep', cat: '스윕', mode: 'both', level: '블루',
@@ -658,7 +883,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 스윕 2점.',
       danger: '상대가 크로스페이스로 압박하면 언더훅이 막힌다. 무게를 낮게 유지.',
       chain: ['half-guard', 'deep-half-guard', 'mount'],
-      counters: ['크로스페이스로 누르기', '상대 다리를 빼기']
+      counters: [
+        { t: '크로스페이스로 누르기' },
+        { t: '상대 다리 빼기' },
+        { t: '휘즈로 압박' }
+      ],
+      defenseTip: '올드 스쿨 스윕은 하프 가드에서 상대 다리를 넘길 때 나옵니다. 크로스페이스로 상체를 붙이고 상대 다리를 빼내지 않으면 막을 수 있습니다.'
     },
     {
       id: 'deep-half-sweep', ko: '딥 하프 스윕', en: 'Deep Half Sweep', cat: '스윕', mode: 'both', level: '블루',
@@ -672,7 +902,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 스윕 2점.',
       danger: '목이 접히지 않게. 상대가 무게를 아래로 실으면 휘즈에 주의.',
       chain: ['deep-half-guard', 'back-control', 'mount'],
-      counters: ['스매시로 내리 누르기', '발을 빼고 터틀']
+      counters: [
+        { t: '스매시로 내리 누르기' },
+        { t: '발 빼고 터틀로', techId: 'turtle' },
+        { t: '베이스 낮추고 휘즈' }
+      ],
+      defenseTip: '딥 하프 스윕은 상대 다리를 잡고 엉덩이를 들어 올립니다. 즉시 체중을 낮춰 스매시하거나 발을 빼고 뒤로 빠져 베이스를 잡으세요.'
     },
 
     /* ---------- 테이크다운 (8) ---------- */
@@ -688,7 +923,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 테이크다운 2점.',
       danger: '고개를 숙이면 길로틴·스프롤에 노출된다. 무릎이 바닥에 부딪히지 않게. 상대가 스프롤하면 즉시 자세를 세운다.',
       chain: ['side-control', 'single-leg', 'snap-down'],
-      counters: ['스프롤(엉덩이를 뒤로 빼기)', '길로틴']
+      counters: [
+        { t: '스프롤(엉덩이를 뒤로 빼기)' },
+        { t: '길로틴 초크', techId: 'guillotine-choke' },
+        { t: '팔·다리 프레임으로 얼굴 막기' }
+      ],
+      defenseTip: '상대가 다리를 잡으려 하면 즉시 스프롤(엉덩이를 뒤로 빼고 가슴을 숙임)하세요. 상대 목·머리를 얼굴 가까이 두지 말고, 기회가 되면 길로틴으로 역공합니다.'
     },
     {
       id: 'single-leg', ko: '싱글 레그 테이크다운', en: 'Single Leg Takedown', cat: '테이크다운', mode: 'both', level: '화이트',
@@ -702,7 +942,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 테이크다운 2점.',
       danger: '상대가 스프롤하면 목·어깨 부담. 머리를 어깨 바깥(헤드 아웃사이드)으로 유지한다.',
       chain: ['double-leg', 'snap-down', 'side-control'],
-      counters: ['스프롤', '상대 다리로 프레임']
+      counters: [
+        { t: '스프롤로 엉덩이 빼기' },
+        { t: '상대 다리로 프레임' },
+        { t: '상대 발목 잡고 밀기' }
+      ],
+      defenseTip: '싱글 레그가 잡히면 즉시 스프롤로 엉덩이를 빼고 상대 어깨를 누르세요. 상대 다리를 잡고 밀거나, 반대로 상대 발목을 잡아 당겨 균형을 무너뜨립니다.'
     },
     {
       id: 'hip-toss', ko: '힙 토스 (오고시)', en: 'Hip Toss (O Goshi)', cat: '테이크다운', mode: 'gi', level: '화이트',
@@ -716,7 +961,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 테이크다운 2점.',
       danger: '상대가 내 등을 밟고 넘어오면 위험. 상대 팔을 놓지 말고 무게중심을 낮게 유지.',
       chain: ['osoto-gari', 'side-control', 'mount'],
-      counters: ['상대가 뒤로 빠지기', '언더훅으로 막기']
+      counters: [
+        { t: '뒤로 빠지며 무게 빼기' },
+        { t: '언더훅으로 막기' },
+        { t: '힙 낮추고 스프롤' }
+      ],
+      defenseTip: '힙 토스는 상대가 등으로 돌아설 때 나옵니다. 상대 팔을 잡고 몸을 뒤로 빼며 언더훅·스프롤로 막으세요. 상대가 뒤로 돌면 등으로 붙지 않습니다.'
     },
     {
       id: 'osoto-gari', ko: '오소토가리', en: 'Osoto Gari', cat: '테이크다운', mode: 'gi', level: '블루',
@@ -730,7 +980,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 테이크다운 2점.',
       danger: '무리한 뒤걸이는 상대 무릎 부상 위험. 발을 상대 앞다리 바깥에 정확히 댄다.',
       chain: ['hip-toss', 'mount'],
-      counters: ['상대가 뒤로 빠지며 카운터']
+      counters: [
+        { t: '뒤로 빠지며 무게 빼기' },
+        { t: '상대 다리 잡고 싱글 레그 역공', techId: 'single-leg' },
+        { t: '상대 허리(오비) 잡고 저항' }
+      ],
+      defenseTip: '오소토가리는 상대가 뒤로 무게를 실을 때 나옵니다. 상대와 붙지 말고 뒤로 무게를 빼면서 다리를 빼세요. 상대 다리를 잡고 싱글 레그로 역공할 수 있습니다.'
     },
     {
       id: 'snap-down', ko: '스냅 다운', en: 'Snap Down', cat: '테이크다운', mode: 'both', level: '화이트',
@@ -744,7 +999,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음(진입 기술). 이후 테이크다운·백테이크로 점수.',
       danger: '상대가 일어서며 머리로 부딪히지 않게 주의. 목을 비틀어 누르지 않는다.',
       chain: ['darce-choke', 'anaconda-choke', 'back-control'],
-      counters: ['상대가 자세를 세우기', '언더훅으로 막기']
+      counters: [
+        { t: '자세 세우고 턱 들기' },
+        { t: '언더훅으로 막기' },
+        { t: '상대 머리 들고 뒤로 밀기' }
+      ],
+      defenseTip: '스냅 다운은 상대 머리·목을 앞으로 당겨 숙이게 합니다. 턱을 들고 자세를 세우거나 언더훅으로 상대 팔을 막으세요.'
     },
     {
       id: 'guard-pull', ko: '가드 풀', en: 'Guard Pull', cat: '테이크다운', mode: 'both', level: '화이트',
@@ -758,7 +1018,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음(이후 스윕 시 2점). 그립 없이 앉는 것은 반칙(페널티).',
       danger: '상대가 내려오며 무게를 실으면 목·허리 부담. 그립을 유지하고 턱을 숨긴다.',
       chain: ['closed-guard', 'butterfly-guard', 'half-guard'],
-      counters: ['상대가 그립을 떼고 앉기', '레그드래그']
+      counters: [
+        { t: '그립 떼고 앉기' },
+        { t: '레그 드래그 패스', techId: 'leg-drag-pass' },
+        { t: '토레안도 패스', techId: 'torreando-pass' }
+      ],
+      defenseTip: '가드 풀은 상대가 앉은 뒤 위에서 압박할 때 유리합니다. 상대가 그립을 잡고 앉으면 바로 레그 드래그·토레안도로 통과하세요. 상대가 앉기 전에 그립을 끊는 게 중요합니다.'
     },
     {
       id: 'body-lock-back-take', ko: '바디락 백테이크', en: 'Body Lock Back Take', cat: '테이크다운', mode: 'nogi', level: '블루',
@@ -772,7 +1037,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 테이크다운 2점(넘어뜨린 경우) + 백 컨트롤 4점.',
       danger: '상대가 무게를 내리면 허리 부담. 머리를 상대 어깨로 밀지 않는다.',
       chain: ['back-control', 'rear-naked-choke'],
-      counters: ['상대가 턱을 잡고 회전', '상대가 다리를 넓혀 앉기']
+      counters: [
+        { t: '상대 턱·얼굴 잡고 회전' },
+        { t: '다리 넓혀 앉기' },
+        { t: '그립 풀고 뒤로 빠지기' }
+      ],
+      defenseTip: '바디락 백테이크는 상대가 허리를 감으면 나옵니다. 상대 팔로 목·얼굴을 밀고 엉덩이를 뒤로 빼며 그립을 풀어야 합니다. 상대가 몸을 돌리기 전에 즉시 손을 떼세요.'
     },
     {
       id: 'imanari-roll', ko: '이마나리 롤', en: 'Imanari Roll', cat: '테이크다운', mode: 'nogi', level: '퍼플',
@@ -786,7 +1056,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음(진입). 이후 테이크다운·서브미션·스윕으로 점수.',
       danger: '상대가 스프롤하면 머리·목 부담. 매트가 미끄러울 수 있으니 통제된 속도로.',
       chain: ['straight-ankle-lock', 'back-control', 'kneebar'],
-      counters: ['상대가 스프롤', '상대가 다리를 빼고 뒤로']
+      counters: [
+        { t: '즉시 스프롤' },
+        { t: '다리 펴고 뒤로 빠지기' },
+        { t: '스태킹으로 눌러 압박' }
+      ],
+      defenseTip: '이마나리 롤은 상대가 앞으로 달려들 때 나옵니다. 즉시 스프롤로 무게를 실어 다리를 펴고 뒤로 빠지세요. 상대가 굴러오면 다리를 밟고 압박합니다.'
     },
 
     /* ---------- 이스케이프 (8) ---------- */
@@ -802,7 +1077,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음(방어 기술).',
       danger: '목으로 버티지 말고 어깨·등 상부로. 허리 부상 주의.',
       chain: ['upa', 'elbow-escape', 'side-control-escape'],
-      counters: ['—']
+      counters: [
+        { t: '체중으로 누르며 따라오기' },
+        { t: '상대 겨드랑이 붙잡고 못 돌게 하기' },
+        { t: '니온벨리로 전환해 압박', techId: 'knee-on-belly' }
+      ],
+      defenseTip: '브릿지·쉬림프는 상대 무게가 가슴에 실리거나 상대가 이동할 때 나옵니다. 무게를 낮추고 겨드랑이를 붙잡으면 엉덩이가 바닥에 붙어 잘 빠지지 않습니다.'
     },
     {
       id: 'upa', ko: '업아 (브릿지 앤 롤)', en: 'Upa (Bridge and Roll)', cat: '이스케이프', mode: 'both', level: '화이트',
@@ -816,7 +1096,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음 (스윕이 아닌 리버설은 점수 없음).',
       danger: '목으로 브릿지하지 않는다. 상대가 베이스를 넓히면 각을 다시 만든다.',
       chain: ['elbow-escape', 'bridge-and-shrimp', 'mount'],
-      counters: ['상대가 베이스 넓히기', '상대가 팔을 짚어 막기']
+      counters: [
+        { t: '베이스 넓히기' },
+        { t: '팔 짚어 막기' },
+        { t: '발로 무게 낮추고 사이드로 전환' }
+      ],
+      defenseTip: '업아는 상대가 한쪽 다리를 들어 타이밍이 좁을 때 나옵니다. 베이스를 넓히고 머리·발로 바닥을 짚어 무게를 낮추세요. 상대가 브릿지하면 사이드로 넘어가 언더훅을 막습니다.'
     },
     {
       id: 'elbow-escape', ko: '엘보 이스케이프', en: 'Elbow Escape', cat: '이스케이프', mode: 'both', level: '화이트',
@@ -830,7 +1115,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음.',
       danger: '상대가 팔을 잡으면(키무라·암바) 먼저 팔을 몸에 붙인다. 손바닥으로 바닥을 밀어 각을 만든다.',
       chain: ['half-guard', 'bridge-and-shrimp', 'upa'],
-      counters: ['상대가 무게를 실으며 따라오기', '상대가 사이드로 전환']
+      counters: [
+        { t: '무게 실으며 따라오기' },
+        { t: '사이드로 전환' },
+        { t: '하프 가드 못 걸리게 지키기' }
+      ],
+      defenseTip: '엘보 이스케이프는 상대가 무게를 들어 올렸을 때 나옵니다. 항상 무게를 낮추고 상대 엉덩이를 따라다니며 하프 가드가 걸리지 않게 하세요.'
     },
     {
       id: 'side-control-escape', ko: '사이드 컨트롤 이스케이프', en: 'Side Control Escape', cat: '이스케이프', mode: 'both', level: '화이트',
@@ -844,7 +1134,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음.',
       danger: '상대 팔을 절대 뻗지 않는다(아메리카나·키무라). 팔을 잡히면 먼저 방어.',
       chain: ['bridge-and-shrimp', 'half-guard', 'upa'],
-      counters: ['상대가 무게를 실으며 따라오기', '상대가 니온벨리로 전환']
+      counters: [
+        { t: '무게 실으며 따라오기' },
+        { t: '니온벨리로 전환', techId: 'knee-on-belly' },
+        { t: '언더훅·프레임 막기' }
+      ],
+      defenseTip: '사이드 이스케이프는 상대가 팔을 뻗거나 무게가 위로 뜰 때 나옵니다. 즉시 무게를 낮추고 상대 겨드랑이 아래 언더훅을 잡아 프레임을 막으세요.'
     },
     {
       id: 'knee-on-belly-escape', ko: '니온벨리 이스케이프', en: 'Knee-on-Belly Escape', cat: '이스케이프', mode: 'both', level: '화이트',
@@ -858,7 +1153,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음.',
       danger: '상대가 목을 노리면 어깨를 올리고 턱을 숨긴다. 갈비뼈 부담이 크면 무리하지 않는다.',
       chain: ['half-guard', 'upa', 'side-control-escape'],
-      counters: ['상대가 무게 유지', '상대가 사이드로 전환']
+      counters: [
+        { t: '무게 낮춰 유지' },
+        { t: '사이드 컨트롤로 전환', techId: 'side-control' },
+        { t: '베이스 넓히고 무게 낮추기' }
+      ],
+      defenseTip: '니온벨리 이스케이프는 무릎이 상대 배에 얹혀 있을 때 나옵니다. 무게를 낮추고 베이스를 넓혀 상대가 무릎을 밀어내지 못하게 하세요.'
     },
     {
       id: 'back-escape', ko: '백 이스케이프', en: 'Back Escape', cat: '이스케이프', mode: 'both', level: '화이트',
@@ -872,7 +1172,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음.',
       danger: '목이 노출되면 초크 — 턱을 숨기고 상대 팔을 잡는다. 일어서려다 백을 더 내주지 않는다.',
       chain: ['closed-guard', 'bridge-and-shrimp'],
-      counters: ['상대가 후크 유지', '상대가 초크로 전환']
+      counters: [
+        { t: '후크 유지' },
+        { t: '리어네이키드 초크로 전환', techId: 'rear-naked-choke' },
+        { t: '시트벨트 유지' }
+      ],
+      defenseTip: '백 이스케이프는 상대가 후크를 한쪽만 걸거나 손이 떨어졌을 때 나옵니다. 양 후크를 깊게 넣고 시트벨트를 유지하며 상대 손이 초크로 가는 걸 막으세요.'
     },
     {
       id: 'triangle-escape', ko: '트라이앵글 이스케이프', en: 'Triangle Escape', cat: '이스케이프', mode: 'both', level: '블루',
@@ -886,7 +1191,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음.',
       danger: '목을 비틀지 않는다. 상대가 팔을 잡아 당기면 먼저 팔을 뺀다.',
       chain: ['side-control', 'knee-cut-pass'],
-      counters: ['상대가 각을 조이기', '상대가 다리로 조이기']
+      counters: [
+        { t: '상대 각도 조이기' },
+        { t: '상대 다리로 조이기' },
+        { t: '상대 머리 당기고 팔 붙이기' }
+      ],
+      defenseTip: '트라이앵글 이스케이프는 상대 다리가 완전히 잠기기 전에 나옵니다. 다리가 걸리면 즉시 팔을 붙이고 일어서 상대 각을 무너뜨리세요.'
     },
     {
       id: 'straight-ankle-lock-defense', ko: '스트레이트 앤클락 방어', en: 'Straight Ankle Lock Defense', cat: '이스케이프', mode: 'both', level: '블루',
@@ -900,7 +1210,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음.',
       danger: '발목 인대 부상 위험 — 빠르게, 그러나 무리한 회전은 금지. 이미 걸렸으면 탭을 고려한다.',
       chain: ['straight-ankle-lock', 'side-control'],
-      counters: ['—']
+      counters: [
+        { t: '발목 다시 잡고 누르기' },
+        { t: '상대 다리(무릎)로 눌러 고정' },
+        { t: '상대 힐 노출 막기' }
+      ],
+      defenseTip: '스트레이트 앤클락 방어는 상대가 발등을 겨드랑이에 깊게 넣고 각을 잡으면 무너집니다. 발을 빼려 하지 말고 곧장 발을 회전시켜 힐을 숨기세요.'
     },
 
     /* ---------- v2.4 신규 기술 (25종): 서브미션 9 ---------- */
@@ -916,7 +1231,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 즉시 승리. IBJJF에서 화이트벨트부터 허용되는 초크 계열 기술(관절기 아님).',
       danger: '무리하게 무릎을 비틀면 내 무릎이 다칠 수 있다. 상대가 일어서면 슬램 위험 — 그립을 풀고 자세를 먼저 회복한다.',
       chain: ['side-control', 'darce-choke', 'ninja-choke'],
-      counters: ['상대가 상체 압박을 강하게 유지', '상대가 일어서며 슬램 시도 → 그립 해제']
+      counters: [
+        { t: '상체 압박을 강하게 유지' },
+        { t: '일어서며 슬램 시도 → 그립 해제' },
+        { t: '팔 빼고 몸 돌리기' }
+      ],
+      defenseTip: '버기 초크는 상대가 옆으로 눕거나 뒤틀릴 때 나옵니다. 상체 압박을 강하게 유지하고, 팔을 몸에 붙여 라펠 접근을 막으세요.'
     },
     {
       id: 'ninja-choke', ko: '닌자 초크', en: 'Ninja Choke', cat: '서브미션', mode: 'gi', level: '퍼플',
@@ -930,7 +1250,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 즉시 승리.',
       danger: '라펠이 목을 압박하므로 탭 시 즉시 풀기. 상대가 팔을 넣고 막으면 억지로 비틀지 않는다.',
       chain: ['side-control', 'brabo-choke', 'north-south-choke'],
-      counters: ['상대가 라펠 잡은 손을 막기', '상대가 팔을 몸에 붙여 진입 차단']
+      counters: [
+        { t: '라펠 잡은 손 막기' },
+        { t: '팔을 몸에 붙여 진입 차단' },
+        { t: '그립 끊고 몸 돌리기' }
+      ],
+      defenseTip: '닌자 초크는 상대가 라펠을 잡고 진입할 때 나옵니다. 라펠 잡은 손을 먼저 떼고 팔을 몸에 붙여 진입로를 막으세요.'
     },
     {
       id: 'brabo-choke', ko: '브라보 초크', en: 'Brabo Choke', cat: '서브미션', mode: 'gi', level: '블루',
@@ -944,7 +1269,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 즉시 승리.',
       danger: '어깨·목 부담이 있다. 상대 팔이 빠지면 그립을 다시 잡고 무리한 비틀기는 피한다.',
       chain: ['side-control', 'darce-choke', 'baseball-bat-choke'],
-      counters: ['상대가 팔을 빼고 몸을 반대로 돌기', '상대가 라펠 잡은 손을 막기']
+      counters: [
+        { t: '팔 빼고 반대로 돌기' },
+        { t: '라펠 잡은 손 막기' },
+        { t: '터틀로 팔 붙이기', techId: 'turtle' }
+      ],
+      defenseTip: '브라보 초크는 상대 팔이 목 뒤로 넘어가며 라펠을 잡습니다. 팔을 몸에 붙이고 반대쪽으로 돌아 상대 팔이 목 뒤로 못 들어오게 하세요.'
     },
     {
       id: 'crucifix-choke', ko: '크루시픽스 초크', en: 'Crucifix Choke', cat: '서브미션', mode: 'both', level: '퍼플',
@@ -958,7 +1288,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 즉시 승리. 크루시픽스 자체는 IBJJF 점수 없음(서브미션 시도 시 어드밴티지 가능).',
       danger: '목·어깨 비틀기 주의. 상대가 팔을 빼며 굴러가면 놓치지 않게 그립을 유지하고, 초보자끼리는 속도를 조절한다.',
       chain: ['back-control', 'turtle', 'rear-naked-choke'],
-      counters: ['상대가 팔을 뽑아 굴러 탈출', '상대가 다리를 밟으며 일어서기']
+      counters: [
+        { t: '팔 뽑아 굴러 탈출' },
+        { t: '다리 밟으며 일어서기' },
+        { t: '양팔 몸에 붙여 뽑히지 않게' }
+      ],
+      defenseTip: '크루시픽스는 한쪽 팔과 다리가 동시에 통제될 때 나옵니다. 팔을 뽑기 전에 다리를 넘어 일어서며 탈출하거나, 양팔을 몸에 붙여 뽑히지 않게 하세요.'
     },
     {
       id: 'reverse-triangle', ko: '리버스 트라이앵글', en: 'Reverse Triangle', cat: '서브미션', mode: 'both', level: '블루',
@@ -972,7 +1307,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 즉시 승리.',
       danger: '목뼈 부담이 크다. 천천히 조이고 탭 즉시 풀기. 상대가 반대로 돌면 무리하지 않는다.',
       chain: ['triangle-choke', 'side-control', 'armbar'],
-      counters: ['상대가 일어나 스택하기', '상대가 팔을 빼고 반대쪽으로 돌기']
+      counters: [
+        { t: '일어나 스택으로 압박' },
+        { t: '팔 빼고 반대로 돌기' },
+        { t: '상대 머리 당기고 팔 모으기' }
+      ],
+      defenseTip: '리버스 트라이앵글은 상대가 등으로 누운 자세에서 나옵니다. 즉시 일어나 스택하며 상대 다리 각을 무너뜨리거나, 팔을 모아 빼세요.'
     },
     {
       id: 'estima-lock', ko: '에스티마 락', en: 'Estima Lock', cat: '서브미션', mode: 'both', level: '퍼플',
@@ -986,7 +1326,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 승리. IBJJF에서는 발꺾기·토홀드 계열 하체 관절기로 분류돼 성인 갈색·검정벨트에서만 허용(그 아래 벨트는 금지).',
       danger: '발목·발등 인대 손상 위험. 속도보다 압박으로 천천히 걸고, 허용 벨트·대회 규정을 반드시 확인한다.',
       chain: ['reverse-dlr', 'straight-ankle-lock', 'toe-hold'],
-      counters: ['상대가 발을 빼고 앉아 자세 회복', '상대가 다리를 펴서 각을 무너뜨리기']
+      counters: [
+        { t: '발 빼고 앉아 자세 회복' },
+        { t: '다리 펴서 각 무너뜨리기' },
+        { t: '발목 잡고 돌리기' }
+      ],
+      defenseTip: '에스티마 락은 상대가 발을 잡고 뒤로 눕지 못하게 할 때 나옵니다. 발을 빼고 몸을 일으켜 앉는 자세로 회복하거나, 다리를 펴서 각을 무너뜨리세요.'
     },
     {
       id: 'calf-slicer', ko: '캘프 슬라이서', en: 'Calf Slicer', cat: '서브미션', mode: 'both', level: '퍼플',
@@ -1000,7 +1345,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 승리. IBJJF에서는 캘프 슬라이서가 성인·마스터 갈색·검정벨트에서만 허용(화이트~퍼플·청소년 금지).',
       danger: '근육·인대를 압축해 부상이 순식간에 온다. 천천히 걸고 탭 즉시 풀며, 한 팔로만 조종해 상대의 암바 카운터를 조심한다.',
       chain: ['back-control', 'heel-hook', 'kneebar'],
-      counters: ['상대가 다리를 펴고 발 빼기', '상대가 발목을 잡고 암바 카운터']
+      counters: [
+        { t: '다리 펴고 발 빼기' },
+        { t: '발목 잡고 암바 역공', techId: 'armbar' },
+        { t: '상대 다리 안쪽으로 돌기' }
+      ],
+      defenseTip: '캘프 슬라이서는 다리가 접힌 상태에서 나옵니다. 즉시 다리를 펴고 상대 다리 밖으로 발을 빼세요. 상대가 팔을 뻗고 있으면 오히려 암바로 역공합니다.'
     },
     {
       id: 'bicep-slicer', ko: '바이셉 슬라이서', en: 'Bicep Slicer', cat: '서브미션', mode: 'both', level: '퍼플',
@@ -1014,7 +1364,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 승리. IBJJF에서는 성인·마스터 갈색·검정벨트에서만 허용(그 아래 벨트 금지).',
       danger: '전완·요골 골절 위험이 커서 경기에서 탭이 늦다. 천천히 걸고 즉시 푼다. 화이트벨트는 IBJJF 금지 기술.',
       chain: ['armbar', 'omoplata', 'triangle-choke'],
-      counters: ['상대가 팔을 펴고 뽑기', '상대가 다리를 짚고 일어서기']
+      counters: [
+        { t: '팔 펴고 뽑기' },
+        { t: '상대 다리 짚고 일어서기' },
+        { t: '팔꿈치 굽혀 빠지기' }
+      ],
+      defenseTip: '바이셉 슬라이서는 팔이 굽혀진 상태에서 나옵니다. 즉시 팔을 펴고 상대 다리를 짚고 일어서 각을 무너뜨리세요.'
     },
     {
       id: 'baseball-bat-choke', ko: '베이스볼 배트 초크', en: 'Baseball Bat Choke', cat: '서브미션', mode: 'gi', level: '블루',
@@ -1028,7 +1383,12 @@ window.BJJ_DATA = {
       score: '서브미션 성공 시 즉시 승리.',
       danger: '목 압박이 강하므로 천천히. 상대가 굴러가면 그립을 풀지 않도록 각을 유지하고 손가락·손목 부상에 주의한다.',
       chain: ['side-control', 'knee-on-belly', 'cross-collar-choke'],
-      counters: ['상대가 목깃 잡은 손을 떼기', '상대가 몸을 돌려 빠져나가기']
+      counters: [
+        { t: '목깃 잡은 손 떼기' },
+        { t: '몸 돌려 빠져나가기' },
+        { t: '상대 팔 밀고 자세 세우기' }
+      ],
+      defenseTip: '베이스볼 배트 초크는 상대가 라펠을 깊게 잡고 다리로 넘어설 때 나옵니다. 목깃 잡은 손을 떼고 몸을 돌려 상대 무게를 빼세요.'
     },
 
     /* ---------- v2.4 신규 기술 (25종): 가드 6 ---------- */
@@ -1044,7 +1404,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음. 여기서 스윕하면 2점. 노기 힐훅은 성인 갈색·검정벨트만 허용.',
       danger: '상대가 상체로 깔고 들어오면 무릎·다리에 부담이 간다. 스크램블 시 발이 몸 안쪽으로 들어가지 않게 주의.',
       chain: ['x-guard', 'single-leg-x', 'back-control'],
-      counters: ['상대가 앉아서 체중으로 눌러버리기', '상대가 발을 안쪽으로 옮기기']
+      counters: [
+        { t: '앉아서 체중으로 누르기' },
+        { t: '발을 안쪽으로 옮기기' },
+        { t: '무게 낮춰 패스' }
+      ],
+      defenseTip: 'K가드는 상대가 앉아서 발을 잡을 때 나옵니다. 무게를 낮춰 누르고 발을 안쪽으로 정리하며 패스하세요. 상대 다리를 잡히기 전에 옆으로 돌아야 합니다.'
     },
     {
       id: 'worm-guard', ko: '웜 가드', en: 'Worm Guard', cat: '가드', mode: 'gi', level: '퍼플',
@@ -1058,7 +1423,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음. 여기서 스윕하면 2점.',
       danger: '라펠이 느슨하면 바로 패스당한다. 상대가 라펠을 잡아당기면 풀리지 않게 그립을 재조정하고 손가락 피로에 주의한다.',
       chain: ['de-la-riva', 'lapel-guard', 'spider-guard'],
-      counters: ['상대가 라펠을 한 손으로 눌러 무력화', '상대가 스텝하며 반대쪽으로 패스']
+      counters: [
+        { t: '라펠을 한 손으로 눌러 무력화' },
+        { t: '스텝하며 반대쪽으로 패스' },
+        { t: '라펠 발로 밟고 빼기' }
+      ],
+      defenseTip: '웜 가드는 상대 라펠이 발에 감기기 전에 차단하는 게 최선입니다. 라펠을 한 손으로 눌러 무력화하고 반대쪽으로 스텝하며 패스하세요.'
     },
     {
       id: 'z-guard', ko: 'Z가드 (니 쉴드)', en: 'Z-Guard (Knee Shield)', cat: '가드', mode: 'both', level: '블루',
@@ -1072,7 +1442,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음. 여기서 스윕하면 2점.',
       danger: '무릎이 낮게 내려오면 상대 크로스페이스에 눌린다. 상대가 무릎을 밀고 들어오면 즉시 딥 하프·버터플라이로 전환한다.',
       chain: ['half-guard', 'deep-half-guard', 'butterfly-guard'],
-      counters: ['상대가 무릎을 꺾어 누르기', '상대가 백스텝·롱스텝으로 우회']
+      counters: [
+        { t: '무릎 꺾어 누르기' },
+        { t: '백스텝 패스로 우회', techId: 'backstep-pass' },
+        { t: '무게 낮춰 니 쉴드 무너뜨리기' }
+      ],
+      defenseTip: 'Z가드는 무릎 쉴드가 핵심입니다. 상대 무릎을 안으로 꺾어 누르거나 백스텝·롱스텝으로 우회해 무릎 쉴드를 무력화하세요.'
     },
     {
       id: 'lapel-guard', ko: '라펠 가드', en: 'Lapel Guard', cat: '가드', mode: 'gi', level: '퍼플',
@@ -1086,7 +1461,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음. 스윕 시 2점.',
       danger: '라펠을 느슨하게 두면 상대가 한 번에 빼고 패스한다. 손이 지치지 않게 팔 전체로 감아 잡는다.',
       chain: ['worm-guard', 'de-la-riva', 'spider-guard'],
-      counters: ['상대가 라펠을 발로 밟고 빼기', '상대가 무릎으로 라펠을 눌러 압박']
+      counters: [
+        { t: '라펠 발로 밟고 빼기' },
+        { t: '무릎으로 라펠 눌러 압박' },
+        { t: '스텝 백으로 빠지기' }
+      ],
+      defenseTip: '라펠 가드는 상대 라펠이 팔·다리에 감기면 강력해집니다. 라펠을 발로 밟거나 무릎으로 눌러 압박하고, 스텝 백으로 빠져나가세요.'
     },
     {
       id: 'octopus-guard', ko: '옥토퍼스 가드', en: 'Octopus Guard', cat: '가드', mode: 'both', level: '퍼플',
@@ -1100,7 +1480,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음. 스윕 시 2점, 백 컨트롤 시 4점.',
       danger: '상대가 깔고 누르면 갈비뼈·어깨에 부담이 간다. 상대가 크로스페이스를 강하게 걸면 무리하지 말고 일반 하프로 복귀한다.',
       chain: ['half-guard', 'z-guard', 'back-control'],
-      counters: ['상대가 몸을 낮춰 깔고 눌러버리기', '상대가 백스텝으로 회전']
+      counters: [
+        { t: '몸 낮춰 깔고 누르기' },
+        { t: '백스텝 패스로 회전', techId: 'backstep-pass' },
+        { t: '언더훅 잡고 일어서기' }
+      ],
+      defenseTip: '옥토퍼스 가드는 상대가 옆으로 누울 때 나옵니다. 몸을 낮춰 깔고 눌러 엉덩이를 띄우지 못하게 하거나, 백스텝으로 회전해 빠져나가세요.'
     },
     {
       id: 'single-leg-x', ko: '싱글 레그 X 가드', en: 'Single Leg X (SLX)', cat: '가드', mode: 'both', level: '블루',
@@ -1114,7 +1499,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음. 스윕 시 2점. 발이 상대 몸 중앙선을 넘으면(리핑) 반칙이 될 수 있다.',
       danger: '발을 상대 배·옆구리로 넘겨 꼬지 않는다(리핑 반칙). 무릎·발목 부상 위험에 주의.',
       chain: ['x-guard', 'k-guard', 'straight-ankle-lock'],
-      counters: ['상대가 발을 빼고 뒤로 서기', '상대가 백스텝으로 발을 정리']
+      counters: [
+        { t: '발 빼고 뒤로 서기' },
+        { t: '백스텝으로 발 정리', techId: 'backstep-pass' },
+        { t: '무게 낮춰 스매시' }
+      ],
+      defenseTip: 'SLX는 상대 다리를 한쪽 다리로 받쳐 들 때 나옵니다. 발을 빼고 뒤로 서거나 백스텝으로 발을 정리해 각을 무너뜨리세요.'
     },
 
     /* ---------- v2.4 신규 기술 (25종): 패스 4 ---------- */
@@ -1130,7 +1520,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 가드 패스 3점 (사이드·노스사우스 통제 3초).',
       danger: '머리를 너무 높이면 상대 훅·암바에 노출된다. 상대가 백스텝으로 돌면 그립을 풀고 거리를 둔다.',
       chain: ['knee-cut-pass', 'over-under-pass', 'side-control'],
-      counters: ['상대가 다리 훅으로 밀기', '상대가 백스텝으로 돌기']
+      counters: [
+        { t: '다리 훅으로 밀기' },
+        { t: '백스텝으로 돌기' },
+        { t: '팔로 얼굴 밀고 거리 벌리기' }
+      ],
+      defenseTip: '바디락 패스는 상대가 허리를 감으면 강력합니다. 상대 팔로 얼굴·목을 밀어 거리를 벌리고 다리 훅으로 엉덩이를 띄우세요. 감기기 전에 백스텝으로 돌아야 합니다.'
     },
     {
       id: 'headquarters-pass', ko: '헤드쿼터스 패스', en: 'Headquarters Pass', cat: '패스', mode: 'both', level: '블루',
@@ -1144,7 +1539,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 가드 패스 3점 (통제 3초). 헤드쿼터스 자체는 점수 없음.',
       danger: '상대 자유로운 발이 내 엉덩이에 닿으면 밀려난다. 상대가 언더훅으로 일어나면 머리를 눌러 막고 백스텝한다.',
       chain: ['knee-cut-pass', 'long-step-pass', 'leg-drag-pass'],
-      counters: ['상대가 발을 내 엉덩이에 대기', '상대가 언더훅으로 일어서기']
+      counters: [
+        { t: '발을 상대 엉덩이에 대기' },
+        { t: '언더훅으로 일어서기' },
+        { t: '다리 접고 오픈 가드' }
+      ],
+      defenseTip: '헤드쿼터스는 상대가 다리를 한쪽으로 몰고 압박할 때 나옵니다. 발을 상대 엉덩이에 대고 프레임을 유지하거나, 언더훅을 잡고 일어서세요.'
     },
     {
       id: 'j-point-pass', ko: 'J-포인트 캠핑 패스', en: 'J-Point Camping Pass', cat: '패스', mode: 'both', level: '퍼플',
@@ -1158,7 +1558,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 가드 패스 3점 (통제 3초).',
       danger: '상대가 다리를 들어 올리면 중심을 잃는다. 머리를 높이 들지 말고 상대 훅에 대비해 무게중심을 낮게 유지한다.',
       chain: ['leg-drag-pass', 'knee-cut-pass', 'side-control'],
-      counters: ['상대가 다리로 밀어내기', '상대가 하프 가드로 감아버리기']
+      counters: [
+        { t: '다리로 밀어내기' },
+        { t: '하프 가드로 감아버리기', techId: 'half-guard' },
+        { t: '언더훅 잡고 스윕' }
+      ],
+      defenseTip: 'J-포인트 패스는 상대가 한쪽 다리를 잡고 캠핑할 때 나옵니다. 다른 다리로 밀어내거나 언더훅을 잡아 하프 가드로 감으세요.'
     },
     {
       id: 'backstep-pass', ko: '백스텝 패스', en: 'Backstep Pass', cat: '패스', mode: 'both', level: '블루',
@@ -1172,7 +1577,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 가드 패스 3점 (통제 3초).',
       danger: '머리를 들고 돌면 상대가 목을 잡는다. 상대가 백테이크를 노리므로 스텝 직후 상대 다리를 반드시 통제한다.',
       chain: ['knee-cut-pass', 'leg-drag-pass', 'back-control'],
-      counters: ['상대가 발을 잡고 붙잡기', '상대가 언더훅으로 일어서기']
+      counters: [
+        { t: '상대 발 잡고 붙잡기' },
+        { t: '언더훅으로 일어서기' },
+        { t: '힙 따라가며 프레임' }
+      ],
+      defenseTip: '백스텝 패스는 상대가 뒤로 돌아 들어올 때 나옵니다. 상대 발목을 잡아 붙잡고 언더훅으로 일어서 상대 회전을 막으세요.'
     },
 
     /* ---------- v2.4 신규 기술 (25종): 테이크다운 3 ---------- */
@@ -1188,7 +1598,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 테이크다운 2점 (상대를 넘어뜨려 상위 통제 시).',
       danger: '그립을 잡은 팔을 뻗으면 상대가 스냅다운·길로틴을 노린다. 팔꿈치를 몸에 붙이고 머리를 낮게 유지한다.',
       chain: ['snap-down', 'single-leg', 'arm-drag'],
-      counters: ['상대가 팔을 펴고 빠지기', '상대가 반대로 스냅다운']
+      counters: [
+        { t: '팔 펴고 빠지기' },
+        { t: '반대로 스냅 다운', techId: 'snap-down' },
+        { t: '상대 팔 안으로 돌리기' }
+      ],
+      defenseTip: '러시안 타이는 상대가 내 팔을 양손으로 잡을 때 나옵니다. 즉시 팔을 펴고 상대 팔 안으로 돌며 빠지세요. 반대로 스냅 다운으로 역공할 수 있습니다.'
     },
     {
       id: 'inside-trip', ko: '인사이드 트립', en: 'Inside Trip', cat: '테이크다운', mode: 'both', level: '블루',
@@ -1202,7 +1617,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 테이크다운 2점.',
       danger: '무릎을 과하게 꺾거나 무릎이 바닥에 부딪히지 않게 한다. 상대가 다리를 빼면 무리하지 말고 재정비한다.',
       chain: ['russian-tie', 'single-leg', 'side-control'],
-      counters: ['상대가 다리를 빼고 뒤로 빠지기', '상대가 스프롤로 누르기']
+      counters: [
+        { t: '다리 빼고 뒤로 빠지기' },
+        { t: '스프롤로 누르기' },
+        { t: '상대 다리 잡고 균형 무너뜨리기' }
+      ],
+      defenseTip: '인사이드 트립은 상대가 안쪽 다리를 걸고 무게를 앞으로 실을 때 나옵니다. 다리를 빼고 뒤로 빠지며 스프롤하세요.'
     },
     {
       id: 'arm-drag', ko: '암 드래그', en: 'Arm Drag', cat: '테이크다운', mode: 'both', level: '화이트',
@@ -1216,7 +1636,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 테이크다운 2점 또는 백 컨트롤 4점 (포지션 도달 시).',
       danger: '팔을 낮게 끌면 상대가 다시 빼고 백을 뺏는다. 끌어당긴 뒤 바로 각을 만들어야 한다.',
       chain: ['back-control', 'russian-tie', 'single-leg'],
-      counters: ['상대가 팔을 펴고 빼기', '상대가 내 팔을 역으로 당기기']
+      counters: [
+        { t: '팔 펴고 몸 돌려 빼기' },
+        { t: '상대 팔 역으로 당겨 스냅 다운', techId: 'snap-down' },
+        { t: '상대 등 뒤로 못 붙게 턱·팔 막기' }
+      ],
+      defenseTip: '암 드래그는 상대가 팔을 잡아 옆으로 당길 때 나옵니다. 팔을 붙이고 반대로 몸을 돌려 빼거나, 오히려 상대 팔을 당겨 스냅 다운으로 역공하세요.'
     },
 
     /* ---------- v2.4 신규 기술 (25종): 스윕 2 ---------- */
@@ -1232,7 +1657,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 스윕 2점.',
       danger: '상대 발목을 잡아 들어 올리지 않으면 상대가 버틴다. 상대가 무게를 앞으로 실으면 밀리지 않게 자세를 유지한다.',
       chain: ['open-guard', 'de-la-riva', 'x-guard-sweep'],
-      counters: ['상대가 발목을 빼고 뒤로 서기', '상대가 무게를 앞에 실으며 누르기']
+      counters: [
+        { t: '발목 빼고 뒤로 서기' },
+        { t: '무게 앞에 실으며 누르기' },
+        { t: '상대 다리 밟고 빼기' }
+      ],
+      defenseTip: '트라이포드 스윕은 상대가 한 발을 들고 일어설 때 나옵니다. 발목을 빼고 뒤로 서거나 무게를 앞에 실어 누르세요.'
     },
     {
       id: 'x-guard-sweep', ko: 'X가드 스윕', en: 'X-Guard Sweep', cat: '스윕', mode: 'both', level: '블루',
@@ -1246,7 +1676,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 스윕 2점.',
       danger: '상대가 무게를 뒤로 빼면 들어 올리기 어렵다. 발로 상대 무릎을 누르며 일어설 때 무릎 부상에 주의한다.',
       chain: ['x-guard', 'single-leg-x', 'tripod-sweep'],
-      counters: ['상대가 무게를 낮춰 누르기', '상대가 발을 빼고 뒤로 서기']
+      counters: [
+        { t: '무게 낮춰 누르기' },
+        { t: '발 빼고 뒤로 서기' },
+        { t: '백스텝으로 발 정리', techId: 'backstep-pass' }
+      ],
+      defenseTip: 'X가드 스윕은 상대가 한 발로 서 있을 때 나옵니다. 무게를 낮춰 누르거나 발을 빼고 뒤로 서서 베이스를 잡으세요.'
     },
 
     /* ---------- v2.4 신규 기술 (25종): 이스케이프 1 ---------- */
@@ -1262,7 +1697,12 @@ window.BJJ_DATA = {
       score: 'IBJJF 점수 없음(포지션 회복). 상대 등을 잡으면 상대에게 백 컨트롤 4점을 내줄 수 있다.',
       danger: '목으로 굴러가지 않는다 — 반드시 어깨·등 상단. 턱을 가슴에 붙이고 경추 부상에 주의하며, 유연성이 부족하면 천천히 연습한다.',
       chain: ['turtle', 'open-guard', 'back-escape'],
-      counters: ['상대가 그립을 놓지 않고 따라붙기', '상대가 등 위에 무게를 실어 구르지 못하게']
+      counters: [
+        { t: '그립 놓지 않고 따라붙기' },
+        { t: '등 위에 무게 실어 못 구르게' },
+        { t: '다리 잡고 따라와 백테이크', techId: 'back-control' }
+      ],
+      defenseTip: '그랜비 롤은 상대가 머리·등을 바닥에 대고 돌 때 나옵니다. 그립을 놓지 않고 따라붙어 상대 위에 무게를 실으면 구르지 못합니다.'
     }
 
   ],

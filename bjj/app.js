@@ -31,6 +31,7 @@
   const LS_STYLE = 'bjj_style_best_v1';
   const LS_CHECKLIST = 'bjj_checklist_v1';
   const LS_EVENT_FAVS = 'bjj_event_favs_v1';
+  const LS_ANALYZER = 'bjj_analyzer_recent_v1';
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
@@ -83,7 +84,7 @@
   }
 
   /* ---------------- Tabs ---------------- */
-  const TABS = ['dex', 'map', 'quiz', 'rankings', 'events', 'ref'];
+  const TABS = ['dex', 'find', 'map', 'quiz', 'rankings', 'events', 'ref'];
   function switchTab(tab, opts) {
     if (!TABS.includes(tab)) tab = 'dex';
     state.tab = tab;
@@ -429,10 +430,13 @@
       return '<button type="button" class="tchip tchip-alt" data-tech="' + c.id + '">' + esc(c.ko) + ' <span>→</span></button>';
     }).join('');
 
-    const counters = (t.counters || []).filter(c => c && c !== '—');
-    const counterHTML = counters.length
-      ? '<ul class="m-counter">' + counters.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul>'
-      : '<p class="m-counter-empty">방어보다 먼저 자세를 지키는 것이 최선입니다.</p>';
+    const defenseTip = t.defenseTip
+      ? '<div class="m-box m-defense-tip"><b>💡 핵심 방어 원칙</b>' + esc(t.defenseTip) + '</div>'
+      : '';
+    const flowNodeId = ftNodeForTech(t.id);
+    const flowLink = flowNodeId
+      ? '<button type="button" class="btn btn-ghost btn-small m-flow-link" data-ft-go="' + esc(flowNodeId) + '">🧭 흐름 트리에서 이 기술 보기 <span aria-hidden="true">→</span></button>'
+      : '';
 
     const vid = (DATA.videos || {})[t.id];
     const ytTutorial = ytSearchUrl(t.ko + ' ' + t.en + ' bjj tutorial');
@@ -478,8 +482,12 @@
       '<div class="m-section">' +
         '<div class="m-box m-warn"><b>⚠️ 위험 · 주의사항</b>' + esc(t.danger) + '</div>' +
       '</div>' +
-      '<div class="m-section">' +
-        '<h4 class="m-h4">🛡️ 대표 카운터 · 방어법</h4>' + counterHTML +
+      '<div class="m-section m-defense" id="modalDefense">' +
+        '<h4 class="m-h4">🛡️ 카운터 · 방어법</h4>' +
+        defenseTip +
+        '<p class="m-defense-sub">상대가 이 기술을 걸었을 때 — 카운터 칩을 누르면 해당 기술로 바로 이동합니다.</p>' +
+        counterListHTML(t) +
+        flowLink +
       '</div>';
 
     updateModalFav();
@@ -521,6 +529,8 @@
       if (e.target.closest('[data-close-modal]')) { closeModal(); return; }
       const link = e.target.closest('.tchip[data-tech]');
       if (link) { openTech(link.dataset.tech, { fromChain: true }); return; }
+      const ftGo = e.target.closest('[data-ft-go]');
+      if (ftGo) { ftGoFlow(ftGo.dataset.ftGo); return; }
       const trailStep = e.target.closest('.mtrail-step[data-mtrail]');
       if (trailStep) { modalGoTo(parseInt(trailStep.dataset.mtrail, 10)); return; }
       if (e.target.closest('#modalPrevBtn')) { modalGoBack(); return; }
@@ -604,6 +614,47 @@
 
   function ftNode(id) { return (FT && FT.nodes[id]) ? FT.nodes[id] : null; }
   function ftCombo(id) { return ((FT && FT.combos) || []).find(c => c.id === id) || null; }
+  function ftNodeForTech(techId) {
+    if (!FT) return null;
+    const nodes = FT.nodes || {};
+    const keys = Object.keys(nodes);
+    for (let i = 0; i < keys.length; i++) {
+      if (nodes[keys[i]] && nodes[keys[i]].tech === techId) return keys[i];
+    }
+    return null;
+  }
+  function ftPathTo(nodeId) {
+    if (!FT || !ftNode(nodeId)) return null;
+    const prev = {};
+    const q = [FT.start];
+    const seen = {};
+    seen[FT.start] = true;
+    while (q.length) {
+      const cur = q.shift();
+      if (cur === nodeId) break;
+      const n = ftNode(cur);
+      if (!n) continue;
+      (n.branches || []).forEach(b => {
+        if (!seen[b.to] && ftNode(b.to)) { seen[b.to] = true; prev[b.to] = cur; q.push(b.to); }
+      });
+    }
+    if (nodeId !== FT.start && !prev[nodeId]) return null;
+    const path = [nodeId];
+    let cur = nodeId;
+    let guard = 0;
+    while (cur !== FT.start && guard++ < 200) { cur = prev[cur]; path.unshift(cur); }
+    return path;
+  }
+  function ftGoFlow(nodeId) {
+    const path = ftPathTo(nodeId);
+    if (!path) return;
+    state.flow.comboId = null;
+    state.flow.path = path;
+    state.flow.idx = path.length - 1;
+    closeModal();
+    switchTab('map');
+    renderFlowTree(0);
+  }
 
   function ftRenderCombos() {
     const box = $('#ftCombos');
@@ -2173,6 +2224,507 @@
     });
   }
 
+  /* ---------------- v2.7 Video Finder (링크로 기술 찾기) ---------------- */
+  const AF_EXAMPLES = {
+    yt: { url: 'https://www.youtube.com/watch?v=zbcRmX0UsqY', caption: '' },
+    shorts: { url: 'https://www.youtube.com/shorts/kXT_YKKcvHw', caption: '' },
+    insta: { url: 'https://www.instagram.com/reel/C8xYyZaBcDe/', caption: 'The spinning triangle' }
+  };
+  const AF_ALIASES = {
+    'mount': ['full mount', 'high mount', '마운트 포지션'],
+    'back-control': ['back mount', 'rear mount', '백 컨트롤', '백포지션', 'back control'],
+    'closed-guard': ['full guard', '클로즈 가드', '클로즈드가드', '클로즈드 가드'],
+    'open-guard': ['오픈가드'],
+    'half-guard': ['하프가드', '하프 가드', '하프'],
+    'deep-half-guard': ['deep half', '딥 하프', '딥하프', '딥 하프 가드'],
+    'butterfly-guard': ['butterfly', '버터플라이', '버플'],
+    'de-la-riva': ['de la riva', 'delariva', 'dlr', 'delahiva', 'de la hiva', '베림보로', 'berimbolo', '데라히바', '데 라 히바'],
+    'spider-guard': ['spider', '스파이더'],
+    'x-guard': ['xguard', 'x 가드', '엑스 가드', '엑스가드', 'ex guard'],
+    'reverse-dlr': ['reverse de la riva', 'reverse dlr', 'rdlr', '리버스 데라히바', '리버스 데라 히바', '리버스dlr'],
+    'rear-naked-choke': ['rnc', 'rear naked', '백초크', '백 초크', '리어네이키드', '리어 네이키드', 'mata leao'],
+    'guillotine-choke': ['guillotine', '길로틴', '기요틴'],
+    'triangle-choke': ['triangle', '삼각', '삼각초크', '삼각 초크', '트라이앵글'],
+    'armbar': ['arm bar', '암 바', 'juji gatame', '십자고정'],
+    'kimura': ['기무라', 'kimura trap', '키무라 트랩', '기무라 트랩'],
+    'americana': ['keylock', 'key lock', '키락', 'ude gatame'],
+    'cross-collar-choke': ['cross collar', 'cross choke', 'collar choke', '크로스 칼라', '크로스칼라', '교차 조르기'],
+    'ezekiel-choke': ['ezekiel', '에제키엘'],
+    'bow-and-arrow-choke': ['bow and arrow', '보우 앤 애로우', '보우앤애로우'],
+    'straight-ankle-lock': ['straight ankle', 'ankle lock', '스트레이트 앤클락', '앤클락', '아킬레스', 'achilles', 'achilles lock', '발목 조르기'],
+    'kneebar': ['knee bar', '니바', '니 바'],
+    'heel-hook': ['heelhook', '힐훅', '힐 훅'],
+    'north-south-choke': ['north south', '노스 사우스', '노스사우스'],
+    'darce-choke': ['darce', 'd arce', '다스'],
+    'anaconda-choke': ['anaconda', '아나콘다'],
+    'loop-choke': ['loop', '루프'],
+    'toe-hold': ['toehold', '토 홀드', '발가락 꺾기'],
+    'arm-triangle': ['arm triangle', '암 트라이앵글', '암트라이앵글', '헤드암 초크', 'head and arm', 'kata gatame'],
+    'rubber-guard': ['러버가드', '러버', 'rubber'],
+    'torreando-pass': ['torreando', 'toreando', 'toreando pass', 'bullfighter pass', '토레안도', '토레안도 패스'],
+    'knee-cut-pass': ['knee cut', 'knee slice', '니컷', '니 컷', '니컷 패스'],
+    'over-under-pass': ['over under', '오버 언더', '오버언더', '오버-언더'],
+    'double-under-pass': ['double under', '더블 언더', '더블언더'],
+    'leg-drag-pass': ['leg drag', '레그 드래그', '레그드래그'],
+    'long-step-pass': ['long step', '롱 스텝', '롱스텝'],
+    'hip-bump-sweep': ['hip bump', '힙 범프', '힙범프'],
+    'flower-sweep': ['flower', '플라워'],
+    'scissor-sweep': ['scissor', 'scissors sweep', '시저', '시저스'],
+    'butterfly-sweep': ['버터플라이 스윕', '버터플라이스윕', '버플 스윕'],
+    'pendulum-sweep': ['pendulum', '펜듈럼'],
+    'old-school-sweep': ['old school', '올드 스쿨', '올드스쿨'],
+    'deep-half-sweep': ['deep half sweep', 'deep half guard sweep', '딥 하프 스윕', '딥하프 스윕', '딥하프스윕'],
+    'double-leg': ['double leg', '더블 레그', '더블레그', '더블레그 태클'],
+    'single-leg': ['single leg', '싱글 레그', '싱글레그', '싱글'],
+    'hip-toss': ['hip toss', 'ogoshi', 'o goshi', '오고시', '힙 토스', '힙토스', 'hip throw'],
+    'osoto-gari': ['osotogari', '오소토가리', '오소토 가리', '오소토'],
+    'snap-down': ['snapdown', '스냅 다운', '스냅다운', '스냅'],
+    'guard-pull': ['가드 풀', '가드풀', '가드 당기기'],
+    'body-lock-back-take': ['body lock', 'bodylock', '바디락', '바디 락', '바디락 백테이크', '바디락 백 테이크'],
+    'imanari-roll': ['imanari', '이마나리'],
+    'bridge-and-shrimp': ['bridge and shrimp', 'bridge & shrimp', 'shrimp', '쉬림프', '브릿지', '브릿지 앤 쉬림프', 'hip escape'],
+    'upa': ['bridge and roll', '브릿지 앤 롤', '브릿지 롤', '업아'],
+    'elbow-escape': ['elbow', '엘보', '엘보이스케이프', '엘보우 이스케이프'],
+    'side-control-escape': ['side control escape', 'side escape', '사이드 컨트롤 이스케이프', '사이드 이스케이프', '사이드컨트롤 이스케이프'],
+    'knee-on-belly-escape': ['knee on belly escape', '니온벨리 이스케이프', '니온벨리 탈출', '무릎 이스케이프'],
+    'back-escape': ['back escape', '백 이스케이프', '백이스케이프', '백 탈출'],
+    'triangle-escape': ['triangle escape', '트라이앵글 이스케이프', '트라이앵글 탈출', '삼각 탈출'],
+    'straight-ankle-lock-defense': ['ankle lock defense', 'ankle lock escape', '스트레이트 앤클락 방어', '앤클락 방어', '발목 방어', '앤클락 디펜스'],
+    'buggy-choke': ['buggy', '버기'],
+    'ninja-choke': ['ninja', '닌자'],
+    'brabo-choke': ['brabo', '브라보'],
+    'crucifix-choke': ['crucifix', '크루시픽스', '십자 초크'],
+    'reverse-triangle': ['reverse triangle', '역삼각', '역 트라이앵글'],
+    'estima-lock': ['estima', '에스티마'],
+    'calf-slicer': ['calf', '캘프', '카프 슬라이서', '캘프 슬라이서'],
+    'bicep-slicer': ['bicep', 'biceps slicer', '바이셉'],
+    'baseball-bat-choke': ['baseball bat', '베이스볼 배트', '베이스볼배트', '야구 방망이 초크'],
+    'k-guard': ['k guard', 'kguard', '케이 가드', '케이가드'],
+    'worm-guard': ['worm', '웜 가드', '웜가드'],
+    'z-guard': ['z guard', 'zguard', 'knee shield', '니 쉴드', '니쉴드', '제트 가드'],
+    'lapel-guard': ['lapel', '라펠', '라펠 가드', '라펠가드'],
+    'octopus-guard': ['octopus', '옥토퍼스'],
+    'single-leg-x': ['single leg x', 'single leg x guard', 'slx', '싱글 레그 x', '싱글레그x', '싱글 레그 엑스', '싱글 레그 X 가드', '싱글x'],
+    'bodylock-pass': ['bodylock pass', 'body lock pass', '바디락 패스', '바디 락 패스', '바디락패스'],
+    'headquarters-pass': ['headquarters', '헤드쿼터스', '헤드 쿼터', 'hq pass'],
+    'j-point-pass': ['j point', 'j포인트', '제이포인트', 'j 포인트 패스', '제이 포인트'],
+    'backstep-pass': ['backstep', 'back step pass', '백스텝', '백 스텝', '백스텝 패스'],
+    'russian-tie': ['russian tie', '2 on 1', '2-on-1', 'two on one', '러시안 타이', '러시안', '러시안타이'],
+    'inside-trip': ['inside trip', '인사이드 트립', '인사이드트립', '인사이드'],
+    'arm-drag': ['arm drag', 'armdrag', '암 드래그', '암드래그'],
+    'tripod-sweep': ['tripod', '트라이포드', '트라이포드 스윕', '트라이포드스윕'],
+    'x-guard-sweep': ['x guard sweep', 'x가드 스윕', 'x 가드 스윕', '엑스가드 스윕'],
+    'granby-roll': ['granby', '그랜비', '그랜비 롤', '그랜비롤']
+  };
+  function afCompact(s) {
+    return String(s || '').toLowerCase().normalize('NFKC').replace(/[^a-z0-9가-힣]+/g, '');
+  }
+  function afSpaced(s) {
+    return String(s || '').toLowerCase().normalize('NFKC').replace(/[^a-z0-9가-힣]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  const AF_INDEX = (function () {
+    function asciiRegex(sp) {
+      const toks = sp.split(' ').filter(Boolean).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      if (!toks.length) return null;
+      return new RegExp('(?:^|[^a-z0-9])' + toks.join('\\s*') + '(?:$|[^a-z0-9])');
+    }
+    const out = [];
+    TECHS.forEach(t => {
+      const list = [];
+      const seen = {};
+      function push(raw) {
+        if (!raw) return;
+        const label = String(raw).trim();
+        const cl = afCompact(label);
+        if (!cl || seen[cl]) return;
+        const hasHangul = /[가-힣]/.test(label);
+        const w = cl.length + (hasHangul ? 2 : 0);
+        if (w < 3) return;
+        seen[cl] = true;
+        list.push({ label: label, w: w, hangul: hasHangul, cl: cl, re: hasHangul ? null : asciiRegex(afSpaced(label)) });
+      }
+      [t.ko, t.en].forEach(nm => {
+        if (!nm) return;
+        const m = String(nm).match(/^(.*?)\s*\((.+)\)\s*$/);
+        if (m) { push(m[1]); push(m[2]); } else push(nm);
+      });
+      (AF_ALIASES[t.id] || []).forEach(push);
+      out.push({ id: t.id, kws: list });
+    });
+    return out;
+  })();
+
+  function afScoreText(text) {
+    const compact = afCompact(text);
+    const spaced = afSpaced(text);
+    const res = [];
+    AF_INDEX.forEach(entry => {
+      let score = 0;
+      const hits = [];
+      entry.kws.forEach(k => {
+        const hit = k.hangul ? compact.indexOf(k.cl) !== -1 : ((k.re && k.re.test(spaced)) || (k.cl.length >= 7 && compact.indexOf(k.cl) !== -1));
+        if (hit) { score += k.w; hits.push(k.label); }
+      });
+      if (score > 0) res.push({ id: entry.id, score: score, hits: hits });
+    });
+    res.sort((a, b) => b.score - a.score);
+    res.forEach((r, i) => {
+      const next = res[i + 1] ? res[i + 1].score : 0;
+      const gap = Math.max(0, r.score - next);
+      r.conf = Math.max(35, Math.min(97, Math.round(48 + r.score * 1.2 + gap * 2.5)));
+    });
+    return res;
+  }
+
+  function afParseInput(raw) {
+    const s = String(raw || '').trim();
+    let m;
+    if ((m = s.match(/(?:youtube\.com\/shorts\/|youtube\.com\/live\/)([A-Za-z0-9_-]{11})/i))) return { platform: 'youtube', kind: 'shorts', id: m[1] };
+    if ((m = s.match(/youtu\.be\/([A-Za-z0-9_-]{11})/i))) return { platform: 'youtube', kind: 'short', id: m[1] };
+    if ((m = s.match(/[?&]v=([A-Za-z0-9_-]{11})/i))) return { platform: 'youtube', kind: 'watch', id: m[1] };
+    if ((m = s.match(/youtube\.com\/(?:embed|v)\/([A-Za-z0-9_-]{11})/i))) return { platform: 'youtube', kind: 'embed', id: m[1] };
+    if (/youtube\.com|youtu\.?be/i.test(s)) return { platform: 'youtube', kind: 'unknown', id: null };
+    if (/instagr(am)?\.com|instagr\.am/i.test(s)) return { platform: 'instagram' };
+    if (/tiktok\.com/i.test(s)) return { platform: 'tiktok' };
+    if (/threads\.net/i.test(s)) return { platform: 'threads' };
+    if (/vimeo\.com/i.test(s)) return { platform: 'vimeo' };
+    if (/https?:\/\//i.test(s) || /^[\w-]+(\.[\w-]+)+\//.test(s)) return { platform: 'other' };
+    return { platform: 'text' };
+  }
+
+  function afStoredTechByVideoId(vid) {
+    const vids = DATA.videos || {};
+    const keys = Object.keys(vids);
+    for (let i = 0; i < keys.length; i++) {
+      if (vids[keys[i]] && vids[keys[i]].id === vid) return keys[i];
+    }
+    return null;
+  }
+
+  function afFetchOembed(vid) {
+    return new Promise(resolve => {
+      let done = false;
+      function finish(val) { if (!done) { done = true; resolve(val); } }
+      let timer = null;
+      try {
+        const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        timer = setTimeout(() => { try { if (ctrl) ctrl.abort(); } catch (e) { /* ignore */ } finish({ ok: false, error: 'timeout' }); }, 8000);
+        const url = 'https://www.youtube.com/oembed?url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + vid) + '&format=json';
+        fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
+          .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+          .then(j => { clearTimeout(timer); finish({ ok: true, title: j.title || '', channel: j.author_name || '', thumb: j.thumbnail_url || '' }); })
+          .catch(err => { clearTimeout(timer); finish({ ok: false, error: String((err && err.message) || err) }); });
+      } catch (e) {
+        if (timer) clearTimeout(timer);
+        finish({ ok: false, error: String(e) });
+      }
+    });
+  }
+
+  function afLoadRecent() {
+    const r = loadJSON(LS_ANALYZER, []);
+    return Array.isArray(r) ? r : [];
+  }
+  const af = { res: null, focusId: null, busy: false };
+
+  function afSaveRecent(out) {
+    if (!out.scored || !out.scored.length) return;
+    const top = out.scored[0];
+    const t = TECH_MAP[top.id];
+    if (!t) return;
+    const list = afLoadRecent().filter(x => !(x && x.url === out.url && x.caption === out.caption));
+    list.unshift({ url: out.url, caption: out.caption, techId: top.id, conf: top.conf, platform: out.platform, ts: Date.now() });
+    saveJSON(LS_ANALYZER, list.slice(0, 5));
+    afRenderRecent();
+  }
+
+  function afRenderRecent() {
+    const wrap = $('#afRecentWrap');
+    const box = $('#afRecent');
+    if (!wrap || !box) return;
+    const list = afLoadRecent();
+    wrap.hidden = list.length === 0;
+    const icons = { youtube: '▶', instagram: '📸', tiktok: '🎵', threads: '🧵', vimeo: '🎬', other: '🔗', text: '🔤' };
+    box.innerHTML = list.map((it, i) => {
+      const t = TECH_MAP[it.techId];
+      const d = new Date(it.ts || Date.now());
+      const date = isNaN(d.getTime()) ? '' : (d.getMonth() + 1) + '.' + d.getDate();
+      const src = (it.caption || it.url || '').slice(0, 48);
+      return '<button type="button" class="af-recent-item" data-af-recent="' + i + '">' +
+        '<span class="af-recent-ic" aria-hidden="true">' + (icons[it.platform] || '🔗') + '</span>' +
+        '<span class="af-recent-main"><strong>' + esc(t ? t.ko : '기술 미판별') + '</strong><small>' + esc(src) + '</small></span>' +
+        '<span class="af-recent-meta">' + (it.conf ? it.conf + '% · ' : '') + esc(date) + '</span>' +
+      '</button>';
+    }).join('');
+  }
+
+  async function afRun() {
+    if (af.busy) return;
+    const urlEl = $('#afUrl');
+    const capEl = $('#afCaption');
+    const resEl = $('#afResult');
+    if (!urlEl || !capEl || !resEl) return;
+    const url = urlEl.value.trim();
+    const caption = capEl.value.trim();
+    if (!url && !caption) { toast('링크나 캡션을 먼저 넣어 주세요'); urlEl.focus(); return; }
+    const p = afParseInput(url || caption);
+    af.busy = true;
+    const go = $('#afGo');
+    if (go) { go.disabled = true; go.textContent = '⏳ 분석 중…'; }
+    resEl.innerHTML = '<div class="af-loading"><span class="af-spinner" aria-hidden="true"></span> 영상을 분석하고 있어요…</div>';
+
+    const out = { url: url, caption: caption, platform: p.platform, kind: p.kind || '', video: null, note: '', text: '', scored: [], verified: null };
+    const parts = [];
+    if (p.platform === 'youtube') {
+      if (p.id) {
+        const storedId = afStoredTechByVideoId(p.id);
+        const oe = await afFetchOembed(p.id);
+        const sv = storedId ? (DATA.videos[storedId] || {}) : {};
+        out.video = {
+          id: p.id,
+          storedId: storedId,
+          title: (oe.ok && oe.title) || sv.title || '',
+          channel: (oe.ok && oe.channel) || sv.channel || '',
+          thumb: (oe.ok && oe.thumb) || ('https://i.ytimg.com/vi/' + p.id + '/hqdefault.jpg'),
+          oembed: !!oe.ok
+        };
+        if (out.video.title) parts.push(out.video.title);
+        if (!oe.ok && !storedId && !caption) {
+          out.note = '⚠️ 유튜브에서 영상 제목을 자동으로 불러오지 못했어요. 캡션·제목 칸에 기술명을 한 줄 넣어 다시 분석해 주세요.';
+        }
+      } else {
+        out.note = '⚠️ 유튜브 링크에서 영상 ID를 찾지 못했어요. watch?v=… / youtu.be/… / shorts/… 형태의 링크를 붙여넣어 주세요.';
+      }
+    } else if (p.platform === 'instagram' || p.platform === 'tiktok' || p.platform === 'threads') {
+      const nm = p.platform === 'instagram' ? '인스타' : p.platform === 'tiktok' ? '틱톡' : '스레드';
+      if (!caption) out.note = '📸 ' + nm + '는 링크만으로는 제목을 읽을 수 없어요. 영상 캡션이나 기술명을 캡션 칸에 한 줄만 붙여 넣어 주세요!';
+      else out.note = '📸 ' + nm + ' 링크는 자동 조회가 안 돼서 캡션으로 분석했어요.';
+    } else if (p.platform === 'other' || p.platform === 'vimeo') {
+      if (!caption) out.note = '🔗 이 플랫폼은 링크만으로는 제목을 읽을 수 없어요. 캡션·제목 칸에 기술명을 한 줄 넣어 주세요.';
+    } else if (p.platform === 'text') {
+      parts.push(url);
+    }
+    if (caption) parts.push(caption);
+    out.text = parts.join(' ').trim();
+    out.scored = out.text ? afScoreText(out.text) : [];
+    const verTech = out.video && out.video.storedId ? out.video.storedId : null;
+    if (verTech && TECH_MAP[verTech]) {
+      out.verified = verTech;
+      const rest = out.scored.filter(s => s.id !== verTech);
+      out.scored = [{ id: verTech, score: 0, hits: [], conf: 100, verified: true }].concat(rest);
+    }
+    af.res = out;
+    af.focusId = out.scored.length ? out.scored[0].id : null;
+    af.busy = false;
+    if (go) { go.disabled = false; go.textContent = '🔍 분석하기'; }
+    afRender();
+    if (out.scored.length) afSaveRecent(out);
+  }
+
+  function afVideoCardHTML(res) {
+    const labels = { youtube: '▶ YouTube', instagram: '📸 Instagram', tiktok: '🎵 TikTok', threads: '🧵 Threads', vimeo: '🎬 Vimeo', other: '🔗 링크', text: '🔤 키워드' };
+    const v = res.video;
+    if (v) {
+      let badge;
+      if (v.storedId) badge = '<span class="af-badge af-badge-ok">✓ 도감 등록 영상 · 100% 일치</span>';
+      else if (v.oembed) badge = '<span class="af-badge af-badge-info">✓ 제목·채널 자동 조회 (YouTube oEmbed)</span>';
+      else badge = '<span class="af-badge af-badge-warn">⚠ 제목 자동 조회 실패 — 캡션으로 분석</span>';
+      return '<div class="af-video">' +
+        (v.thumb ? '<span class="af-thumb"><img src="' + esc(v.thumb) + '" alt="" loading="lazy" width="160" height="90" /></span>' : '') +
+        '<div class="af-video-info">' +
+          '<span class="af-platform">' + labels.youtube + (res.kind === 'shorts' ? ' · Shorts' : '') + '</span>' +
+          '<p class="af-video-title">' + esc(v.title || '제목 없음') + '</p>' +
+          (v.channel ? '<p class="af-video-ch">' + esc(v.channel) + '</p>' : '') +
+          badge +
+        '</div>' +
+      '</div>';
+    }
+    if (res.platform !== 'text') {
+      return '<div class="af-video af-video-plain"><div class="af-video-info">' +
+        '<span class="af-platform">' + (labels[res.platform] || '🔗 링크') + '</span>' +
+        '<p class="af-video-title">' + esc(res.url) + '</p>' +
+      '</div></div>';
+    }
+    return '';
+  }
+
+  function afTopHTML(res, top) {
+    const t = TECH_MAP[top.id];
+    if (!t) return '';
+    const verified = !!top.verified;
+    const hits = (top.hits || []).filter(Boolean).slice(0, 4);
+    const confCls = verified || top.conf >= 80 ? 'is-perfect' : top.conf >= 60 ? 'is-mid' : 'is-low';
+    const points = (t.steps || []).slice(0, 2).map(s => '<li>' + esc(s) + '</li>').join('');
+    return '<article class="af-top">' +
+      '<div class="af-top-head">' +
+        '<p class="af-kicker">' + (verified ? '🏆 도감 등록 영상 — 100% 일치' : '🎯 가장 유력한 기술') + '</p>' +
+        '<span class="af-conf ' + confCls + '">신뢰도 <b>' + (verified ? '100%' : top.conf + '%') + '</b></span>' +
+      '</div>' +
+      '<h3 class="af-tech-ko">' + esc(t.ko) + '</h3>' +
+      '<p class="af-tech-en">' + esc(t.en) + '</p>' +
+      '<div class="af-pills">' +
+        '<span class="pill cat-' + CAT_CLASS[t.cat] + '">' + CAT_ICON[t.cat] + ' ' + esc(t.cat) + '</span>' +
+        '<span class="pill pill-level lv-' + esc(t.level) + '">' + esc(t.level) + '</span>' +
+        '<span class="pill pill-mode">' + esc(MODE_LABEL[t.mode]) + '</span>' +
+      '</div>' +
+      (hits.length ? '<div class="af-hits"><span class="af-hits-label">매칭 키워드</span>' + hits.map(h => '<span class="af-hit">' + esc(h) + '</span>').join('') + '</div>' : '') +
+      '<p class="af-summary">' + esc(t.summary) + '</p>' +
+      (points ? '<div class="af-points"><b>핵심 포인트</b><ul>' + points + '</ul></div>' : '') +
+      '<button type="button" class="btn btn-primary af-open-btn" data-af-open="' + esc(t.id) + '">도감 상세 열기 →</button>' +
+    '</article>';
+  }
+
+  function counterListHTML(t) {
+    const counters = (t.counters || []).filter(c => c && c !== '—');
+    if (!counters.length) return '<p class="m-counter-empty">방어보다 먼저 자세를 지키는 것이 최선입니다.</p>';
+    return '<div class="m-counters">' + counters.map(c => {
+      if (typeof c === 'string') return '<span class="m-counter-item"><i aria-hidden="true">↳</i>' + esc(c) + '</span>';
+      const label = c.t || c.label || '';
+      if (c.techId && TECH_MAP[c.techId]) {
+        return '<button type="button" class="tchip tchip-counter" data-tech="' + esc(c.techId) + '" title="' + esc(TECH_MAP[c.techId].ko) + ' 상세 보기">' + esc(label) + ' <span>→</span></button>';
+      }
+      return '<span class="m-counter-item"><i aria-hidden="true">↳</i>' + esc(label) + '</span>';
+    }).join('') + '</div>';
+  }
+
+  function afCounterHTML(t) {
+    const ytCounter = ytSearchUrl(t.ko + ' ' + t.en + ' counter defense escape bjj');
+    return '<section class="af-counter-card" aria-label="' + esc(t.ko) + ' 카운터 방어 기술">' +
+      '<div class="af-counter-head"><h4>🛡️ 이 기술의 카운터 · 방어 기술 <span class="af-counter-for">' + esc(t.ko) + '</span></h4></div>' +
+      (t.defenseTip ? '<div class="m-box m-defense-tip"><b>💡 핵심 방어 원칙</b>' + esc(t.defenseTip) + '</div>' : '') +
+      '<p class="af-counter-sub">카운터 · 방어 기술 <small>— 칩을 누르면 해당 기술 상세로 이동</small></p>' +
+      counterListHTML(t) +
+      '<a class="m-search-link af-counter-video" href="' + ytCounter + '" target="_blank" rel="noopener noreferrer">▶ Counter 영상 보기 ↗</a>' +
+    '</section>';
+  }
+
+  function afCandsHTML(res, focusId) {
+    const others = res.scored.filter(s => s.id !== focusId).slice(0, 3);
+    if (!others.length) return '';
+    const cur = res.scored.find(s => s.id === focusId) || res.scored[0];
+    const topScore = Math.max(1, cur ? cur.score : 1);
+    return '<section class="af-cands" aria-label="후보 기술">' +
+      '<h4>🤔 혹시 이 기술인가요? <small>후보 기술 — 누르면 이 기술로 다시 정리</small></h4>' +
+      '<div class="af-cand-list">' +
+        others.map((s, i) => {
+          const c = TECH_MAP[s.id];
+          if (!c) return '';
+          const share = s.verified ? 100 : Math.min(99, Math.max(1, Math.round(100 * s.score / topScore)));
+          const kw = (s.hits || []).slice(0, 2).map(h => '<span class="af-hit af-hit-sm">' + esc(h) + '</span>').join('');
+          return '<button type="button" class="af-cand" data-af-focus="' + esc(c.id) + '">' +
+            '<span class="af-cand-rank">' + (i + 2) + '</span>' +
+            '<span class="af-cand-main"><strong>' + esc(c.ko) + '</strong><small>' + esc(c.en) + ' · ' + (s.verified ? '도감 등록 영상 100%' : '관련도 ' + share + '%') + '</small>' +
+              (kw ? '<span class="af-cand-kws">' + kw + '</span>' : '') +
+            '</span>' +
+            '<span class="af-cand-arrow" aria-hidden="true">→</span>' +
+          '</button>';
+        }).join('') +
+      '</div>' +
+    '</section>';
+  }
+
+  function afEmptyHTML(res) {
+    const tries = ['triangle', 'kimura', '힐훅', '하프 가드', '다스 초크', '오모플라타'];
+    const hasText = !!(res && res.text);
+    return '<div class="af-empty">' +
+      '<p class="af-empty-ic" aria-hidden="true">🤷</p>' +
+      '<p class="af-empty-title">' + (hasText ? '기술을 판별하지 못했어요.' : '분석할 내용이 없어요.') + '</p>' +
+      '<p class="af-empty-sub">' + (hasText
+        ? '영상 제목·캡션에 기술 이름이 없었나 봐요. 캡션·제목 칸에 기술명을 한 줄 넣고 다시 눌러 보세요. 아래 키워드를 눌러 바로 다시 분석할 수도 있어요.'
+        : '캡션·제목 칸에 기술명을 한 줄 넣어 주세요. 예: The spinning triangle') + '</p>' +
+      '<div class="af-try">' + tries.map(k => '<button type="button" class="chip" data-af-try="' + esc(k) + '">' + esc(k) + '</button>').join('') + '</div>' +
+    '</div>';
+  }
+
+  function afRender() {
+    const resEl = $('#afResult');
+    if (!resEl) return;
+    const res = af.res;
+    if (!res) { resEl.innerHTML = ''; return; }
+    const top = res.scored.find(s => s.id === af.focusId) || res.scored[0] || null;
+    const t = top ? TECH_MAP[top.id] : null;
+    let html = '';
+    const vc = afVideoCardHTML(res);
+    if (vc) html += vc;
+    if (res.note) html += '<div class="af-note" role="status">' + esc(res.note) + '</div>';
+    if (t) html += afTopHTML(res, top) + afCounterHTML(t) + afCandsHTML(res, t.id);
+    else html += afEmptyHTML(res);
+    resEl.innerHTML = html;
+  }
+
+  function initAnalyzer() {
+    const panel = $('#panel-find');
+    if (!panel) return;
+    const form = $('#afForm');
+    if (form) form.addEventListener('submit', (e) => { e.preventDefault(); afRun(); });
+    const pasteBtn = $('#afPaste');
+    if (pasteBtn) pasteBtn.addEventListener('click', async () => {
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.readText) throw new Error('no clipboard');
+        const txt = await navigator.clipboard.readText();
+        if (txt && txt.trim()) {
+          $('#afUrl').value = txt.trim();
+          toast('링크를 붙여넣었어요');
+          afRun();
+        } else toast('클립보드가 비어 있어요');
+      } catch (err) {
+        $('#afUrl').focus();
+        toast('붙여넣기 권한이 없어요. 입력창에 직접 붙여넣어 주세요');
+      }
+    });
+    $$('.af-ex', panel).forEach(btn => btn.addEventListener('click', () => {
+      const ex = AF_EXAMPLES[btn.dataset.ex];
+      if (!ex) return;
+      $('#afUrl').value = ex.url;
+      $('#afCaption').value = ex.caption || '';
+      afRun();
+    }));
+    const result = $('#afResult');
+    if (result) result.addEventListener('click', (e) => {
+      const open = e.target.closest('[data-af-open]');
+      if (open) { openTech(open.dataset.afOpen); return; }
+      const chip = e.target.closest('.tchip[data-tech]');
+      if (chip) { openTech(chip.dataset.tech); return; }
+      const focus = e.target.closest('[data-af-focus]');
+      if (focus && af.res) {
+        af.focusId = focus.dataset.afFocus;
+        afRender();
+        const topEl = $('#afResult .af-top');
+        if (topEl) {
+          try { window.scrollTo({ top: topEl.getBoundingClientRect().top + window.scrollY - 128, behavior: 'smooth' }); }
+          catch (err) { /* ignore */ }
+        }
+        return;
+      }
+      const tryK = e.target.closest('[data-af-try]');
+      if (tryK) { $('#afCaption').value = tryK.dataset.afTry; afRun(); }
+    });
+    const clearBtn = $('#afRecentClear');
+    if (clearBtn) clearBtn.addEventListener('click', () => { saveJSON(LS_ANALYZER, []); afRenderRecent(); toast('최근 분석 기록을 지웠어요'); });
+    const recent = $('#afRecent');
+    if (recent) recent.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-af-recent]');
+      if (!b) return;
+      const item = afLoadRecent()[parseInt(b.dataset.afRecent, 10)];
+      if (!item) return;
+      $('#afUrl').value = item.url || '';
+      $('#afCaption').value = item.caption || '';
+      if (item.url || item.caption) afRun();
+    });
+    afRenderRecent();
+  }
+
+  function handleDeepLink() {
+    try {
+      const params = new URLSearchParams(location.search);
+      const tech = params.get('tech');
+      if (tech && TECH_MAP[tech]) {
+        switchTab('dex', { scroll: false });
+        openTech(tech);
+      }
+    } catch (e) { /* ignore */ }
+  }
+
   /* ---------------- Hero meta (v2.4 dynamic counts) ---------------- */
   function renderHeroMeta() {
     const el = $('#heroMeta');
@@ -2191,6 +2743,7 @@
     initFilters();
     initTechGrid();
     initModal();
+    initAnalyzer();
     renderFlow();
     renderPositions();
     initPositions();
@@ -2202,6 +2755,7 @@
     initEvents();
     renderDex();
     refreshChips();
+    handleDeepLink();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
