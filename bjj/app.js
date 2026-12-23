@@ -1780,8 +1780,20 @@
     });
   }
 
+  /* ---------------- Hero meta (v2.4 dynamic counts) ---------------- */
+  function renderHeroMeta() {
+    const el = $('#heroMeta');
+    if (!el) return;
+    const total = TECHS.length;
+    const withVideo = TECHS.filter(t => DATA.videos && DATA.videos[t.id] && DATA.videos[t.id].id).length;
+    const pct = total ? Math.round((withVideo / total) * 100) : 0;
+    const evCount = (DATA.events && Array.isArray(DATA.events.list)) ? DATA.events.list.length : 0;
+    el.innerHTML = '기술 <b>' + total + '</b> · 대회 <b>' + evCount + '</b> · 영상 <b>' + pct + '%</b>';
+  }
+
   /* ---------------- Init ---------------- */
   function init() {
+    renderHeroMeta();
     initTabs();
     initFilters();
     initTechGrid();

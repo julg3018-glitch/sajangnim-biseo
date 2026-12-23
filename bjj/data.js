@@ -1,5 +1,5 @@
 /* =========================================================
-   BJJ 도감 데이터 — 기술 63선 · 용어 · IBJJF 퀴즈 · 스타일 테스트
+   BJJ 도감 데이터 — 기술 88선 · 용어 · IBJJF 퀴즈 · 스타일 테스트
    기준: IBJJF 룰북 v6.1 (2024.6) / 성인부, 2027년 룰 변경 예고 반영
    ※ 일반 정보용. 공식 규정은 주최 기관 최신 룰북을 확인하세요.
    ========================================================= */
@@ -901,7 +901,370 @@ window.BJJ_DATA = {
       danger: '발목 인대 부상 위험 — 빠르게, 그러나 무리한 회전은 금지. 이미 걸렸으면 탭을 고려한다.',
       chain: ['straight-ankle-lock', 'side-control'],
       counters: ['—']
+    },
+
+    /* ---------- v2.4 신규 기술 (25종): 서브미션 9 ---------- */
+    {
+      id: 'buggy-choke', ko: '버기 초크', en: 'Buggy Choke', cat: '서브미션', mode: 'both', level: '블루',
+      summary: '사이드 컨트롤 밑에서 상대 팔과 내 다리를 얽어 목을 조르는 반전 초크. Kade·Tye Ruotolo 형제로 유명해진 현대 기술.',
+      steps: [
+        '상대 사이드 컨트롤에서 몸을 옆으로 돌려(리브·힙 각) 상대 겨드랑이 아래로 내 팔을 깊게 넣는다.',
+        '내 무릎을 상대 목·어깨 쪽으로 접어 넣고, 내 팔꿈치를 무릎 안쪽(오금)에 바짝 붙인다.',
+        '상대 팔(어깨)을 내 무릎과 팔 사이에 끼워 넣고 두 손을 잡아 그립을 만든다.',
+        '상대 머리와 팔이 내 무릎·정강이에 끼어 압박되도록 가슴을 상대 쪽으로 말며 조인다.'
+      ],
+      score: '서브미션 성공 시 즉시 승리. IBJJF에서 화이트벨트부터 허용되는 초크 계열 기술(관절기 아님).',
+      danger: '무리하게 무릎을 비틀면 내 무릎이 다칠 수 있다. 상대가 일어서면 슬램 위험 — 그립을 풀고 자세를 먼저 회복한다.',
+      chain: ['side-control', 'darce-choke', 'ninja-choke'],
+      counters: ['상대가 상체 압박을 강하게 유지', '상대가 일어서며 슬램 시도 → 그립 해제']
+    },
+    {
+      id: 'ninja-choke', ko: '닌자 초크', en: 'Ninja Choke', cat: '서브미션', mode: 'gi', level: '퍼플',
+      summary: '사이드 컨트롤에서 내 도복 깃(라펠)을 상대 팔 위로 넘겨 목을 조르는 기 전용 초크. 상대 얼굴을 가려 준비가 보이지 않는다.',
+      steps: [
+        '사이드 컨트롤에서 크로스페이스로 상대 얼굴·목을 압박하며 시선을 가린다.',
+        '내 도복 아래쪽 라펠을 잡아 빼서 충분한 길이를 확보한다(상대가 손을 쓰면 그 틈을 노림).',
+        '상대 머리 반대편 손으로 라펠을 상대 팔 위쪽(겨드랑이·어깨 위)으로 넘겨 반대 손에 넘긴다.',
+        '상대 엉덩이·벨트를 잡거나 블록하며 몸을 반대쪽으로 돌려 라펠을 당겨 조인다.'
+      ],
+      score: '서브미션 성공 시 즉시 승리.',
+      danger: '라펠이 목을 압박하므로 탭 시 즉시 풀기. 상대가 팔을 넣고 막으면 억지로 비틀지 않는다.',
+      chain: ['side-control', 'brabo-choke', 'north-south-choke'],
+      counters: ['상대가 라펠 잡은 손을 막기', '상대가 팔을 몸에 붙여 진입 차단']
+    },
+    {
+      id: 'brabo-choke', ko: '브라보 초크', en: 'Brabo Choke', cat: '서브미션', mode: 'gi', level: '블루',
+      summary: '사이드 컨트롤에서 상대 라펠을 감아 팔과 목을 함께 조르는 기 전용 초크. 다스 초크의 도복 버전.',
+      steps: [
+        '사이드 컨트롤에서 상대 라펠을 잡아 빼고, 내 겨드랑이·팔로 상대 목 뒤까지 깊게 넘긴다.',
+        '라펠을 반대 손에 넘기고(또는 니온벨리로 올라가) 상대 팔 위로 손을 넣어 그립을 만든다.',
+        '가슴을 상대 어깨·삼두 뒤로 붙이고 상대 팔을 목 쪽으로 밀어 넣는다.',
+        '몸을 옆으로 돌리며 라펠과 팔로 상대 목을 압박한다.'
+      ],
+      score: '서브미션 성공 시 즉시 승리.',
+      danger: '어깨·목 부담이 있다. 상대 팔이 빠지면 그립을 다시 잡고 무리한 비틀기는 피한다.',
+      chain: ['side-control', 'darce-choke', 'baseball-bat-choke'],
+      counters: ['상대가 팔을 빼고 몸을 반대로 돌기', '상대가 라펠 잡은 손을 막기']
+    },
+    {
+      id: 'crucifix-choke', ko: '크루시픽스 초크', en: 'Crucifix Choke', cat: '서브미션', mode: 'both', level: '퍼플',
+      summary: '양팔을 다리로 묶어 움직임을 뺏은 크루시픽스(십자가) 자세에서 한 팔로 목을 조르는 서브미션.',
+      steps: [
+        '터틀·백에서 상대 한쪽 팔을 다리로 감아 고정하고, 다른 다리로 상대 목 뒤를 받친다(십자가 자세).',
+        '상대 팔을 등 뒤로 넘겨 몸통과 다리로 단단히 고정해 반격수를 뺏는다.',
+        '남는 팔(또는 상대 목)로 상대 턱·목 옆을 지나 내 팔뚝을 목 앞으로 깊게 넣는다.',
+        '상대 머리를 내 어깨·팔로 가두고, 팔꿈치를 모아 목을 조인다.'
+      ],
+      score: '서브미션 성공 시 즉시 승리. 크루시픽스 자체는 IBJJF 점수 없음(서브미션 시도 시 어드밴티지 가능).',
+      danger: '목·어깨 비틀기 주의. 상대가 팔을 빼며 굴러가면 놓치지 않게 그립을 유지하고, 초보자끼리는 속도를 조절한다.',
+      chain: ['back-control', 'turtle', 'rear-naked-choke'],
+      counters: ['상대가 팔을 뽑아 굴러 탈출', '상대가 다리를 밟으며 일어서기']
+    },
+    {
+      id: 'reverse-triangle', ko: '리버스 트라이앵글', en: 'Reverse Triangle', cat: '서브미션', mode: 'both', level: '블루',
+      summary: '다리를 반대로 포개어 상대 목을 조르는 역삼각형 초크. 사이드·가드 어디서나 기습적으로 나온다.',
+      steps: [
+        '상대 목 옆에 내 다리 하나를 대고, 반대 다리를 넘겨 상대 목 뒤로 감는다(일반 삼각형의 반대 방향).',
+        '상대 한쪽 어깨·팔을 내 다리 안쪽에 가두고, 내 발목을 오금에 걸어 고정한다.',
+        '상대 머리를 내 엉덩이·옆구리 쪽으로 당기며 무릎을 모아 압박한다.',
+        '상대가 자세를 세우면 엉덩이를 들거나 몸을 돌려 각을 유지한다.'
+      ],
+      score: '서브미션 성공 시 즉시 승리.',
+      danger: '목뼈 부담이 크다. 천천히 조이고 탭 즉시 풀기. 상대가 반대로 돌면 무리하지 않는다.',
+      chain: ['triangle-choke', 'side-control', 'armbar'],
+      counters: ['상대가 일어나 스택하기', '상대가 팔을 빼고 반대쪽으로 돌기']
+    },
+    {
+      id: 'estima-lock', ko: '에스티마 락', en: 'Estima Lock', cat: '서브미션', mode: 'both', level: '퍼플',
+      summary: '상대 발 앞부분을 내 배·겨드랑이로 압박해 발목을 비틀어 꺾는 발 관절기. 오픈 가드·라소 방어를 뚫을 때 유명하다.',
+      steps: [
+        '상대가 가드에서 발을 내 몸(배·가슴)에 대고 밀 때 그 발의 발목 위쪽을 내 팔뚝으로 감싼다(리어네이키드 초크 그립).',
+        '내 팔꿈치를 높이고 상대 발가락이 내 배꼽을 향하게 만든 뒤 상대 발등·앞꿈치를 내 몸통으로 누른다.',
+        '두 손 그립을 잠그고 상대 정강이 위로 체중을 실으며 팔뚝을 들어 올린다.',
+        '상대가 발을 빼려 하면 몸을 회전시켜 압박을 유지한다.'
+      ],
+      score: '서브미션 성공 시 승리. IBJJF에서는 발꺾기·토홀드 계열 하체 관절기로 분류돼 성인 갈색·검정벨트에서만 허용(그 아래 벨트는 금지).',
+      danger: '발목·발등 인대 손상 위험. 속도보다 압박으로 천천히 걸고, 허용 벨트·대회 규정을 반드시 확인한다.',
+      chain: ['reverse-dlr', 'straight-ankle-lock', 'toe-hold'],
+      counters: ['상대가 발을 빼고 앉아 자세 회복', '상대가 다리를 펴서 각을 무너뜨리기']
+    },
+    {
+      id: 'calf-slicer', ko: '캘프 슬라이서', en: 'Calf Slicer', cat: '서브미션', mode: 'both', level: '퍼플',
+      summary: '상대 종아리 뒤에 내 정강이를 끼워 넣고 무릎을 접어 압박하는 압축 관절기. 삼보 유래로 카프 크러셔라고도 한다.',
+      steps: [
+        '상대 다리를 내 다리로 감아(트라이앵글·트럭 등) 무릎이 접힌 상태로 고정한다.',
+        '내 정강이를 상대 무릎 뒤 오금과 종아리 사이에 깊게 끼워 넣는다.',
+        '상대 발가락을 잡아 뒤로 젖히고, 내 다리를 접으며 정강이로 종아리를 압박한다.',
+        '상대가 다리를 펴려 하면 발가락 그립과 다리 고정을 유지한다.'
+      ],
+      score: '서브미션 성공 시 승리. IBJJF에서는 캘프 슬라이서가 성인·마스터 갈색·검정벨트에서만 허용(화이트~퍼플·청소년 금지).',
+      danger: '근육·인대를 압축해 부상이 순식간에 온다. 천천히 걸고 탭 즉시 풀며, 한 팔로만 조종해 상대의 암바 카운터를 조심한다.',
+      chain: ['back-control', 'heel-hook', 'kneebar'],
+      counters: ['상대가 다리를 펴고 발 빼기', '상대가 발목을 잡고 암바 카운터']
+    },
+    {
+      id: 'bicep-slicer', ko: '바이셉 슬라이서', en: 'Bicep Slicer', cat: '서브미션', mode: 'both', level: '퍼플',
+      summary: '상대 팔(이두·전완)에 내 정강이를 끼워 무릎으로 압축하는 관절기. 암바·오모플라타 그립이 막혔을 때의 대안.',
+      steps: [
+        '암바·오모플라타·트라이앵글 등에서 상대 팔을 내 다리 사이에 가둔다.',
+        '내 정강이를 상대 팔꿈치 안쪽(이두)에 대고, 반대 다리를 넘겨 팔을 X자로 교차시킨다.',
+        '상대 손목·팔뚝을 잡아 팔을 내 정강이 쪽으로 당기고, 무릎을 모으며 압박한다.',
+        '상대가 일어서려 하면 엉덩이를 들어 각을 만들고 그립을 유지한다.'
+      ],
+      score: '서브미션 성공 시 승리. IBJJF에서는 성인·마스터 갈색·검정벨트에서만 허용(그 아래 벨트 금지).',
+      danger: '전완·요골 골절 위험이 커서 경기에서 탭이 늦다. 천천히 걸고 즉시 푼다. 화이트벨트는 IBJJF 금지 기술.',
+      chain: ['armbar', 'omoplata', 'triangle-choke'],
+      counters: ['상대가 팔을 펴고 뽑기', '상대가 다리를 짚고 일어서기']
+    },
+    {
+      id: 'baseball-bat-choke', ko: '베이스볼 배트 초크', en: 'Baseball Bat Choke', cat: '서브미션', mode: 'gi', level: '블루',
+      summary: '야구 방망이를 잡은 두 손 모양으로 상대 목깃을 잡고, 몸을 돌리며 조르는 기 전용 초크.',
+      steps: [
+        '사이드 컨트롤·니온벨리에서 한 손은 상대 목 뒤(손바닥 위)로 깊게 넣고, 다른 손은 같은 쪽 목깃을 네 손가락으로 잡는다(야구 방망이 그립).',
+        '양팔꿈치를 서로 모으고, 팔로 상대 목을 교차해 잡는다(X자 잠금).',
+        '상대 엉덩이·다리를 넘지 못하게 상체를 가로질러 누르며, 발을 돌려 몸을 회전한다.',
+        '머리를 바닥에 대고(또는 어깨로 상대 복부를 누르며) 팔로 목깃을 조인다.'
+      ],
+      score: '서브미션 성공 시 즉시 승리.',
+      danger: '목 압박이 강하므로 천천히. 상대가 굴러가면 그립을 풀지 않도록 각을 유지하고 손가락·손목 부상에 주의한다.',
+      chain: ['side-control', 'knee-on-belly', 'cross-collar-choke'],
+      counters: ['상대가 목깃 잡은 손을 떼기', '상대가 몸을 돌려 빠져나가기']
+    },
+
+    /* ---------- v2.4 신규 기술 (25종): 가드 6 ---------- */
+    {
+      id: 'k-guard', ko: 'K가드', en: 'K-Guard', cat: '가드', mode: 'both', level: '퍼플',
+      summary: '무릎을 아래로, 발을 상대 다리 바깥으로 보내 상대 다리를 얽어 스윕·백테이크·레그락으로 가는 현대 가드. Lachlan Giles가 대중화했다.',
+      steps: [
+        '상대가 무릎을 꿇거나 앉은 상태에서 엉덩이를 옆으로 빼고, 한쪽 무릎을 상대 다리 아래에 넣는다(무릎 안쪽·발 바깥).',
+        '상대 겨드랑이·발목·무릎을 잡아 상대 다리가 내 정강이 위에 올라오게 유도한다.',
+        '상대 다리 하나를 내 몸 위로 끌어올려 무릎 위에 올린 뒤, 상대 다리를 내 몸 반대편으로 넘긴다.',
+        '다리를 넘기면 50/50·힐훅·X가드·백테이크 등으로 연결한다.'
+      ],
+      score: 'IBJJF 점수 없음. 여기서 스윕하면 2점. 노기 힐훅은 성인 갈색·검정벨트만 허용.',
+      danger: '상대가 상체로 깔고 들어오면 무릎·다리에 부담이 간다. 스크램블 시 발이 몸 안쪽으로 들어가지 않게 주의.',
+      chain: ['x-guard', 'single-leg-x', 'back-control'],
+      counters: ['상대가 앉아서 체중으로 눌러버리기', '상대가 발을 안쪽으로 옮기기']
+    },
+    {
+      id: 'worm-guard', ko: '웜 가드', en: 'Worm Guard', cat: '가드', mode: 'gi', level: '퍼플',
+      summary: '상대 라펠을 내 다리에 감아(라소) 상대 자세·균형을 무너뜨리는 기 전용 가드. Keenan Cornelius가 유명하게 만들었다.',
+      steps: [
+        '상대의 라펠을 빼서(아래쪽·끝부분) 단단히 잡고, 내 한쪽 다리를 상대 다리 밖으로 뻗는다.',
+        '라펠을 내 다리 뒤·무릎 위를 지나게 감아 반대 손에 넘긴다(라소). 내 발은 상대 엉덩이 밖으로 돌린다.',
+        '몸을 옆으로 세워 상대 무릎 바깥쪽을 내 팔꿈치·정강이로 누르며 상대가 돌지 못하게 한다.',
+        '상대의 체중이 한쪽으로 쏠릴 때 발목을 걸고 밀어 스윕하거나 백테이크로 간다.'
+      ],
+      score: 'IBJJF 점수 없음. 여기서 스윕하면 2점.',
+      danger: '라펠이 느슨하면 바로 패스당한다. 상대가 라펠을 잡아당기면 풀리지 않게 그립을 재조정하고 손가락 피로에 주의한다.',
+      chain: ['de-la-riva', 'lapel-guard', 'spider-guard'],
+      counters: ['상대가 라펠을 한 손으로 눌러 무력화', '상대가 스텝하며 반대쪽으로 패스']
+    },
+    {
+      id: 'z-guard', ko: 'Z가드 (니 쉴드)', en: 'Z-Guard (Knee Shield)', cat: '가드', mode: 'both', level: '블루',
+      summary: '하프 가드에서 위쪽 무릎을 상대 가슴·엉덩이에 대어 방패처럼 쓰는 가드. 상대 무게를 막고 언더훅·스윕으로 연결한다.',
+      steps: [
+        '하프 가드에서 상대 한쪽 다리를 내 다리로 감고, 위쪽 무릎을 상대 가슴·복부에 대어 정강이를 비스듬히 세운다(니 쉴드).',
+        '몸을 옆으로 누워(등이 바닥에 붙지 않게) 상대 어깨·깃을 한 손으로 밀어 자세를 세우지 못하게 한다.',
+        '아래쪽 손으로 상대 발목·바지를 잡아 상대가 뒤로 빠지거나 다리를 빼지 못하게 한다.',
+        '틈이 보이면 무릎을 내리며 언더훅을 잡아 스윕·백테이크로 가거나, 다리를 넘겨 가드를 회복한다.'
+      ],
+      score: 'IBJJF 점수 없음. 여기서 스윕하면 2점.',
+      danger: '무릎이 낮게 내려오면 상대 크로스페이스에 눌린다. 상대가 무릎을 밀고 들어오면 즉시 딥 하프·버터플라이로 전환한다.',
+      chain: ['half-guard', 'deep-half-guard', 'butterfly-guard'],
+      counters: ['상대가 무릎을 꺾어 누르기', '상대가 백스텝·롱스텝으로 우회']
+    },
+    {
+      id: 'lapel-guard', ko: '라펠 가드', en: 'Lapel Guard', cat: '가드', mode: 'gi', level: '퍼플',
+      summary: '상대 도복 라펠을 잡아 다리에 감거나 팔에 걸어 상대 움직임을 묶는 기 전용 가드 계열의 총칭. 웜 가드의 기반이 된다.',
+      steps: [
+        '상대 라펠을 끝부분까지 잡아 빼내 한 손(또는 양손)으로 감아 잡는다.',
+        '잡은 라펠을 내 다리(정강이·무릎) 뒤로 넘기거나 감아 상대 자세를 옆으로 끌어당긴다.',
+        '다른 다리로 상대 허벅지·발목을 막고, 몸을 세워 상대가 라펠을 빼지 못하게 한다.',
+        '상대가 라펠을 풀려 하거나 무게를 실으면 발목을 걸고 밀어 스윕·백테이크·오모플라타로 연결한다.'
+      ],
+      score: 'IBJJF 점수 없음. 스윕 시 2점.',
+      danger: '라펠을 느슨하게 두면 상대가 한 번에 빼고 패스한다. 손이 지치지 않게 팔 전체로 감아 잡는다.',
+      chain: ['worm-guard', 'de-la-riva', 'spider-guard'],
+      counters: ['상대가 라펠을 발로 밟고 빼기', '상대가 무릎으로 라펠을 눌러 압박']
+    },
+    {
+      id: 'octopus-guard', ko: '옥토퍼스 가드', en: 'Octopus Guard', cat: '가드', mode: 'both', level: '퍼플',
+      summary: '하프 가드에서 상체를 상대 등 뒤로 넘겨 문어처럼 감싸며 상대 균형을 무너뜨리는 가드. 크로스페이스를 피해 스윕·백테이크를 노린다.',
+      steps: [
+        '하프 가드에서 상대가 크로스페이스를 걸어올 때, 내 팔을 상대 등 뒤로 넘겨 어깨·겨드랑이를 감싼다.',
+        '몸을 상대 쪽으로 붙이고 엉덩이를 들어(힙 히스트) 상대를 내 위로 넘어오게 한다.',
+        '상대가 손을 짚고 버티면 그 팔을 넘어가 상대 등을 잡는다(백테이크).',
+        '상대가 버티지 못하고 무게가 쏠리면 곧바로 스윕해 상위로 올라간다.'
+      ],
+      score: 'IBJJF 점수 없음. 스윕 시 2점, 백 컨트롤 시 4점.',
+      danger: '상대가 깔고 누르면 갈비뼈·어깨에 부담이 간다. 상대가 크로스페이스를 강하게 걸면 무리하지 말고 일반 하프로 복귀한다.',
+      chain: ['half-guard', 'z-guard', 'back-control'],
+      counters: ['상대가 몸을 낮춰 깔고 눌러버리기', '상대가 백스텝으로 회전']
+    },
+    {
+      id: 'single-leg-x', ko: '싱글 레그 X 가드', en: 'Single Leg X (SLX)', cat: '가드', mode: 'both', level: '블루',
+      summary: '상대 한쪽 다리만 X자로 감아 고정하는 가드. 스탠딩 상대를 무너뜨려 스윕·레그락으로 가는 관문이다.',
+      steps: [
+        '상대 한쪽 발을 내 몸 앞에 두고, 그 다리를 내 다리 사이에 끼운다(한쪽은 허벅지 안, 한쪽은 바깥).',
+        '발 하나를 상대 엉덩이에 대고(뒤꿈치·발바닥), 무릎을 모아 상대 다리를 단단히 조인다. 엉덩이는 바닥에 붙인다.',
+        '상대가 다리를 빼려 하면 몸을 따라 움직이며 그립을 유지한다.',
+        '상대 다리를 높게 들어 올려 균형을 무너뜨린 뒤, 발목을 잡고 스윕하거나 X가드·힐훅으로 전환한다.'
+      ],
+      score: 'IBJJF 점수 없음. 스윕 시 2점. 발이 상대 몸 중앙선을 넘으면(리핑) 반칙이 될 수 있다.',
+      danger: '발을 상대 배·옆구리로 넘겨 꼬지 않는다(리핑 반칙). 무릎·발목 부상 위험에 주의.',
+      chain: ['x-guard', 'k-guard', 'straight-ankle-lock'],
+      counters: ['상대가 발을 빼고 뒤로 서기', '상대가 백스텝으로 발을 정리']
+    },
+
+    /* ---------- v2.4 신규 기술 (25종): 패스 4 ---------- */
+    {
+      id: 'bodylock-pass', ko: '바디락 패스', en: 'Bodylock Pass', cat: '패스', mode: 'both', level: '블루',
+      summary: '상대 허리·등을 양팔로 감아(바디락) 몸을 붙인 채 압박하며 가드를 넘는 패스. 노기에서 특히 강력하다.',
+      steps: [
+        '상대 가드 앞에서 허벅지를 넘어 몸을 붙이고, 양팔로 상대 허리·등을 감는다(손을 맞잡아 그립 잠금).',
+        '머리를 상대 가슴·어깨에 대고 엉덩이를 낮춰 상대 등이 분리되지 않게 한다.',
+        '상대가 밀어내거나 다리 훅으로 밀면 발을 이용해 상대 엉덩이·다리를 옆으로 밀며 라인을 만든다.',
+        '한쪽 무릎을 상대 허벅지 위로 넘기고(스텝 오버) 사이드 컨트롤로 눌러 정착한다.'
+      ],
+      score: 'IBJJF 가드 패스 3점 (사이드·노스사우스 통제 3초).',
+      danger: '머리를 너무 높이면 상대 훅·암바에 노출된다. 상대가 백스텝으로 돌면 그립을 풀고 거리를 둔다.',
+      chain: ['knee-cut-pass', 'over-under-pass', 'side-control'],
+      counters: ['상대가 다리 훅으로 밀기', '상대가 백스텝으로 돌기']
+    },
+    {
+      id: 'headquarters-pass', ko: '헤드쿼터스 패스', en: 'Headquarters Pass', cat: '패스', mode: 'both', level: '블루',
+      summary: '상대 한쪽 다리를 내 무릎 사이에 끼워 고정한 뒤(헤드쿼터스) 니컷·스매시·롱스텝 중 하나를 고르는 패스 출발 자세.',
+      steps: [
+        '서거나 낮게 앉아 상대 다리 하나를 내 다리 사이에 끼우고, 정강이를 상대 허벅지 위에 비스듬히 댄다.',
+        '반대 발로 바닥을 넓게 디뎌 균형을 잡고, 손으로 상대 다른 쪽 무릎·정강이를 눌러 상대 발이 내 몸에 닿지 않게 한다.',
+        '상대 무릎이 안쪽으로 떨어지면 니컷·스매시로, 무릎 방패를 세우면 롱스텝·레그 위브로 우회한다.',
+        '패스가 막히면 헤드쿼터스로 돌아와 다음 패스를 이어 간다.'
+      ],
+      score: 'IBJJF 가드 패스 3점 (통제 3초). 헤드쿼터스 자체는 점수 없음.',
+      danger: '상대 자유로운 발이 내 엉덩이에 닿으면 밀려난다. 상대가 언더훅으로 일어나면 머리를 눌러 막고 백스텝한다.',
+      chain: ['knee-cut-pass', 'long-step-pass', 'leg-drag-pass'],
+      counters: ['상대가 발을 내 엉덩이에 대기', '상대가 언더훅으로 일어서기']
+    },
+    {
+      id: 'j-point-pass', ko: 'J-포인트 캠핑 패스', en: 'J-Point Camping Pass', cat: '패스', mode: 'both', level: '퍼플',
+      summary: '상대 엉덩이 라인(J-포인트)에 내 무게를 얹고 버티게 만들어 다리를 지치게 한 뒤 넘는 패스. Gordon Ryan·John Danaher가 알린 방식.',
+      steps: [
+        '상대 다리·발을 옆으로 쓸어내려 상대 엉덩이 라인에 내 몸이 일직선으로 놓이게 한다.',
+        '한 팔뚝을 상대 엉덩이 위에 대고 팔꿈치를 벌리며, 다른 손은 상대 무릎을 눌러 다리를 내 몸에서 떼어 놓는다.',
+        '머리를 상대 어깨·가슴에 대고 발 앞꿈치로 서서 체중을 상대에게 싣는다(캠핑).',
+        '상대가 버티다 다리가 열리면 무게를 실어 밀어내며 사이드 컨트롤로 넘어간다.'
+      ],
+      score: 'IBJJF 가드 패스 3점 (통제 3초).',
+      danger: '상대가 다리를 들어 올리면 중심을 잃는다. 머리를 높이 들지 말고 상대 훅에 대비해 무게중심을 낮게 유지한다.',
+      chain: ['leg-drag-pass', 'knee-cut-pass', 'side-control'],
+      counters: ['상대가 다리로 밀어내기', '상대가 하프 가드로 감아버리기']
+    },
+    {
+      id: 'backstep-pass', ko: '백스텝 패스', en: 'Backstep Pass', cat: '패스', mode: 'both', level: '블루',
+      summary: '니컷 패스를 시도하다 막히면 상대 다리 앞으로 발을 빼 돌며 반대편으로 넘어가는 패스. 백테이크·암바로도 이어진다.',
+      steps: [
+        '니컷 패스를 시도하는 자세에서 몸을 낮추고 상대 다리(니컷하려던 다리)를 앞으로 밀어 넣는다.',
+        '상대 다리 위로 발을 높이 들어 후방으로 크게 스텝하며 몸을 돌린다(헤드 낮게 유지).',
+        '상대 다리와 어깨를 동시에 눌러 상대가 돌지 못하게 하고, 내 엉덩이를 상대 위에 얹는다.',
+        '상대 다리를 내 다리 사이에 두고 다리를 고정하거나 사이드·마운트로 정착한다.'
+      ],
+      score: 'IBJJF 가드 패스 3점 (통제 3초).',
+      danger: '머리를 들고 돌면 상대가 목을 잡는다. 상대가 백테이크를 노리므로 스텝 직후 상대 다리를 반드시 통제한다.',
+      chain: ['knee-cut-pass', 'leg-drag-pass', 'back-control'],
+      counters: ['상대가 발을 잡고 붙잡기', '상대가 언더훅으로 일어서기']
+    },
+
+    /* ---------- v2.4 신규 기술 (25종): 테이크다운 3 ---------- */
+    {
+      id: 'russian-tie', ko: '러시안 타이 (2-on-1)', en: 'Russian Tie (2-on-1)', cat: '테이크다운', mode: 'both', level: '화이트',
+      summary: '상대 한쪽 팔을 양손(손목·겉팔꿈치)으로 묶어 끌고 다니는 2대1 그립. 테이크다운·백테이크·암바의 출발점.',
+      steps: [
+        '상대의 한쪽 손목을 내 손 하나로 잡고, 다른 손으로 상대 겉팔꿈치·삼두 위를 받쳐 잡는다(2대1 그립).',
+        '상대 팔을 내 몸 옆·아래로 끌어내리며(상대 어깨를 안쪽으로 돌려) 상대 자세를 무너뜨린다.',
+        '상대가 몸을 돌려 팔을 빼려 하면 그 방향으로 끌고 가며 백·사이드로 돌아선다.',
+        '상대 다리가 열리면 그 다리를 잡아 싱글·더블 태클이나 인사이드 트립으로 연결한다.'
+      ],
+      score: 'IBJJF 테이크다운 2점 (상대를 넘어뜨려 상위 통제 시).',
+      danger: '그립을 잡은 팔을 뻗으면 상대가 스냅다운·길로틴을 노린다. 팔꿈치를 몸에 붙이고 머리를 낮게 유지한다.',
+      chain: ['snap-down', 'single-leg', 'arm-drag'],
+      counters: ['상대가 팔을 펴고 빠지기', '상대가 반대로 스냅다운']
+    },
+    {
+      id: 'inside-trip', ko: '인사이드 트립', en: 'Inside Trip', cat: '테이크다운', mode: 'both', level: '블루',
+      summary: '상대 다리 안쪽에 내 다리를 걸어(인사이드 훅) 무릎을 꺾어 넘어뜨리는 테이크다운. 상대 밸런스를 발 안쪽으로 무너뜨린다.',
+      steps: [
+        '상대와 클린치에서 머리·어깨를 맞대고(또는 러시안 타이로) 상대 무게를 한쪽으로 쏠리게 한다.',
+        '상대 발 안쪽에 내 발(또는 정강이)을 대고, 상대 무릎 높이에 내 무릎을 밀어 넣는다.',
+        '상대 무릎을 안쪽으로 꺾으면서 상체로 상대 어깨를 밀어 무게중심을 무너뜨린다.',
+        '상대가 넘어지면 곧바로 가슴으로 눌러 상위를 잡는다(상대 팔 위로 넘지 않게).'
+      ],
+      score: 'IBJJF 테이크다운 2점.',
+      danger: '무릎을 과하게 꺾거나 무릎이 바닥에 부딪히지 않게 한다. 상대가 다리를 빼면 무리하지 말고 재정비한다.',
+      chain: ['russian-tie', 'single-leg', 'side-control'],
+      counters: ['상대가 다리를 빼고 뒤로 빠지기', '상대가 스프롤로 누르기']
+    },
+    {
+      id: 'arm-drag', ko: '암 드래그', en: 'Arm Drag', cat: '테이크다운', mode: 'both', level: '화이트',
+      summary: '상대 팔 하나를 가로로 끌어당겨 등 뒤로 돌아가는 테이크다운 셋업. 스탠딩·가드 어디서나 백테이크로 직결된다.',
+      steps: [
+        '상대 손목·삼두를 잡고 상대 팔을 내 몸 앞 가로 방향으로 강하게 끌어당긴다.',
+        '같은 순간 발을 크게 옆으로 밟아 상대 등 쪽으로 각을 만들며 상대 겨드랑이로 내 팔을 넣는다.',
+        '상대 팔을 내 가슴에 붙여 잡고(언더훅처럼) 상대 등 뒤로 돌아선다.',
+        '상대 허리·등을 잡아 백 컨트롤로 정착하거나, 상대가 버티면 그 다리를 잡아 태클로 연결한다.'
+      ],
+      score: 'IBJJF 테이크다운 2점 또는 백 컨트롤 4점 (포지션 도달 시).',
+      danger: '팔을 낮게 끌면 상대가 다시 빼고 백을 뺏는다. 끌어당긴 뒤 바로 각을 만들어야 한다.',
+      chain: ['back-control', 'russian-tie', 'single-leg'],
+      counters: ['상대가 팔을 펴고 빼기', '상대가 내 팔을 역으로 당기기']
+    },
+
+    /* ---------- v2.4 신규 기술 (25종): 스윕 2 ---------- */
+    {
+      id: 'tripod-sweep', ko: '트라이포드 스윕', en: 'Tripod Sweep', cat: '스윕', mode: 'both', level: '화이트',
+      summary: '오픈 가드에서 상대 엉덩이를 발로 밀고 상대 다리를 걸어 넘어뜨리는 기본 스윕. 상대 발을 들어 올려 버티지 못하게 하는 것이 핵심.',
+      steps: [
+        '상대가 서면 한쪽 발바닥을 상대 엉덩이·허벅지에 대고, 같은 쪽 손으로 상대 발목을 잡는다.',
+        '반대쪽 다리(정강이)를 상대 다른 다리 뒤·무릎 안쪽에 걸어 둔다.',
+        '상대 발목을 잡아 당겨 발을 바닥에서 들어 올리고, 엉덩이에 댄 발로 상대를 밀며 뒤로 넘어뜨린다.',
+        '상대가 넘어지면 일어나 기술 스탠드업(발을 디디고 일어서기)으로 상위를 잡거나 다리를 잡는다.'
+      ],
+      score: 'IBJJF 스윕 2점.',
+      danger: '상대 발목을 잡아 들어 올리지 않으면 상대가 버틴다. 상대가 무게를 앞으로 실으면 밀리지 않게 자세를 유지한다.',
+      chain: ['open-guard', 'de-la-riva', 'x-guard-sweep'],
+      counters: ['상대가 발목을 빼고 뒤로 서기', '상대가 무게를 앞에 실으며 누르기']
+    },
+    {
+      id: 'x-guard-sweep', ko: 'X가드 스윕', en: 'X-Guard Sweep', cat: '스윕', mode: 'both', level: '블루',
+      summary: 'X가드에서 상대 다리를 높이 들어 올려 균형을 무너뜨리고, 기술 스탠드업으로 일어나 상위를 잡는 스윕.',
+      steps: [
+        'X가드 자세에서 상대 다리 하나를 내 몸 위로 밀어 올려(엉덩이·발로) 상대가 한 발로 서게 만든다.',
+        '상대가 중심을 잃고 손을 짚으려 할 때, 잡았던 발목을 잡아당기고 몸을 옆으로 돌린다.',
+        '상대가 넘어지면 발을 상대 무릎·허벅지에 대고 기술 스탠드업으로 일어선다.',
+        '일어난 뒤 상대 다리를 잡고 사이드 컨트롤·마운트로 정착한다.'
+      ],
+      score: 'IBJJF 스윕 2점.',
+      danger: '상대가 무게를 뒤로 빼면 들어 올리기 어렵다. 발로 상대 무릎을 누르며 일어설 때 무릎 부상에 주의한다.',
+      chain: ['x-guard', 'single-leg-x', 'tripod-sweep'],
+      counters: ['상대가 무게를 낮춰 누르기', '상대가 발을 빼고 뒤로 서기']
+    },
+
+    /* ---------- v2.4 신규 기술 (25종): 이스케이프 1 ---------- */
+    {
+      id: 'granby-roll', ko: '그랜비 롤', en: 'Granby Roll', cat: '이스케이프', mode: 'both', level: '블루',
+      summary: '터틀·가드에서 옆 어깨로 구르며(그랜비 롤) 상대 그립을 흘려보내고 가드를 회복하는 이스케이프. 공중제비 대신 어깨 위로 구른다.',
+      steps: [
+        '터틀 자세에서 상대 무게가 등 위쪽으로 쏠릴 때, 상대 쪽 어깨(또는 바깥 어깨)를 바닥에 대고 턱을 가슴에 넣는다.',
+        '손을 상대 팔·다리에서 빼고, 엉덩이를 들어 올려 어깨 위로 옆으로 구른다(머리·목이 아니라 어깨·등 상단으로).',
+        '구르며 상대 팔을 위로 밀어 올려 그립을 풀고, 다리를 상대 앞으로 넘긴다.',
+        '구르기가 끝나면 다리를 상대 허리·허벅지에 걸어 가드를 회복하거나 상대 다리를 잡는다.'
+      ],
+      score: 'IBJJF 점수 없음(포지션 회복). 상대 등을 잡으면 상대에게 백 컨트롤 4점을 내줄 수 있다.',
+      danger: '목으로 굴러가지 않는다 — 반드시 어깨·등 상단. 턱을 가슴에 붙이고 경추 부상에 주의하며, 유연성이 부족하면 천천히 연습한다.',
+      chain: ['turtle', 'open-guard', 'back-escape'],
+      counters: ['상대가 그립을 놓지 않고 따라붙기', '상대가 등 위에 무게를 실어 구르지 못하게']
     }
+
   ],
   glossary: [
     { term: '기 (Gi)', en: 'Gi / Kimono', def: '도복을 입고 하는 주짓수. 소매·깃·바지 그립이 가능해 지체와 초크가 중요하다.' },
@@ -1463,6 +1826,132 @@ window.BJJ_DATA = {
       "id": "R6UYyMKi0oU",
       "title": "Marcelo Garcia: Escaping Straight Ankle Lock",
       "channel": "Marcelo Garcia Jiu-Jitsu"
+    }
+,
+    "buggy-choke": {
+      "id": "0_3YYrWEGoU",
+      "title": "3 Buggy Choke Concepts by Kade and Tye Ruotolo",
+      "channel": "BJJ Fanatics"
+    },
+    "ninja-choke": {
+      "id": "JKgbRibajnk",
+      "title": "How to do The Ninja Choke",
+      "channel": "Knight Jiu-Jitsu"
+    },
+    "brabo-choke": {
+      "id": "CUdhyLuoLtQ",
+      "title": "Brabo Choke From Side Control",
+      "channel": "MMA Leech"
+    },
+    "crucifix-choke": {
+      "id": "7TcoNNl4Z6Q",
+      "title": "How to Do the Crucifix Submission in BJJ and No Gi",
+      "channel": "Stephan Kesting"
+    },
+    "reverse-triangle": {
+      "id": "GSih0-E6u8s",
+      "title": "How to do the Reverse/Inverted Triangle Choke in BJJ, Judo and No Gi Grappling (Gyaku-Sankaku Jime)",
+      "channel": "Stephan Kesting"
+    },
+    "estima-lock": {
+      "id": "1qKbJGP0asY",
+      "title": "How to Do the Estima Lock in BJJ",
+      "channel": "Stephan Kesting"
+    },
+    "calf-slicer": {
+      "id": "FUi_ayjLcHo",
+      "title": "The Calf Slicer & Calf Crusher - Technique Breakdown",
+      "channel": "Sonny Brown"
+    },
+    "bicep-slicer": {
+      "id": "sgX6f-vaUwo",
+      "title": "The biceps slicer in jiu-jitsu, why it’s dangerous, and how to counter it safely",
+      "channel": "Stephan Kesting"
+    },
+    "baseball-bat-choke": {
+      "id": "tc9RVnwKMlk",
+      "title": "Spinning Baseball Bat Choke, From The Top AND Bottom!",
+      "channel": "The Grappling Academy"
+    },
+    "k-guard": {
+      "id": "2b7bqY7iZBs",
+      "title": "How To Do The Perfect BJJ K Guard by Lachlan Giles",
+      "channel": "Bernardo Faria BJJ Fanatics"
+    },
+    "worm-guard": {
+      "id": "lDkJ-N-RpYA",
+      "title": "Effective Worm Guard (Lapel Guard) Transitions by BJJ legend Andre Galvao",
+      "channel": "Atos Jiu-Jitsu HQ | World's Best BJJ Academy - Home Page"
+    },
+    "z-guard": {
+      "id": "vIvmVLAisbs",
+      "title": "How To Do The Perfect Z Guard For Jiu Jitsu No Gi by Felipe Pena",
+      "channel": "Bernardo Faria BJJ Fanatics"
+    },
+    "lapel-guard": {
+      "id": "541H63KeHD4",
+      "title": "Lapel Guard Introductory By Keenan Cornelius",
+      "channel": "Keenan Cornelius"
+    },
+    "octopus-guard": {
+      "id": "PwzqqnWESxw",
+      "title": "Free Craig Jones Technique: The Reach Around AKA Octopus Guard",
+      "channel": "The B-Team"
+    },
+    "single-leg-x": {
+      "id": "Hl174fDTD7Q",
+      "title": "SLX Crash Course Part 1: Make Your Single Leg X Guard Twice As Powerful with Correct Positioning",
+      "channel": "Stephan Kesting"
+    },
+    "bodylock-pass": {
+      "id": "kM7qMtjI27E",
+      "title": "Basic Body Lock Pass - Andre Galvao",
+      "channel": "Atos Jiu-Jitsu HQ | World's Best BJJ Academy - Home Page"
+    },
+    "headquarters-pass": {
+      "id": "1CUJLa6rzSc",
+      "title": "Become a Headhunter, Part 3: Headquarters Position (BJJ Guard Passing)",
+      "channel": "DPS Breakdowns"
+    },
+    "j-point-pass": {
+      "id": "wS_z2UZQ5-c",
+      "title": "TIRE your opponent out with J Point Camping : I Learned this from Gordon Ryan (Coach Placido Santos)",
+      "channel": "Placido Santos"
+    },
+    "backstep-pass": {
+      "id": "H_8qllHVdow",
+      "title": "7 BJJ Back Step Drills And Submissions",
+      "channel": "Chewjitsu"
+    },
+    "russian-tie": {
+      "id": "F-9tV6kU018",
+      "title": "Rob Biernacki: The BJJ 2 on 1 Grip, with Advanced Details",
+      "channel": "Stephan Kesting"
+    },
+    "inside-trip": {
+      "id": "BsspruGjDdI",
+      "title": "Arm Drag Inside Trip Take Down by Andre Galvao",
+      "channel": "BJJ Fanatics"
+    },
+    "arm-drag": {
+      "id": "1sJ4m1ideDA",
+      "title": "Arm Drag Advanced Basics for Submission Grappling and More",
+      "channel": "Knight Jiu-Jitsu"
+    },
+    "tripod-sweep": {
+      "id": "ic7FrpZq6aU",
+      "title": "How to Tripod Sweep Like Gordon Ryan",
+      "channel": "Gordon Ryan"
+    },
+    "x-guard-sweep": {
+      "id": "503YYSO8tM0",
+      "title": "New to X Guard in BJJ? ( Start with this Fundamental Sweep )",
+      "channel": "Chewjitsu"
+    },
+    "granby-roll": {
+      "id": "BKeIzgngC18",
+      "title": "How to roll and escape the turtle position in BJJ/MMA- the Granby roll",
+      "channel": "Ben Egli"
     }
   },
 

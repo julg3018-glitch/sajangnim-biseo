@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>🥋 주짓수 초보자 쉬운 룰 · 기술 도감 · 2027 대회 일정 · 선수 랭킹 · 영상 &amp; 퀴즈 — BJJ 가이드 | 사장님 비서</title>
-  <meta name="description" content="브라질리언 주짓수(BJJ) 초보자 입문 가이드 — 3줄로 끝내는 쉬운 룰, 이럴 때 몇 점? 상황별 점수 카드, 화이트벨트 반칙·부상 주의 TOP 8, 벨트 순서·기 vs 노기 비교, 도장 첫날 체크리스트까지. 기술 도감 63선 + 추천 영상, 포지션 흐름 맵, 2027 주짓수 대회 일정 캘린더·공식 신청 링크, 2026 선수 랭킹, 용어 사전, 스타일 퀴즈 무료." />
+  <meta name="description" content="브라질리언 주짓수(BJJ) 초보자 입문 가이드 — 3줄로 끝내는 쉬운 룰, 이럴 때 몇 점? 상황별 점수 카드, 화이트벨트 반칙·부상 주의 TOP 8, 벨트 순서·기 vs 노기 비교, 도장 첫날 체크리스트까지. 기술 도감 88선 + 추천 영상, 포지션 흐름 맵, 2027 주짓수 대회 일정 캘린더·공식 신청 링크, 2026 선수 랭킹, 용어 사전, 스타일 퀴즈 무료." />
   <meta property="og:title" content="🥋 주짓수 기술·포지션 도감 · 2027 대회 일정 캘린더 · 선수 랭킹" />
-  <meta property="og:description" content="3줄 쉬운 룰 + 이럴 때 몇 점? 상황별 점수 + 반칙 TOP 8 + 첫날 체크리스트 + 기술 도감 63선 + 2027 주짓수 대회 일정 캘린더·공식 신청 바로가기 + 2026 선수 랭킹 + 스타일 테스트." />
+  <meta property="og:description" content="3줄 쉬운 룰 + 이럴 때 몇 점? 상황별 점수 + 반칙 TOP 8 + 첫날 체크리스트 + 기술 도감 88선 + 2027 주짓수 대회 일정 캘린더·공식 신청 바로가기 + 2026 선수 랭킹 + 스타일 테스트." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://julg3018-glitch.github.io/sajangnim-biseo/bjj/" />
   <meta property="og:image" content="https://julg3018-glitch.github.io/sajangnim-biseo/bjj/assets/hero.jpg" />
@@ -15,7 +15,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23FF4D3D'/%3E%3Ctext x='50' y='72' font-size='60' text-anchor='middle'%3E%F0%9F%A5%8B%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="style.css?v=2.3" />
+  <link rel="stylesheet" href="style.css?v=2.4" />
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -58,38 +58,23 @@
 
   <main id="main">
     <!-- ============ HERO ============ -->
-    <section class="hero" id="top">
+    <section class="hero" id="top" aria-labelledby="heroTitle">
+      <div class="hero-bg" aria-hidden="true">
+        <picture>
+          <source srcset="assets/hero.webp" type="image/webp" />
+          <img src="assets/hero.jpg" alt="" width="1344" height="756" />
+        </picture>
+        <span class="hero-scrim"></span>
+      </div>
       <div class="hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-dot"></span>BJJ FIELD GUIDE · 초보자용</p>
-          <h1>주짓수,<br /><span class="hl">한눈에 도감</span>으로<br />배운다.</h1>
-          <p class="hero-sub">가드·패스·스윕·서브미션 <strong>63개 기술</strong>과 기술별 추천 영상, <strong>2026 선수 랭킹</strong>, 포지션 흐름, 내 주짓수 스타일까지 알아보는 초보자용 필드 가이드.</p>
-          <div class="hero-cta">
-            <button class="btn btn-gold btn-lg" type="button" data-goto="ref" data-anchor="beginnerGuide" id="heroBeginnerBtn">초보자 1분 입문 <span aria-hidden="true">→</span></button>
-            <button class="btn btn-primary btn-lg" type="button" data-goto="dex" id="heroDexBtn">기술 도감 열기 <span aria-hidden="true">→</span></button>
-            <button class="btn btn-ghost btn-lg" type="button" data-goto="quiz" id="heroQuizBtn">내 스타일 테스트 🥋</button>
-          </div>
-          <dl class="hero-stats">
-            <div><dt>핵심 기술</dt><dd>63<span>개</span></dd></div>
-            <div><dt>영상 직링크</dt><dd>63<span>개</span></dd></div>
-            <div><dt>선수 랭킹</dt><dd>40<span>명</span></dd></div>
-            <div><dt>필수 용어</dt><dd>37<span>개</span></dd></div>
-          </dl>
+        <p class="hero-eyebrow">BRAZILIAN JIU-JITSU ENCYCLOPEDIA</p>
+        <h1 class="hero-title" id="heroTitle">BJJ 도감</h1>
+        <p class="hero-sub">기술부터 룰·랭킹·대회까지, 한눈에 찾는 주짓수 가이드</p>
+        <div class="hero-cta">
+          <button class="btn btn-primary btn-lg" type="button" data-goto="dex" id="heroDexBtn">기술 보기</button>
+          <button class="btn btn-ghost btn-lg" type="button" data-goto="ref" data-anchor="beginnerGuide" id="heroBeginnerBtn">초보자 1분 입문 <span aria-hidden="true">→</span></button>
         </div>
-        <div class="hero-visual">
-          <figure class="hero-card">
-            <picture>
-              <source srcset="assets/hero.webp" type="image/webp" />
-              <img src="assets/hero.jpg" alt="도복을 입은 두 주짓수 선수가 매트 위에서 가드 스윕을 하는 역동적인 일러스트" width="1344" height="756" />
-            </picture>
-            <figcaption class="hero-tag">
-              <span class="hero-tag-k">오늘의 한 수</span>
-              <span class="hero-tag-v">클로즈드 가드 → 시저 스윕 → 마운트</span>
-            </figcaption>
-          </figure>
-          <div class="hero-chip hero-chip-a" aria-hidden="true"><span>가드 패스</span><b>3점</b></div>
-          <div class="hero-chip hero-chip-b" aria-hidden="true"><span>마운트</span><b>4점</b></div>
-        </div>
+        <p class="hero-meta" id="heroMeta">기술 88 · 대회 23 · 영상 100%</p>
       </div>
     </section>
 
@@ -571,7 +556,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="data.js?v=2.3"></script>
-  <script src="app.js?v=2.3"></script>
+  <script src="data.js?v=2.4"></script>
+  <script src="app.js?v=2.4"></script>
 </body>
 </html>
