@@ -1201,8 +1201,8 @@
       body.appendChild(r2);
     } else if (shopTab === "skill") {
       body.appendChild(el("div", "shop-note", "전투에서 사용하는 문장 스킬입니다. 보유 스킬은 [배율]만큼 한 번에 레벨업(Lv.1~1000)할 수 있고, 레벨마다 피해·회복량이 커집니다."));
-      STORY.shopSkills.forEach((sid) => {
-        const sk = STORY.skills[sid];
+      ["s_edit"].concat(STORY.shopSkills).forEach((sid) => {
+        const sk = STORY.skills[sid]; if (!sk) return;
         const owned = st.skills.includes(sid);
         const tierLocked = sk.tier === 2 && !(st.flags.shop_tier2 || st.sponsor === "mask" || st.flags.mask_deal);
         const cost = priceOf(sk.price);
@@ -2868,7 +2868,7 @@
       bulkMult = v; sfx("click"); rerenderBulkUi();
     });
     // v4.0 — 뽑기 모달 · 이벤트 모달
-    $$("#modal-gacha .gacha-tabs button").forEach((b) => { b.onclick = () => { gachaTab = b.dataset.gachaTab; sfx("click"); renderGacha(false); }; });
+    $$("#modal-gacha .gacha-tabs button").forEach((b) => { b.onclick = () => { if (gachaTab !== b.dataset.gachaTab) gachaLast = null; gachaTab = b.dataset.gachaTab; sfx("click"); renderGacha(false); }; });
     if ($("#gacha-body")) $("#gacha-body").addEventListener("click", onGachaClick);
     if ($("#event-body")) $("#event-body").addEventListener("click", (e) => {
       const c = e.target.closest("[data-event-choice]"); if (c) { sfx("click"); resolveEventChoice(+c.dataset.eventChoice); return; }
