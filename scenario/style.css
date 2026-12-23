@@ -1105,3 +1105,203 @@ body.gm-pass-on .tool-btn.gm-tool { background: linear-gradient(135deg, rgba(255
 .es-ico { flex: none; font-size: 15px; }
 .ending-star b { display: block; font-size: 10.5px; font-weight: 900; color: var(--c); }
 .ending-star p { margin: 2px 0 0; font-size: 12px; line-height: 1.55; color: #ece6ff; }
+
+/* ═══════════════════════════════════════════
+   v4.0 — 랭킹 · 무성좌 · 뽑기 · 일괄 레벨업 · 돌발 이벤트
+   ═══════════════════════════════════════════ */
+
+/* 상단 HUD 이벤트 버튼 · 무성좌 배지 */
+.tool-btn.ev-tool { border-color: rgba(255, 154, 77, 0.55); color: #ffb86b; }
+.stat-chip.rejected { border-color: #e8e4ff !important; color: #e8e4ff !important; background: linear-gradient(135deg, rgba(232, 228, 255, 0.18), rgba(176, 124, 255, 0.1)); }
+
+/* 돌발 이벤트 배너 */
+.event-banner {
+  flex: none; z-index: 19; display: flex; align-items: center; gap: 7px;
+  padding: 6px 10px; border-bottom: 1px solid rgba(255, 154, 77, 0.45);
+  background: linear-gradient(90deg, rgba(255, 154, 77, 0.22), rgba(176, 124, 255, 0.16) 55%, rgba(255, 212, 121, 0.1));
+  animation: hintPulse 2.4s ease-in-out infinite;
+}
+.evb-ico { flex: none; font-size: 17px; }
+.evb-body { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.evb-body b { font-size: 10.5px; font-weight: 900; color: #ffe9bd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.evb-body span { font-size: 8.8px; color: #d9d2f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.evb-timer { flex: none; font-size: 9.5px; font-weight: 900; color: var(--gold); white-space: nowrap; }
+.evb-join {
+  flex: none; height: 28px; padding: 0 9px; border-radius: 8px; border: none; cursor: pointer;
+  background: linear-gradient(135deg, #ffd479, #ff9a4d); color: #1a1024; font-size: 10.5px; font-weight: 900; white-space: nowrap;
+}
+
+/* 공통 배율 선택기 [+1][+10][+100][+1,000] */
+.mult-row { display: flex; gap: 5px; }
+.mult-btn {
+  flex: 1; min-height: 34px; padding: 5px 4px; border-radius: 9px; cursor: pointer; font-family: inherit;
+  border: 1px solid rgba(160, 140, 255, 0.32); background: rgba(255, 255, 255, 0.05); color: #d9d2f0;
+  font-size: 11.5px; font-weight: 800; white-space: nowrap;
+}
+.mult-btn.on { color: #1a1024; border-color: transparent; background: linear-gradient(135deg, #ffd479, #ff9a4d); box-shadow: 0 0 14px -6px var(--gold); }
+.mult-btn:active { transform: scale(0.96); }
+.shop-mult { margin-bottom: 9px; display: flex; flex-direction: column; gap: 5px; }
+.shop-mult-label { font-size: 10.5px; font-weight: 800; color: var(--gold); }
+.shop-mult-label small { font-size: 9px; color: var(--muted); font-weight: 700; margin-left: 4px; }
+.buy-col { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.buy-sub { font-size: 8.5px; font-weight: 800; color: #ffb86b; white-space: nowrap; }
+.lv-tag { font-size: 9.5px; font-weight: 900; color: var(--gold); }
+.shop-row .buy-btn { min-width: 86px; padding: 0 7px; font-size: 11px; }
+.shop-row .sr-desc b { color: #ffe9bd; }
+
+/* 파티 — 히어로 스탯 일괄 강화 카드 */
+.hero-up-card { display: flex; flex-direction: column; gap: 6px; padding: 10px 11px; border-radius: 16px; border: 1px solid rgba(255, 212, 121, 0.4); background: linear-gradient(150deg, rgba(48, 36, 24, 0.85), rgba(18, 14, 36, 0.95)); }
+.hero-up-head { display: flex; align-items: center; justify-content: space-between; }
+.hero-up-head b { font-size: 12.5px; font-weight: 900; color: var(--gold); }
+.hero-up-coin { font-size: 11.5px; font-weight: 900; color: var(--gold); }
+.hero-up-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.hero-up-stats span { font-size: 9.5px; font-weight: 700; color: var(--muted); background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 4px 2px; text-align: center; white-space: nowrap; }
+.hero-up-stats b { color: #fff; }
+.hero-up-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.hero-up-grid button { min-height: 38px; padding: 5px 6px; border-radius: 10px; border: 1px solid rgba(255, 212, 121, 0.4); background: rgba(255, 255, 255, 0.06); color: #f4f0ff; font-size: 11px; font-weight: 800; cursor: pointer; font-family: inherit; }
+.hero-up-grid button small { display: block; font-size: 8.5px; color: var(--muted); font-weight: 700; }
+.hero-up-grid button:disabled { opacity: 0.4; }
+.hero-up-note { margin: 0; font-size: 9px; line-height: 1.45; color: var(--faint); }
+
+/* 기록 탭 5개 서브탭 */
+.rec-tabs.five button { font-size: 9.5px; padding: 8px 2px; }
+.inv-buff { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.2); }
+.inv-buff b { font-size: 11.5px; font-weight: 900; }
+.inv-buff span { font-size: 10px; line-height: 1.45; color: #e4def8; }
+.inv-buff.reject { border-color: #e8e4ff; background: linear-gradient(135deg, rgba(232, 228, 255, 0.14), rgba(176, 124, 255, 0.12)); }
+.inv-buff.reject b { color: #f2efff; }
+.inv-buff.fever { border-color: #ff9a4d; background: rgba(255, 154, 77, 0.14); }
+.inv-buff.fever b { color: #ffd479; }
+.inv-off { font-size: 10px; font-weight: 800; color: var(--faint); padding: 5px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.05); flex: none; }
+.inv-skills { display: flex; flex-wrap: wrap; gap: 5px; }
+.inv-skill { font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 99px; border: 1px solid rgba(160, 140, 255, 0.35); background: rgba(176, 124, 255, 0.12); color: #e6dcff; white-space: nowrap; }
+.inv-skill b { color: var(--gold); }
+
+/* 랭킹 서브뷰 */
+.rank-note { font-size: 10px; line-height: 1.5; color: var(--muted); background: rgba(255, 255, 255, 0.04); border: 1px dashed rgba(160, 140, 255, 0.32); border-radius: 10px; padding: 7px 9px; }
+.rank-note b { color: #ffe9bd; }
+.rank-filters { display: flex; gap: 5px; }
+.rank-filters button { flex: 1; padding: 8px 3px; border-radius: 10px; border: 1px solid rgba(160, 140, 255, 0.22); background: rgba(255, 255, 255, 0.04); color: var(--muted); font-size: 10px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.rank-filters button.on { color: #fff; background: rgba(176, 124, 255, 0.2); border-color: rgba(176, 124, 255, 0.5); }
+.rank-me-card { padding: 10px 11px; border-radius: 16px; border: 1px solid rgba(255, 212, 121, 0.45); background: linear-gradient(150deg, rgba(52, 38, 24, 0.9), rgba(20, 15, 38, 0.95)); display: flex; flex-direction: column; gap: 4px; }
+.rank-me-card.first { border-color: #ffd479; box-shadow: 0 0 26px -10px rgba(255, 212, 121, 0.8); }
+.rmc-top { display: flex; align-items: baseline; gap: 6px; font-size: 11px; font-weight: 900; color: var(--gold); }
+.rmc-rank { margin-left: auto; font-size: 13px; color: #fff; }
+.rmc-nick { font-family: var(--serif); font-size: 20px; font-weight: 900; color: #fff; }
+.rmc-nick.gold { background: linear-gradient(180deg, #fff5db, #ffd479 46%, #ff9a4d); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 10px rgba(255, 200, 100, 0.55)); }
+.rmc-score { font-size: 11.5px; color: #e6defc; }
+.rmc-score b { color: var(--gold); font-size: 14px; }
+.rmc-formula { font-size: 9px; line-height: 1.5; color: var(--muted); }
+.rmc-formula b { color: #fff; }
+.rank-nick-edit { display: flex; gap: 5px; margin-top: 3px; }
+.rank-nick-edit input { flex: 1; min-width: 0; height: 36px; padding: 0 9px; border-radius: 9px; font-size: 12px; font-family: inherit; border: 1px solid rgba(160, 140, 255, 0.36); background: rgba(8, 6, 18, 0.7); color: #fff; -webkit-user-select: text; user-select: text; }
+.rank-nick-edit button { flex: none; height: 36px; padding: 0 10px; border-radius: 9px; border: none; background: linear-gradient(135deg, #ffd479, #ff9a4d); color: #1a1024; font-size: 10.5px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+.rank-list { display: flex; flex-direction: column; gap: 5px; }
+.rank-row { --c: #ffd479; display: flex; align-items: center; gap: 7px; padding: 7px 8px; border-radius: 11px; background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.08); border-left: 3px solid var(--c); }
+.rank-row.me { background: linear-gradient(120deg, rgba(255, 212, 121, 0.14), rgba(176, 124, 255, 0.08)); border-color: rgba(255, 212, 121, 0.45); }
+.rank-row.rank1 { background: linear-gradient(120deg, rgba(255, 212, 121, 0.24), rgba(255, 154, 77, 0.1)); border-color: rgba(255, 212, 121, 0.7); box-shadow: 0 0 18px -10px rgba(255, 212, 121, 0.8); }
+.rk-no { flex: none; width: 22px; text-align: center; font-size: 11px; font-weight: 900; color: var(--muted); }
+.rank-row.rank1 .rk-no { font-size: 15px; }
+.rk-glyph { flex: none; font-size: 16px; width: 20px; text-align: center; }
+.rk-body { flex: 1; min-width: 0; }
+.rk-nick { font-size: 12px; font-weight: 900; color: #f3efff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk-nick.gold { background: linear-gradient(180deg, #fff7e0, #ffd479 45%, #ff9a4d); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 8px rgba(255, 200, 100, 0.6)); }
+.rk-me-tag { font-style: normal; font-size: 8.5px; font-weight: 900; color: #1a1024; background: var(--gold); padding: 1px 5px; border-radius: 99px; margin-left: 3px; vertical-align: 1px; }
+.rk-title { display: block; font-size: 8.8px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk-metric { flex: none; font-size: 10px; font-weight: 900; color: var(--gold); white-space: nowrap; }
+.rank-foot { font-size: 9px; line-height: 1.5; color: var(--faint); padding: 2px 2px 0; }
+
+/* 무성좌 계약서 카드 */
+.sponsor-card.reject { background: linear-gradient(160deg, rgba(232, 228, 255, 0.14), rgba(176, 124, 255, 0.1)); border-style: dashed; }
+.sponsor-card.reject .sp-sign { background: linear-gradient(135deg, #f2efff, #c9c4ff 55%, #b07cff); color: #1a1024; }
+
+/* 뽑기 모달 */
+.gacha-sheet { max-height: 92dvh; }
+.gacha-tabs button { font-size: 11.5px; }
+.gacha-honest { font-size: 10px; line-height: 1.5; color: var(--muted); background: rgba(255, 255, 255, 0.04); border: 1px dashed rgba(160, 140, 255, 0.32); border-radius: 10px; padding: 7px 9px; margin-bottom: 8px; }
+.gacha-honest b { color: #ffe9bd; }
+.gacha-free-banner { font-size: 10.5px; font-weight: 900; color: #1a1024; background: linear-gradient(135deg, #ffd479, #ff9a4d); border-radius: 9px; padding: 6px 9px; margin-bottom: 8px; text-align: center; }
+.gacha-pool-desc { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.gacha-pool-desc b { font-size: 13px; font-weight: 900; color: var(--gold); }
+.gacha-pool-desc span { font-size: 10.5px; line-height: 1.5; color: #d6d0ef; }
+.gacha-pull-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 7px; }
+.gacha-pull { min-height: 46px; padding: 4px 2px; border-radius: 10px; border: 1px solid rgba(255, 212, 121, 0.45); background: rgba(255, 255, 255, 0.06); color: #fff; cursor: pointer; font-family: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.gacha-pull b { font-size: 12px; font-weight: 900; color: var(--gold); }
+.gacha-pull span { font-size: 8.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.gacha-pull.big { border-color: rgba(255, 122, 138, 0.6); background: linear-gradient(160deg, rgba(255, 122, 138, 0.16), rgba(255, 212, 121, 0.1)); }
+.gacha-pull:disabled { opacity: 0.36; cursor: default; }
+.gacha-pull:active:not(:disabled) { transform: scale(0.96); }
+.gacha-pity { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.gacha-pity span { font-size: 9px; font-weight: 700; color: var(--muted); background: rgba(255, 255, 255, 0.045); border-radius: 99px; padding: 3px 8px; white-space: nowrap; }
+.gacha-pity b { color: var(--gold); }
+.gacha-note { font-size: 10px; line-height: 1.5; color: #d6d0ef; background: rgba(99, 216, 206, 0.08); border: 1px solid rgba(99, 216, 206, 0.3); border-radius: 10px; padding: 6px 9px; margin-bottom: 8px; }
+.gacha-result { margin: 4px 0 10px; padding: 9px 10px; border-radius: 14px; border: 1px solid rgba(255, 212, 121, 0.4); background: linear-gradient(150deg, rgba(48, 36, 24, 0.7), rgba(18, 14, 36, 0.9)); animation: fadeUp 0.3s both; }
+.gr-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 11.5px; font-weight: 900; color: var(--gold); margin-bottom: 6px; }
+.gr-best { font-size: 10.5px; }
+.gr-list { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; }
+.gr-item { --gc: #ffd479; display: flex; align-items: center; gap: 7px; padding: 5px 7px; border-radius: 9px; background: rgba(0, 0, 0, 0.28); border-left: 3px solid var(--gc); }
+.gr-ico { flex: none; font-size: 15px; }
+.gr-body { min-width: 0; }
+.gr-body b { display: block; font-size: 11px; font-weight: 800; color: var(--gc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gr-body small { font-size: 9px; color: var(--muted); }
+.gacha-summary .gs-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 11.5px; font-weight: 900; color: var(--gold); }
+.gs-best { font-size: 10.5px; }
+.gs-grades { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.gs-chip { --gc: #ffd479; font-size: 9.5px; font-weight: 900; padding: 2px 7px; border-radius: 99px; color: var(--gc); border: 1px solid var(--gc); background: rgba(0, 0, 0, 0.25); white-space: nowrap; }
+.gs-top-title { font-size: 9px; font-weight: 900; letter-spacing: 0.08em; color: var(--muted); margin: 5px 0 4px; }
+.gs-top { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.gs-item { --gc: #ffd479; display: flex; align-items: center; gap: 5px; padding: 4px 6px; border-radius: 8px; background: rgba(0, 0, 0, 0.28); border-left: 2px solid var(--gc); min-width: 0; }
+.gs-item span { flex: none; font-size: 13px; }
+.gs-item b { display: block; font-size: 9.5px; font-weight: 800; color: var(--gc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gs-item small { font-size: 8px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.gs-foot { font-size: 9.5px; font-weight: 800; color: #ffe9bd; margin-top: 6px; }
+.gs-note { font-size: 8.5px; color: var(--faint); margin-top: 3px; }
+.relic-list { display: flex; flex-direction: column; gap: 5px; }
+.relic-card { --c: #ffd479; display: flex; align-items: center; gap: 7px; padding: 7px 8px; border-radius: 11px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); border-left: 3px solid var(--c); }
+.relic-card.eq { background: linear-gradient(120deg, rgba(255, 212, 121, 0.12), rgba(255, 255, 255, 0.03)); box-shadow: 0 0 16px -12px var(--c); }
+.relic-ico { flex: none; font-size: 18px; }
+.relic-body { flex: 1; min-width: 0; }
+.relic-body b { display: block; font-size: 11px; font-weight: 900; color: #f3efff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.relic-body em { font-style: normal; font-size: 8.5px; font-weight: 900; color: var(--c); border: 1px solid var(--c); border-radius: 99px; padding: 0 4px; margin-left: 3px; }
+.relic-body span { display: block; font-size: 9.5px; color: var(--muted); }
+.relic-eq-btn { flex: none; min-height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--c); background: rgba(255, 255, 255, 0.05); color: #fff; font-size: 10px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.relic-eq-btn.on { background: linear-gradient(135deg, #ffd479, #ff9a4d); color: #1a1024; border-color: transparent; }
+.prob-table { margin-top: 10px; border-radius: 12px; border: 1px solid rgba(160, 140, 255, 0.28); background: rgba(255, 255, 255, 0.03); padding: 7px 9px; }
+.prob-table summary { font-size: 10.5px; font-weight: 900; color: #e6dcff; cursor: pointer; }
+.prob-table table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+.prob-table th { font-size: 9px; color: var(--muted); text-align: left; padding: 3px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); font-weight: 800; }
+.prob-table td { font-size: 10px; font-weight: 800; padding: 4px 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.prob-table td:last-child { color: var(--muted); font-weight: 600; font-size: 9px; }
+.prob-note { margin: 6px 0 0; font-size: 9px; line-height: 1.5; color: var(--muted); }
+
+/* 이벤트 모달 */
+.event-sheet { max-height: 92dvh; }
+.event-head { --ec: #ffd479; display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 14px; border: 1px solid var(--ec); background: linear-gradient(140deg, rgba(48, 34, 24, 0.8), rgba(18, 14, 36, 0.9)); margin-bottom: 8px; }
+.event-big-ico { font-size: 26px; }
+.event-head b { display: block; font-size: 14.5px; font-weight: 900; color: var(--ec); }
+.event-head span { font-size: 10px; font-weight: 800; color: var(--gold); }
+.event-desc { margin: 0 0 9px; font-size: 12.5px; line-height: 1.6; color: #e8e3fb; }
+.event-choices { display: flex; flex-direction: column; gap: 6px; }
+.event-choice .choice-main small { display: block; font-size: 9.5px; color: var(--gold); font-weight: 700; margin-top: 1px; }
+.event-foot { font-size: 9.5px; color: var(--muted); text-align: center; margin-top: 8px; }
+.event-result { display: flex; flex-direction: column; gap: 8px; }
+.event-result.ok .er-head { color: var(--gold); }
+.event-result.fail .er-head { color: #ff9c8a; }
+.er-head { font-size: 12.5px; font-weight: 900; }
+.er-roll { font-size: 10.5px; font-weight: 800; color: #ffe9bd; background: rgba(255, 255, 255, 0.05); border-radius: 9px; padding: 6px 9px; }
+.er-text { margin: 0; font-size: 13px; line-height: 1.65; color: #f8f1de; }
+.er-gains { display: flex; flex-wrap: wrap; gap: 5px; }
+.er-gains span { font-size: 10.5px; font-weight: 800; color: #ffd479; border: 1px solid rgba(255, 212, 121, 0.4); background: rgba(255, 212, 121, 0.1); border-radius: 99px; padding: 3px 8px; }
+
+/* 390px 보정 */
+@media (max-width: 420px) {
+  .bottom-nav button { font-size: 8.8px; padding: 0 1px; }
+  .bottom-nav button i { font-size: 16px; }
+  .hud-tools { gap: 4px; }
+  .tool-btn { min-width: 42px; padding: 2px 4px; }
+  .gacha-pull { min-height: 44px; }
+  .gacha-pull b { font-size: 11px; }
+  .gacha-pull span { font-size: 8px; }
+  .rec-tabs.five button { font-size: 9px; padding: 7px 1px; }
+}
+

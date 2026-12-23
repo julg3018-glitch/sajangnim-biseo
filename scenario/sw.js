@@ -1,5 +1,5 @@
 /* 멸망의 각본: 마지막 독자 — Service Worker (network-first, offline fallback) */
-const CACHE = "last-reader-v3.0.0";
+const CACHE = "last-reader-v4.0.0";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", (e) => {

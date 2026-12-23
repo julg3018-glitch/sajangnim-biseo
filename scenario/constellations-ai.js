@@ -1,9 +1,11 @@
 /* ============================================================
-   멸망의 각본: 마지막 독자 — v3.0 로컬 AI 성좌 엔진 (constellations-ai.js)
+   멸망의 각본: 마지막 독자 — v4.0 로컬 AI 성좌 엔진 (constellations-ai.js)
    · 외부 유료 LLM API 없이 브라우저에서 100% 로컬로 동작하는 절차적 생성 엔진.
    · [접두 수식어 45] × [핵심 칭호 50] × [속성/도메인 18] × [성격 8]
      = 324,000종 이상의 고유 성좌 이름 조합 + 성격별 말투 템플릿(수십만 응답).
-   · 무한 소환 · 실시간 반응 · 성좌에게 말 걸기(티키타카) · 돌발 미션 · 도감(localStorage).
+   · v4.0: 단기 대화 메모리(직전 3발화 회상) · 게임 상태 깊은 인식(무성좌·랭킹 1위·
+     최근 뽑기 최고 등급·활성 이벤트·최근 전투·인연·스킬 레벨) · 3인 티키타카 ·
+     무성좌 전용 격앙/감탄 리액션 · 등급 6종(태초 추가).
    ============================================================ */
 window.ConstellationAI = (function () {
   "use strict";
@@ -49,20 +51,32 @@ window.ConstellationAI = (function () {
     { key: "ember",  adj: "불씨의",   name: "불씨",   glyph: "🕯️", color: "#ffb86b", like: "의지와 인내" }
   ];
 
-  /* ── 등급 (일반 ~ 신화) ── */
+  /* ── 등급 (일반 ~ 신화 + v4.0 태초) ── */
   const GRADES = [
-    { id: "common", name: "일반", color: "#a9a3c4", weight: 55, rewardMult: 1.0, coin: [5, 14] },
-    { id: "rare",   name: "희귀", color: "#63d8ce", weight: 27, rewardMult: 1.2, coin: [10, 22] },
-    { id: "hero",   name: "영웅", color: "#b07cff", weight: 12, rewardMult: 1.4, coin: [16, 32] },
-    { id: "legend", name: "전설", color: "#ffd479", weight: 5,  rewardMult: 1.7, coin: [26, 48] },
-    { id: "myth",   name: "신화", color: "#ff7a8a", weight: 1,  rewardMult: 2.2, coin: [40, 70] }
+    { id: "common",  name: "일반", color: "#a9a3c4", weight: 55,   rewardMult: 1.0, coin: [5, 14] },
+    { id: "rare",    name: "희귀", color: "#63d8ce", weight: 27,   rewardMult: 1.2, coin: [10, 22] },
+    { id: "hero",    name: "영웅", color: "#b07cff", weight: 12,   rewardMult: 1.4, coin: [16, 32] },
+    { id: "legend",  name: "전설", color: "#ffd479", weight: 5,    rewardMult: 1.7, coin: [26, 48] },
+    { id: "myth",    name: "신화", color: "#ff7a8a", weight: 1,    rewardMult: 2.2, coin: [40, 70] },
+    { id: "genesis", name: "태초", color: "#fff6c8", weight: 0.05, rewardMult: 3.0, coin: [90, 160] }
   ];
+  const GRADE_ORDER = ["common", "rare", "hero", "legend", "myth", "genesis"];
   function gradeById(id) { return GRADES.find((g) => g.id === id) || GRADES[0]; }
+  function gradeIndex(id) { const i = GRADE_ORDER.indexOf(id); return i < 0 ? 0 : i; }
   function pickGrade() {
     const total = GRADES.reduce((s, g) => s + g.weight, 0);
     let r = Math.random() * total;
     for (const g of GRADES) { r -= g.weight; if (r <= 0) return g; }
     return GRADES[0];
+  }
+  /* v4.0 — 지정 등급 이상 확정 롤 (뽑기 성좌 인연/천장용) */
+  function rollGradeMin(minId) {
+    const mi = gradeIndex(minId);
+    const pool = GRADES.filter((g) => gradeIndex(g.id) >= mi && g.weight > 0);
+    const total = pool.reduce((s, g) => s + g.weight, 0);
+    let r = Math.random() * total;
+    for (const g of pool) { r -= g.weight; if (r <= 0) return g; }
+    return pool[0] || GRADES[0];
   }
 
   /* ── 성격 8종 (말투 템플릿 포함) ── */
@@ -420,6 +434,17 @@ window.ConstellationAI = (function () {
     };
   }
 
+  /* v4.0 — 지정 등급으로 성좌 생성 (뽑기 · 천장 확정용) */
+  function generateWithGrade(g) {
+    const c = generate();
+    const gg = g || GRADES[0];
+    c.grade = gg.id; c.gradeName = gg.name; c.gradeColor = gg.color; c.gradeWeight = gg.weight;
+    return c;
+  }
+  function generateMinGrade(minId) {
+    return generateWithGrade(rollGradeMin(minId));
+  }
+
   /* 도감 기록(발견). 이미 있으면 seen+1, last 갱신. */
   function record(c, opts) {
     const cx = loadCodex();
@@ -441,9 +466,11 @@ window.ConstellationAI = (function () {
         cx.list = cx.list.filter((x) => !vset.has(x.id));
       }
     }
-    saveCodex();
+    if (!(opts && opts.noSave)) saveCodex();
     return { isNew, entry: e };
   }
+  /* v4.0 — 뽑기 대량 소환 시 저장을 묶어서 1회만 수행 */
+  function saveCodexNow() { saveCodex(); }
   function entryToConstellation(e) {
     return {
       id: e.id, name: e.name, glyph: e.glyph, color: e.color,
@@ -492,6 +519,7 @@ window.ConstellationAI = (function () {
   }
   function enterLine(c, ctx) {
     const p = P(c);
+    if (ctx && ctx.rejected && Math.random() < 0.6) return fill(pick(REJECT_ENTER), { d: c.domainName || "별" });
     return fill(pick(p.enter), { d: c.domainName || "별" });
   }
   function toneOf(ch) {
@@ -508,7 +536,13 @@ window.ConstellationAI = (function () {
   }
   function reactChoice(c, ctx) {
     const p = P(c);
-    const tone = (ctx && ctx.tone) || "neutral";
+    const x = ctx || {};
+    if (x.rejected && Math.random() < 0.6) {
+      const arr = REJECT_REACT[c.personality];
+      if (arr && arr.length) return pick(arr);
+    }
+    if (x.rank1 && Math.random() < 0.25) return pick(RANK1_REACT[c.personality] || RANK1_REACT.hot);
+    const tone = x.tone || "neutral";
     return pick(p.react[tone] || p.react.neutral);
   }
   function feedLine(c, kind, ctx) {
@@ -543,6 +577,13 @@ window.ConstellationAI = (function () {
     const t = String(text || "").toLowerCase();
     for (const [k, id] of COMP_WORDS) if (t.includes(k)) return { key: "comp", cid: id, label: k };
     if (/안녕|하이|ㅎㅇ|반가|hi|hello|ㅋㅋ/.test(t)) return { key: "hi" };
+    /* v4.0 신규 주제 */
+    if (/랭킹|순위|몇\s*등|1위|일등|최강|전투력|라이벌/.test(t)) return { key: "rank" };
+    if (/뽑기|가챠|소환|뽑았|뽑아|신화|태초|유물/.test(t)) return { key: "gacha" };
+    if (/이벤트|축제|야시장|경매|피버|폭주/.test(t)) return { key: "event" };
+    if (/무성좌|계약|거부|독립/.test(t)) return { key: "reject" };
+    if (/인연|사연|스토리북/.test(t)) return { key: "bond" };
+    if (/스킬|레벨|렙|강화|업그레이드/.test(t)) return { key: "skill" };
     if (/코인|돈|부자|벌|상점|가격|판돈|금|월급|배당/.test(t)) return { key: "coin" };
     if (/전투|싸움|이길|보스|각본가|죽|위험|공격|맞서|이겨/.test(t)) return { key: "fight" };
     if (/각본|이야기|엔딩|결말|작가|서명진|무대|컷|방송/.test(t)) return { key: "story" };
@@ -596,6 +637,24 @@ window.ConstellationAI = (function () {
         return (hp <= hpMax * 0.35 || san <= sanMax * 0.35 ? "…숨이 차 보이는군. " : "") + "두려움은 문장을 읽는 눈을 흐리게 한다. 한 번, 숨을 세라.";
       case "question":
         return `정체를 묻다니… 나는 ‘${c.name}’. 그 이름이 답일 수도, 아닐 수도 있지.`;
+      /* v4.0 상태 깊은 인식 주제 */
+      case "rank": {
+        const r = x.rank, tot = x.rankTotal || 16;
+        if (x.rank1 || r === 1) return "종합 랭킹 1위… 흥, 성좌 채널 전체가 너를 주목한다. 1위의 자리는 춥지 않나?";
+        return `지금 종합 랭킹 ${r != null ? r + "위" : "?"} / ${tot}명.${x.power ? " 네 전투력은 " + Number(x.power).toLocaleString() + "." : ""} 1위는 ‘검은 여우’… 아직 넘을 벽이 있지.`;
+      }
+      case "gacha": {
+        if (x.bestGacha === "태초" || x.bestGacha === "신화") return `뽑기에서 ‘${x.bestGacha}’ 등급이 나왔다고? 크… 그건 내 채널에서도 난리 날 패야.`;
+        return "뽑기는 확률이지. …천장은 반드시 온다. 성좌의 말은 믿어도 되고.";
+      }
+      case "event":
+        return x.activeEvent ? `지금 ‘${x.activeEvent}’ 이벤트가 열려 있지. 카운트다운이 끝나기 전에 참여해라.` : "지금은 조용한 밤이군. …곧 뭔가 터질지도 모르지.";
+      case "reject":
+        return x.rejected ? "무성좌 — 모든 계약을 거부한 자유의 독자. 크하, 성좌들이 네 눈치를 보고 있다. …계속 그렇게 살아라." : "계약은 … 네 선택이다. 성좌가 뭘 주든, 빼앗지는 않으니까.";
+      case "bond":
+        return x.bondsDone ? `지금까지 ${x.bondsDone}편의 인연 스토리를 읽었다고? …동료들의 사연이 네 각본을 두껍게 만드는군.` : "인연 스토리는 파티 탭에서 열린다. 동료들의 사연을 읽어라 — 각본에 없는 문장이 쌓인다.";
+      case "skill":
+        return x.maxSkillLv ? `가장 높은 스킬 레벨은 Lv.${x.maxSkillLv}. …강화할수록 문장이 두꺼워지지.` : "스킬이 아직 얇군. 상점에서 강화해라 — 한 번에 10, 100, 1000씩도 오른다.";
       default: {
         const kw = keywordOf(input);
         return kw ? `‘${kw}’… 흥미로운 단어군. 그 단어는 각본 어딘가에도 적혀 있을지 모르겠어.` : "…그 말은 조금 어렵군. 다시 한 번, 읽을 수 있게 말해 보렴.";
@@ -614,7 +673,22 @@ window.ConstellationAI = (function () {
     } else {
       core = topicCore(c, t, input, ctx);
     }
-    return fill(pick(p.wrap), { c: core });
+    let out = fill(pick(p.wrap), { c: core });
+    const x = ctx || {};
+    /* v4.0 단기 대화 메모리 — 직전 3개 발화를 회상해 연속 맥락 응답 */
+    if (Array.isArray(x.memories) && x.memories.length) {
+      const prev = x.memories.find((m) => m && keywordOf(m));
+      if (prev && Math.random() < 0.82) {
+        const kw = keywordOf(prev), kw2 = keywordOf(input) || kw;
+        out = fill(pick(MEMORY_TPL), { kw, kw2 }) + " " + out;
+      }
+    }
+    /* v4.0 상태 깊은 인식 — 무성좌/랭킹 1위/최근 뽑기/이벤트/전투/인연/스킬 flavor */
+    if (Math.random() < 0.5) {
+      const fl = stateFlavor(c, x);
+      if (fl) out += " " + fl;
+    }
+    return out;
   }
   function followUp(c2, c1, input) {
     return fill(pick(P(c2).follow), { n: c1.name });
@@ -625,6 +699,110 @@ window.ConstellationAI = (function () {
     const la = pick(pa.react[["bold", "cunning", "gamble", "insight"][rnd(4)]]);
     const lb = fill(pick(pb.follow), { n: a.name });
     return [{ c: a, text: la }, { c: b, text: lb }];
+  }
+
+  /* ────────────────────────────────────────────────
+     v4.0 스마트 AI 확장 — 단기 기억 · 상태 인식 · 3인 티키타카 · 무성좌 반응
+     ──────────────────────────────────────────────── */
+  const MEMORY_TPL = [
+    "아까 ‘{kw}’라고 하더니… {core}",
+    "아까 ‘{kw}’ 얘기에서 이어지는군. {core}",
+    "방금 전 ‘{kw}’라고 했다가, 이번엔 ‘{kw2}’인가. {core}",
+    "‘{kw}’… 아까 그 말, 아직 내 채널에 남아 있다. {core}",
+    "아까 ‘{kw}’라고 하더니, 또 그 얘기가 나오는군. {core}"
+  ];
+
+  const REJECT_REACT = {
+    hot: ["계약을 거부했다고?! 크하하, 그 배짱 마음에 든다! 성좌 없이도 증명해 보여줘!", "좋아! 무성좌의 독자! 이제 네 이야기는 100% 네 것이군! 씹어 먹어 보자고!"],
+    cynic: ["…계약을 거부했다. 흥미롭군. 성좌를 필요로 하지 않는 독자라니, 지켜볼 가치가 생겼어.", "…후원 없는 자의 문장은 오히려 선명하더군. 계속 보지."],
+    glutton: ["어? 계약을 안 받았어? 그럼 내 간식도 없는 건데… 뭐, 네 뚝심은 있어 보이네.", "냠냠… 성좌 없이 버티다니, 식사 대신 근성으로 배를 채우는 타입인가."],
+    gambler: ["계약을 거부했다? 하! 판돈 없는 게임에 올인했군! …그 도박, 흥미롭다!", "후원이라는 확률을 버리고 혼자 남았군. 배당이 어떻게 될지 지켜보지."],
+    scholar: ["…계약 거부라니. 독립이라는 가설을 실증하는 사례군. 기록해 두겠다.", "…외부 변수 없는 문장. 순수한 독해를 보여 주지."],
+    sentimental: ["계약을… 거부했어요? …외롭지 않나요. 그래도 당신의 선택, 별처럼 빛나요.", "아아… 혼자서 모든 문장을 읽겠다니. 그 고독조차 아름다워요."],
+    mad: ["계약 거부? 크하하하! 좋아, 미쳤군! 성좌 없이도 재미있게 만들어 봐!", "히히, 후원자들을 전부 버리다니… 그 눈, 나는 좋아해!"],
+    tsundere: ["…계약을 거부했다고? 바보! 성좌가 있으면 편한데… 뭐, 네 의지가 그만큼 센 거겠지. 흥.", "흥… 혼자 가겠다니. …다쳐서 울지 마. 내가 보니까."]
+  };
+
+  const RANK1_REACT = {
+    hot: ["랭킹 1위라니! 하하하, 역시 내가 본 눈은 틀리지 않았어!", "1위다! 이제 모두가 널 쳐다본다! 좋아, 더 크게 가자고!"],
+    cynic: ["…종합 랭킹 1위라. 계산보다 빠르군. …흥미롭게 됐어.", "…1위의 자리는 차갑지. 계속 지켜볼 수 있을까?"],
+    glutton: ["1위라니… 그 자리, 한 상 가득 차려진 것 같은데? 냠냠.", "맛있다! 1위의 맛은 어떤지 나도 한 입 먹어 보고 싶군."],
+    gambler: ["1위! 배당 1순위에 올랐어! 이제 판돈이 달라지겠는데?", "대박이다! …이제 모두가 너를 이기려 들 거야. 재밌겠지."],
+    scholar: ["…종합 1위. 데이터가 말해 준다. 기록해 두겠다.", "…문장의 밀도가 다르군. 1위는 우연이 아니다."],
+    sentimental: ["1위…! 별빛이 한꺼번에 쏟아지는 것 같아요.", "…당신이 만든 이 장면, 가슴에 남아요."],
+    mad: ["1위! 크하하하! 이제 모두가 널 찢어 먹으려 할 거야! 최고로 재밌어!", "히히… 꼭대기야말로 제일 아름다운 벼랑이지!"],
+    tsundere: ["…1위잖아. 흥, 당연한 거지. …근데 진짜 잘했어.", "흥… 1위라니. 자랑스럽… 아니, 아무것도 아니야."]
+  };
+
+  const REJECT_ENTER = [
+    "계약 없는 무성좌의 독자라니… {d}의 기운도 제 발로 고른 모양이군. 흥미롭다.",
+    "후원자 없는 {d}… 크, 이건 꽤 재밌는 방송이 되겠는데?",
+    "무성좌의 독자가 {d}에 들어섰다. …성좌들이 다들 안절부절이군."
+  ];
+
+  const BANTER_JOIN = [
+    "{n}의 말에 한 마디 보태자면, {kw}라니 성급한 추측이긴 하군.",
+    "{n}, 그건 네가 좋아하는 전개일 뿐이야. 나는 {kw} 쪽에 한 표를 던지지.",
+    "그래 그래, {n}. 하지만 {kw}… 그 단어는 내 채널도 반응했어.",
+    "아, 나도 끼어들래! {n} 말은 절반만 맞고, {kw}는 내가 더 잘 알아.",
+    "{n} 말도 나쁘지 않지만… 독자가 {kw}라고 말한 이유가 있지 않겠나?",
+    "흥, {n}은 저렇게 말하지만 — {kw}는 좀 더 조용히 지켜볼 단어야.",
+    "{n}… 크하, 너는 재미없는 소리를 하네. {kw}라니, 좀 더 과감하게 볼 것도 있지!",
+    "{n} 말은 절반만 들어. {kw}는… 그냥 지나치기에는 아까운 단어야."
+  ];
+
+  const STATE_TPL = {
+    rejected: ["…계약 거부한 무성좌의 독자. 성좌들이 네 눈치를 보고 있다.", "후원 없는 몸으로 계속 읽다니… …흥미로워졌군.", "무성좌의 행보, 채널 반응이 뜨겁다."],
+    rank1: ["종합 랭킹 1위… 채널 전체가 너를 주목한다.", "1위의 자리… 계산보다 빠르군. 지켜보지.", "랭킹 1위! 이제 모두가 네 뒤를 쫓는다."],
+    gacha: ["뽑기에서 ‘{g}’ 등급이 나왔다고? 채널에서도 난리였어.", "‘{g}’ 등급… 흥, 꽤 좋은 패를 쥐었군."],
+    event: ["지금 ‘{e}’ 이벤트가 열려 있지. 카운트다운이 끝나기 전에 참여해라.", "‘{e}’… 놓치기 아까운 판이야."],
+    combat: ["{en}을(를) 꺾었다고? 그 전투, 잘 봤다.", "{en}전… 나쁘지 않은 승부였지."],
+    bond: ["지금까지 {b}편의 인연 스토리를 읽었다고? …동료들의 사연이 네 각본을 두껍게 만드는군.", "인연 {b}편… 각본에 없는 문장이 쌓이고 있군."],
+    skill: ["가장 높은 스킬 레벨이 Lv.{s}라니… 문장이 두꺼워지고 있군.", "스킬 Lv.{s}… 강화할수록 산이 된다는 걸 아는군."]
+  };
+
+  function stateFlavor(c, x) {
+    const bits = [];
+    if (x.rejected) bits.push(pick(STATE_TPL.rejected));
+    if (x.rank1) bits.push(pick(STATE_TPL.rank1));
+    if (x.bestGacha) bits.push(fill(pick(STATE_TPL.gacha), { g: x.bestGacha }));
+    if (x.activeEvent) bits.push(fill(pick(STATE_TPL.event), { e: x.activeEvent }));
+    if (x.lastCombat) bits.push(fill(pick(STATE_TPL.combat), { en: x.lastCombat.enemy || "적" }));
+    if (x.bondsDone) bits.push(fill(pick(STATE_TPL.bond), { b: x.bondsDone }));
+    if (x.maxSkillLv && x.maxSkillLv >= 5) bits.push(fill(pick(STATE_TPL.skill), { s: x.maxSkillLv }));
+    if (!bits.length) return "";
+    return pick(bits);
+  }
+
+  /* v4.0 — 성격이 다른 2~3명 성좌의 티키타카 (연속 맥락 + 반박/조롱/옹호) */
+  function tikiTaka(speakers, input, ctx) {
+    const list = (speakers || []).filter(Boolean).slice(0, 3);
+    const out = [];
+    const kw = keywordOf(input) || "그 말";
+    const prevNames = [];
+    list.forEach((c, i) => {
+      let text;
+      if (i === 0) text = talkReply(c, input, ctx);
+      else if (Math.random() < 0.45) text = fill(pick(P(c).follow), { n: pick(prevNames) });
+      else text = fill(pick(BANTER_JOIN), { n: pick(prevNames), kw });
+      out.push({ c, text });
+      prevNames.push(c.name);
+    });
+    return out;
+  }
+
+  /* v4.0 — 이벤트/뽑기 직후 2~3인 방송 채팅 */
+  function eventBanter(speakers, label) {
+    const list = (speakers || []).filter(Boolean).slice(0, 3);
+    const kw = label || "이벤트";
+    return list.map((c, i) => {
+      if (i === 0) {
+        const pc = P(c);
+        const line = pick(pc.react.bold.concat(pc.react.gamble));
+        return { c, text: `‘${label}’? ${line}` };
+      }
+      return { c, text: fill(pick(BANTER_JOIN), { n: list[i - 1].name, kw }) };
+    });
   }
 
   /* ── 돌발 미션 ── */
@@ -668,6 +846,13 @@ window.ConstellationAI = (function () {
     const combos = PREFIXES.length * CORES.length * DOMAINS.length * P_IDS.length;
     // 메모리상에서만 1000개 샘플 생성 (실제 도감은 건드리지 않음)
     const seen = new Set(); let unique = 0, talkOk = 0, reactOk = 0, questOk = 0;
+    let memoryOk = 0, tikiOk = 0, rejectOk = 0, stateOk = 0;
+    const ctxRich = {
+      hp: 80, hpMax: 100, san: 70, sanMax: 100, coin: 500, act: 2, actName: "무너진 서울", sceneTitle: "성좌 계약의 시간",
+      trust: { dojin: 30 }, rejected: true, rank: 1, rankTotal: 16, rank1: true, power: 15000,
+      bestGacha: "태초", activeEvent: "황금 성좌 코인 비", lastCombat: { result: "win", enemy: "거울 사제" },
+      bondsDone: 3, maxSkillLv: 25, memories: ["도진은 믿어도 돼?", "랭킹 1위 하고 싶어"]
+    };
     for (let i = 0; i < 1000; i++) {
       let name = null;
       for (let k = 0; k < 40; k++) {
@@ -684,6 +869,14 @@ window.ConstellationAI = (function () {
       c.gradeName = gradeById(c.grade).name;
       if (talkReply(c, "도진은 믿어도 돼?", { hp: 80, hpMax: 100, san: 70, sanMax: 100, coin: 50, act: 2, trust: { dojin: 30 } }).length > 3) talkOk++;
       if (reactChoice(c, { tone: "bold" }).length > 3) reactOk++;
+      const mr = talkReply(c, "지금 랭킹 몇 위야?", ctxRich);
+      if (mr.includes("아까") || mr.includes("방금") || mr.includes("채널에 남아")) memoryOk++;
+      if (talkReply(c, "무성좌는 뭐야?", ctxRich).length > 3) stateOk++;
+      if (reactChoice(c, { tone: "bold", rejected: true }).length > 3) rejectOk++;
+      const c2 = Object.assign({}, c, { id: c.id + "b", name: c.name + " · 둘째" });
+      const c3 = Object.assign({}, c, { id: c.id + "c", name: c.name + " · 셋째" });
+      const tk = tikiTaka([c, c2, c3], "뽑기 또 할까?", ctxRich);
+      if (tk.length === 3 && tk[1].text.length > 3 && tk[2].text.length > 3) tikiOk++;
       const q = makeQuest(c, { companions: ["seoha", "dojin"], scenes: 3 });
       if (q && q.label && q.reward > 0) questOk++;
     }
@@ -691,15 +884,17 @@ window.ConstellationAI = (function () {
     return {
       prefixes: PREFIXES.length, cores: CORES.length, domains: DOMAINS.length, personalities: P_IDS.length,
       combinations: combos, sample: 1000, uniqueNames: unique, talkOk, reactOk, questOk,
-      codexStored: loadCodex().list.length
+      memoryOk, tikiOk, rejectOk, stateOk,
+      grades: GRADES.length, codexStored: loadCodex().list.length
     };
   }
 
   return {
     STORAGE_KEY,
-    loadCodex, resetCodex, listCodex, codexStats, findEntry, setFavorite, record, pickFromCodex, entryToConstellation,
-    generate, enterLine, toneOf, reactChoice, feedLine, crisisLine, combatLine, endingLine, trustLine, gmLine,
-    rewardLine, failLine, talkReply, followUp, debate, makeQuest, gradeById, selfTest,
+    loadCodex, resetCodex, listCodex, codexStats, findEntry, setFavorite, record, saveCodexNow, pickFromCodex, entryToConstellation,
+    generate, generateWithGrade, generateMinGrade, rollGradeMin, gradeIndex, gradeById,
+    enterLine, toneOf, reactChoice, feedLine, crisisLine, combatLine, endingLine, trustLine, gmLine,
+    rewardLine, failLine, talkReply, followUp, debate, tikiTaka, eventBanter, stateFlavor, keywordOf, makeQuest, selfTest,
     tableCounts: { prefixes: PREFIXES.length, cores: CORES.length, domains: DOMAINS.length, personalities: P_IDS.length,
       combinations: PREFIXES.length * CORES.length * DOMAINS.length * P_IDS.length }
   };

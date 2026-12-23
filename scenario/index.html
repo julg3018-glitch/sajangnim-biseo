@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
   <title>멸망의 각본: 마지막 독자 — 선택형 인터랙티브 RPG</title>
-  <meta name="description" content="서울이 하나의 무대로 바뀐 밤. 무한 AI 성좌가 실시간으로 난입하고, 7인의 인연 스토리와 대폭 확장된 선택지로 5막 · 51개 장면 · 7개의 엔딩을 향해 나아가는 오리지널 선택형 인터랙티브 RPG." />
+  <meta name="description" content="서울이 하나의 무대로 바뀐 밤. 랭킹·무성좌 계약 거부·뽑기(1/10/30/100/300회)·+1/+10/+100/+1,000 일괄 레벨업·돌발 이벤트와 진화한 AI 성좌 엔진이 함께하는 오리지널 선택형 인터랙티브 RPG." />
   <meta name="theme-color" content="#07060F" />
   <meta property="og:title" content="멸망의 각본: 마지막 독자" />
   <meta property="og:description" content="전지적 시점은 없다. 이 세계를 읽을 수 있는 유일한 사람, 당신의 선택이 마지막 문장을 쓴다." />
   <meta property="og:type" content="website" />
-  <link rel="manifest" href="manifest.json?v=3.0.0" />
+  <link rel="manifest" href="manifest.json?v=4.0.0" />
   <link rel="icon" type="image/png" href="assets/app-icon-192.png" />
   <link rel="apple-touch-icon" href="assets/app-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&display=swap" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="style.css?v=3.0.0" />
+  <link rel="stylesheet" href="style.css?v=4.0.0" />
 </head>
 <body>
 <div id="app">
@@ -88,6 +88,7 @@
         </div>
         <div class="hud-tools">
           <button id="btn-gm" class="tool-btn gm-tool" type="button">👑<span>GM</span></button>
+          <button id="btn-event" class="tool-btn ev-tool" type="button">🎪<span>이벤트</span></button>
           <button id="btn-bgm" class="tool-btn" type="button">🎵<span>BGM</span></button>
           <button id="btn-menu" class="tool-btn" type="button">☰</button>
         </div>
@@ -119,6 +120,14 @@
       <span class="qb-tag">MAIN QUEST</span>
       <span id="quest-goal" class="qb-goal">붉은 종착역에서 살아남고, 문지기를 돌파하라</span>
       <span id="gm-badge" class="gm-badge hidden">👑 GM 프리패스</span>
+    </div>
+
+    <!-- v4.0 돌발 이벤트 배너 + 카운트다운 -->
+    <div id="event-banner" class="event-banner hidden">
+      <span id="event-ico" class="evb-ico">🎪</span>
+      <div class="evb-body"><b id="event-name"></b><span id="event-desc"></span></div>
+      <span id="event-timer" class="evb-timer">⏳ 0s</span>
+      <button id="event-join" class="evb-join" type="button">참여 ▸</button>
     </div>
 
     <div id="game-main" class="game-main">
@@ -158,6 +167,7 @@
       <button data-nav="party" type="button"><i>👥</i><span>파티</span></button>
       <button data-nav="channel" type="button"><i>📡</i><span>성좌</span></button>
       <button data-nav="shop" type="button"><i>🎒</i><span>상점</span></button>
+      <button data-nav="gacha" type="button"><i>🎰</i><span>뽑기</span></button>
       <button data-nav="record" class="gm-only-when-st" type="button"><i>📚</i><span>기록</span></button>
     </nav>
 
@@ -259,6 +269,34 @@
     </div>
   </div>
 
+  <!-- ═══════════ 뽑기(소환) 모달 (v4.0) ═══════════ -->
+  <div id="modal-gacha" class="overlay hidden">
+    <div class="sheet gacha-sheet">
+      <header class="sheet-head">
+        <h3>🎰 뽑기 — 각본 소환</h3>
+        <span id="gacha-coin" class="sheet-coin">🪙 0</span>
+        <button class="close-btn" data-close="modal-gacha" type="button">✕</button>
+      </header>
+      <div class="shop-tabs gacha-tabs">
+        <button data-gacha-tab="relic" class="on" type="button">🔮 유물</button>
+        <button data-gacha-tab="skillbook" type="button">📖 스킬서</button>
+        <button data-gacha-tab="bond" type="button">✨ 성좌 인연</button>
+      </div>
+      <div id="gacha-body" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════ 돌발 이벤트 모달 (v4.0) ═══════════ -->
+  <div id="modal-event" class="overlay hidden">
+    <div class="sheet event-sheet">
+      <header class="sheet-head">
+        <h3>🎪 돌발 이벤트</h3>
+        <button class="close-btn" data-close="modal-event" type="button">✕</button>
+      </header>
+      <div id="event-body" class="sheet-body"></div>
+    </div>
+  </div>
+
   <!-- ═══════════ 메뉴 모달 ═══════════ -->
   <div id="modal-menu" class="overlay hidden">
     <div class="sheet small-sheet">
@@ -294,7 +332,15 @@
         <h4>🪙 코인과 상점</h4>
         <p>선택과 성좌의 후원, 전투 승리로 코인을 얻습니다. 상단 🎒 버튼으로 스탯·스킬·아이템을 언제든 구매할 수 있습니다.</p>
         <h4>📡 성좌 채널 — 무한 AI 성좌</h4>
-        <p>선택을 할 때마다 성좌들이 반응하고 코인을 후원합니다. 제1막에서 네 성좌 중 하나와 <b>후원 계약</b>을 맺으면 전용 능력이 열립니다. 하단 <b>성좌</b> 탭에서는 로컬 AI 성좌 엔진으로 <b>무한히 새로운 성좌</b>를 소환하고, 말을 걸어 티키타카를 즐기고, 발견한 성좌를 <b>도감</b>에 영구 저장할 수 있습니다.</p>
+        <p>선택을 할 때마다 성좌들이 반응하고 코인을 후원합니다. 성좌 계약은 <b>제2막 중반 ‘성좌 계약의 시간’</b>에 열리며, 네 성좌 중 하나와 계약하거나 <b>모든 계약을 거부(무성좌 · 자유의 독자)</b>할 수 있습니다. 무성좌를 택하면 <b>전투 피해 +20% · 멘탈 저항 +20% · 이벤트 보상 +20%</b>의 독립 각성 버프를 얻습니다. 하단 <b>성좌</b> 탭에서는 로컬 AI 성좌 엔진으로 무한히 새로운 성좌를 소환하고, 말을 걸어(직전 3개 발화 기억 · 랭킹/뽑기/이벤트/무성좌 인식 · 2~3인 티키타카) 즐기며, 발견한 성좌를 <b>도감</b>에 영구 저장할 수 있습니다.</p>
+        <h4>🏆 랭킹 (기기 내 로컬 시뮬레이션)</h4>
+        <p><b>기록 탭 → 🏆 랭킹</b>에서 AI 라이벌 독자 15명과 실시간 순위를 겨룹니다. 종합 전투력 = 스탯 합계×10 + 스킬 Lv 합×25 + ⌊코인÷10⌋ + 발견 성좌×120 + 엔딩×400 + 유물 등급 점수. <b>종합 랭킹 · 성좌 수집 · 코인 부자</b> 필터와 닉네임 변경을 지원하며, 1위 달성 시 금색 닉네임과 👑 왕관이 붙습니다. 실제 온라인 서버 순위가 아닙니다.</p>
+        <h4>🎰 뽑기 — 1회 · 10회 · 30회 · 100회 · 300회</h4>
+        <p>하단 <b>🎰 뽑기</b> 탭에서 <b>🔮 유물 뽑기 / 📖 스킬서 뽑기 / ✨ 성좌 인연 뽑기</b>를 코인으로 실행합니다. 등급은 일반·희귀·영웅·전설·신화·태초 6종이며 투명 확률표와 천장(Pity: 100회 전설+ · 300회 신화+)이 있습니다. 30회 이상은 등급별 묶음 요약 카드로 한눈에 보여 줍니다. GM 패널의 <b>무료 무한뽑기</b>로 코인 없이도 시험할 수 있습니다.</p>
+        <h4>⚡ 일괄 레벨업 (+1 / +10 / +100 / +1,000)</h4>
+        <p>상점 스탯 강화·문장 스킬 탭·파티의 스탯 일괄 강화·GM 패널에서 공통 배율 <b>[+1] [+10] [+100] [+1,000]</b>을 고르고 한 번에 레벨을 올립니다. 코인이 모자라면 <b>가능한 최대 n레벨</b>만큼 자동 상승합니다. 스킬 Lv.은 Lv.1~1000으로, 레벨마다 피해·회복량이 커집니다.</p>
+        <h4>🎪 돌발 이벤트</h4>
+        <p>장면 이동 · 뽑기 · 전투 후 일정 확률로, 또는 상단 <b>🎪 이벤트</b> 버튼으로 10종의 미니 이벤트(도깨비 야시장 반값 세일 · 황금 성좌 코인 비 · 무성좌 헌터의 습격 · 동료의 깜짝 내기 · 전설 유물 경매 · 시청자 폭주 피버타임(코인 2배) · 숨겨진 스킬서 · 랭킹 라이벌 도전장 등)가 열립니다. 상단 배너의 카운트다운이 끝나기 전에 참여해 보상을 받으세요.</p>
         <h4>⚡ 돌발 미션</h4>
         <p>선택 직후 가끔 성좌가 코인을 건 미션을 제안합니다. <b>수락</b>해 성공하면 보상을 받고, 시간이 지나면 실패합니다.</p>
         <h4>📖 인연 스토리</h4>
@@ -348,11 +394,11 @@
   <div id="toast-wrap"></div>
 </div>
 
-<script src="story-data.js?v=3.0.0"></script>
-<script src="story-scenes.js?v=3.0.0"></script>
-<script src="story-scenes2.js?v=3.0.0"></script>
-<script src="story-bonds.js?v=3.0.0"></script>
-<script src="constellations-ai.js?v=3.0.0"></script>
-<script src="engine.js?v=3.0.0"></script>
+<script src="story-data.js?v=4.0.0"></script>
+<script src="story-scenes.js?v=4.0.0"></script>
+<script src="story-scenes2.js?v=4.0.0"></script>
+<script src="story-bonds.js?v=4.0.0"></script>
+<script src="constellations-ai.js?v=4.0.0"></script>
+<script src="engine.js?v=4.0.0"></script>
 </body>
 </html>

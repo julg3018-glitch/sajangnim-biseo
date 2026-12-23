@@ -301,8 +301,8 @@ STORY.shopItems = ["응급키트", "안정제", "여분의 페이지"];
    엔딩 도감용 경로 지도
    ------------------------------------------------------------ */
 STORY.routeMap = [
-  { act: 1, title: "붉은 종착역", nodes: ["각본의 시작", "사냥개", "첫 정산 · 성좌 계약", "문지기 무명"] },
-  { act: 2, title: "무너진 서울", nodes: ["한강대교", "별빛 보관소", "지하상가 정보상", "백현우", "탈출 열차", "거울 사제"] },
+  { act: 1, title: "붉은 종착역", nodes: ["각본의 시작", "사냥개", "첫 정산 · 성좌들의 관람", "문지기 무명"] },
+  { act: 2, title: "무너진 서울", nodes: ["한강대교", "별빛 보관소", "지하상가 정보상", "백현우", "탈출 열차", "성좌 계약의 시간", "거울 사제"] },
   { act: 3, title: "별들의 극장", nodes: ["관객석", "저울의 방", "성좌 시장", "편집실의 PD", "배심원의 폭로", "무대 뒤", "웃는 광대"] },
   { act: 4, title: "각본의 심장", nodes: ["인쇄탑", "마지막 불씨", "각본가의 방", "진실", "마지막 집행관", "각본가"] },
   { act: 5, title: "마지막 페이지", nodes: ["마지막 문장", "7개의 엔딩"] }
@@ -311,7 +311,7 @@ STORY.routeMap = [
 /* ============================================================
    v2.0 — 동료 일러스트 대화·파티·GM·퀘스트·성좌 라이브 피드 확장 데이터
    ============================================================ */
-STORY.meta.version = "3.0.0";
+STORY.meta.version = "4.0.0";
 
 /* ── v2.0 대사 화자 프로필 (대화 버블 초상화·이름표·역할 컬러) ── */
 STORY.speakers = {
@@ -556,8 +556,8 @@ STORY.relics = {
 
 /* ── v2.0 막별 MAIN QUEST ── */
 STORY.quests = {
-  1: { title: "붉은 종착역", goal: "붉은 종착역에서 살아남고, 문지기를 돌파하라", hint: "사냥개 → 황혼의 계약 → 문지기 무명" },
-  2: { title: "무너진 서울", goal: "별빛 보관소에 도달하고, 거울 사제를 넘어서라", hint: "한강대교 → 사도의 검문 → 별빛 보관소 → 지하상가" },
+  1: { title: "붉은 종착역", goal: "붉은 종착역에서 살아남고, 문지기를 돌파하라", hint: "사냥개 → 성좌들의 관람 → 문지기 무명" },
+  2: { title: "무너진 서울", goal: "별빛 보관소에 도달하고, 성좌와의 계약을 거쳐 거울 사제를 넘어서라", hint: "한강대교 → 사도의 검문 → 별빛 보관소 → 성좌 계약의 시간 → 거울 사제" },
   3: { title: "별들의 극장", goal: "성좌들의 시험을 통과하고, 웃는 광대를 꺾어라", hint: "저울의 방 → 성좌 시장 → 편집실 → 배심원의 폭로 → 무대 뒤" },
   4: { title: "각본의 심장", goal: "인쇄탑을 올라 각본가와 마주하라", hint: "마지막 집행관 → 각본가의 방 → 최종 보스" },
   5: { title: "마지막 페이지", goal: "마지막 문장을 써라 — 7개의 엔딩", hint: "당신의 선택이 서울의 내일을 정한다" }
@@ -589,7 +589,7 @@ STORY.gmWarp = [
   { group: "제1막 · 붉은 종착역", items: [
     { id: "a1_start", label: "① 03호선 막차 (시작)" },
     { id: "a1_gate",  label: "⚔️ 사냥개 · 붉은 문의 파수꾼" },
-    { id: "a1_sponsor", label: "🌌 황혼의 계약" },
+    { id: "a1_sponsor", label: "🌌 성좌들의 관람 (계약 예고)" },
     { id: "a1_boss",  label: "🗝️ 문지기, 무명" }
   ]},
   { group: "제2막 · 무너진 서울", items: [
@@ -598,6 +598,7 @@ STORY.gmWarp = [
     { id: "a2_library", label: "📚 별빛 보관소" },
     { id: "a2_info",    label: "🏮 지하상가의 정보상" },
     { id: "a2_hyunwoo", label: "🖋️ 두 번째 펜 · 백현우" },
+    { id: "a2_sponsor", label: "🌌 성좌 계약의 시간 (무성좌 가능)" },
     { id: "a2_boss",    label: "⚔️ 거울 사제" }
   ]},
   { group: "제3막 · 별들의 극장", items: [
@@ -694,7 +695,10 @@ STORY.flagLabels = {
   bondstory_hyunwoo: "백현우 인연 스토리 완료",
   bondstory_jaemin: "송재민 인연 스토리 완료",
   bondstory_ian: "최이안 인연 스토리 완료",
-  bondstory_hayun: "하윤 인연 스토리 완료"
+  bondstory_hayun: "하윤 인연 스토리 완료",
+  /* v4.0 신규 플래그 */
+  no_contract_early: "제1막에서 계약 거부를 선언함",
+  no_sponsor: "모든 성좌의 계약을 거부함 (무성좌 · 자유의 독자)"
 };
 
 /* v2.0 — 대사 자동 버블용 화자 테이블 (따옴표 안의 문장 → STORY.speakers 키) */
@@ -1036,6 +1040,21 @@ STORY.dialogueSpeakers = {
   "허세라… 무게는 0에 가깝군. 그런데, 이 허세로 관객을 웃겼으니 가치는 있나?": "scale",
   "호오, 도박꾼이시네!": "jaemin",
   "후후… 마음에 들었어.": "mask",
+/* v4.0 — 성좌 계약 지연(제1막 떡밥 · 제2막 계약) 대사 매핑 */
+  "계약은 아직 이르다, 독자여. 제2막에서 네 문장의 무게를 증명해 보여라.": "night",
+  "좋다! 계약서는 제2막에 내밀지! 그때까지 그 불꽃을 꺼뜨리지 마라!": "judge",
+  "공정한 거래에도 때가 있는 법. 제2막에서 다시 값을 매기지.": "scale",
+  "후후… 계약서보다 궁금한 게 생겼어. 널 좀 더 지켜봐야겠는데?": "mask",
+  "우리는 너를 충분히 읽었다. 이제, 계약의 시간이다.": "stars",
+  "계약하지 않을 자유도 있다. …너는 어떻게 할 텐가.": "night",
+  "나는 어떤 성좌와도 계약하지 않는다.": "han",
+  "…좋다! 계약 없이도 읽겠다는 거군. 그 오기가 마음에 들었다!": "judge",
+  "계약 거부라니… 흥미로운 독자군. 성좌 없이 네 문장만으로 버텨 보게.": "night",
+  "후후… 성좌 모두를 거절하다니. 이건 꽤 재밌는 컷인데?": "mask",
+  "공정한 거래를 거절하다니. …그 무게는 네가 홀로 감당하는 거다.": "scale",
+  "아직 이르다니요. …그렇다면 제2막에서, 제대로 된 조건을 들고 오겠습니다.": "han",
+  "나중에 후회해도 모르는 거야. 후회하는 얼굴도 재밌겠지만.": "mask",
+  "계약 전엔 구경만 해 주지. …제2막의 네 선택이 계약서가 될 테니.": "night"
 };
 
 /* v2.0 적 일러스트 세로 구도 크롭 위치 (전투 스테이지 16:6 와이드 뷰) */
@@ -1043,3 +1062,197 @@ STORY.enemies.e_hound.pos = "50% 55%";
 STORY.enemies.e_priest.pos = "50% 70%";
 STORY.enemies.e_executor.pos = "50% 45%";
 STORY.enemies.e_jester.pos = "50% 32%";
+
+/* ============================================================
+   v4.0 — 무성좌 · 스킬 레벨 · 뽑기(6등급) · 랭킹 · 돌발 이벤트
+   ============================================================ */
+
+/* ── v4.0 무성좌(계약 거부) — 독립 각성 ── */
+STORY.rejectedSponsor = {
+  id: "NONE_REJECTED", name: "무성좌", glyph: "🚫", color: "#e8e4ff",
+  tag: "계약 거부 · 자유의 독자",
+  desc: "모든 성좌의 후원 계약을 거부하고, 스스로의 문장만으로 이 세계를 읽는 자.",
+  contract: {
+    name: "독립 각성",
+    desc: "전투 피해 +20% · 멘탈 저항 +20%(SAN 감소 -20%) · 돌발 이벤트 보상 +20% · AI 성좌들의 격앙/감탄 전용 리액션.",
+    fx: {}
+  },
+  cheatLine: "계약 없이도, 나는 내 문장으로 읽는다."
+};
+
+/* ── v4.0 스킬 레벨 설정 (Lv.1 ~ 1000, +1/+10/+100/+1000 일괄 강화) ── */
+STORY.skillLevel = {
+  max: 1000,
+  dmgPerLv: 0.08,   // 공격·노출 스킬 피해 배율 +8% / Lv
+  healBase: 0.30, healPerLv: 0.02, // 응급 처치 회복량 +2%p / Lv (최대 100%)
+  guardPerLv: 0.01, // 방어의 문장 다음 공격 보너스 +1% / Lv
+  dodgePerLv: 0.08, // 가면의 한 걸음 반격 피해 +8% / Lv
+  cost: (sk, lv) => Math.ceil((35 + lv * 12) * (sk && sk.tier === 2 ? 1.5 : 1))
+};
+
+/* ── v4.0 뽑기(소환) 등급 6종: 일반·희귀·영웅·전설·신화·태초 ── */
+STORY.gachaGrades = [
+  { id: "common",  name: "일반", color: "#a9a3c4", weight: 50,  dupCoin: 15,   skillLv: 1,  relicPts: 10 },
+  { id: "rare",    name: "희귀", color: "#63d8ce", weight: 28,  dupCoin: 40,   skillLv: 1,  relicPts: 30 },
+  { id: "hero",    name: "영웅", color: "#b07cff", weight: 14,  dupCoin: 100,  skillLv: 2,  relicPts: 80 },
+  { id: "legend",  name: "전설", color: "#ffd479", weight: 6,   dupCoin: 300,  skillLv: 3,  relicPts: 200 },
+  { id: "myth",    name: "신화", color: "#ff7a8a", weight: 1.6, dupCoin: 800,  skillLv: 5,  relicPts: 500 },
+  { id: "genesis", name: "태초", color: "#fff6c8", weight: 0.4, dupCoin: 2000, skillLv: 10, relicPts: 1200 }
+];
+STORY.gachaGradeOrder = ["common", "rare", "hero", "legend", "myth", "genesis"];
+
+STORY.gacha = {
+  counts: [1, 10, 30, 100, 300],
+  prices: { 1: 60, 10: 540, 30: 1500, 100: 4500, 300: 12000 },
+  pity: { legend: 100, myth: 300 },
+  bondMinGrade: "rare",
+  maxEquipRelics: 3,
+  pools: {
+    relic: { name: "유물 뽑기", icon: "🔮", desc: "각본 세계의 유물을 소환합니다. 중복 유물은 등급별 코인으로 환급되고, 최대 3개까지 장착해 패시브 스탯을 얻습니다." },
+    skillbook: { name: "스킬서 뽑기", icon: "📖", desc: "문장 스킬서를 소환합니다. 미보유 스킬은 해금(Lv.1)되고, 보유 스킬은 등급에 따라 Lv.이 상승합니다." },
+    bond: { name: "성좌 인연 뽑기", icon: "✨", desc: "희귀 이상의 AI 성좌와 확정 조우합니다. 조우한 성좌는 도감에 영구 기록되고 후원 코인을 줍니다." }
+  }
+};
+
+/* ── v4.0 뽑기 유물 21종 (일반 6 · 희귀 5 · 영웅 4 · 전설 3 · 신화 2 · 태초 1) ── */
+STORY.gachaRelics = [
+  { id: "r_c1", grade: "common",  icon: "📏", name: "낡은 문장 자", desc: "통찰 +1", fx: { insight: 1 } },
+  { id: "r_c2", grade: "common",  icon: "🔖", name: "은빛 책갈피", desc: "지식 +1", fx: { know: 1 } },
+  { id: "r_c3", grade: "common",  icon: "🥋", name: "가죽 손목 보호대", desc: "근력 +1", fx: { str: 1 } },
+  { id: "r_c4", grade: "common",  icon: "🩰", name: "가벼운 발걸음의 끈", desc: "민첩 +1", fx: { agi: 1 } },
+  { id: "r_c5", grade: "common",  icon: "🚩", name: "말린 응원 깃발", desc: "최대 HP +10", fx: { hpMax: 10 } },
+  { id: "r_c6", grade: "common",  icon: "🍵", name: "따뜻한 찻잔", desc: "최대 SAN +8", fx: { sanMax: 8 } },
+  { id: "r_r1", grade: "rare",    icon: "🔭", name: "밤의 관찰자 망원경", desc: "통찰 +3", fx: { insight: 3 } },
+  { id: "r_r2", grade: "rare",    icon: "🔥", name: "심판자의 불씨", desc: "근력 +3", fx: { str: 3 } },
+  { id: "r_r3", grade: "rare",    icon: "🪙", name: "균형의 동전", desc: "민첩 +2 · 지식 +1", fx: { agi: 2, know: 1 } },
+  { id: "r_r4", grade: "rare",    icon: "💍", name: "웃는 가면의 실반지", desc: "민첩 +3", fx: { agi: 3 } },
+  { id: "r_r5", grade: "rare",    icon: "🖋️", name: "별빛 잉크병", desc: "지식 +3", fx: { know: 3 } },
+  { id: "r_h1", grade: "hero",    icon: "🪶", name: "먹물 까마귀의 깃", desc: "지식 +4 · 통찰 +2", fx: { know: 4, insight: 2 } },
+  { id: "r_h2", grade: "hero",    icon: "❤️‍🔥", name: "불꽃 심장의 파편", desc: "근력 +4 · 최대 HP +20", fx: { str: 4, hpMax: 20 } },
+  { id: "r_h3", grade: "hero",    icon: "🌪️", name: "폭풍 날개의 발톱", desc: "민첩 +4 · 근력 +1", fx: { agi: 4, str: 1 } },
+  { id: "r_h4", grade: "hero",    icon: "⚖️", name: "천칭의 황금 추", desc: "통찰 +4 · 민첩 +2", fx: { insight: 4, agi: 2 } },
+  { id: "r_l1", grade: "legend",  icon: "✏️", name: "각본 밖의 붉은 연필", desc: "근력·민첩·지식·통찰 +4", fx: { str: 4, agi: 4, know: 4, insight: 4 } },
+  { id: "r_l2", grade: "legend",  icon: "👑", name: "황혼의 왕관", desc: "최대 HP +40 · 최대 SAN +30", fx: { hpMax: 40, sanMax: 30 } },
+  { id: "r_l3", grade: "legend",  icon: "🗝️", name: "무대 뒤의 열쇠", desc: "통찰 +6 · 지식 +4", fx: { insight: 6, know: 4 } },
+  { id: "r_m1", grade: "myth",    icon: "🌟", name: "태초의 활자", desc: "근력·민첩·지식·통찰 +6", fx: { str: 6, agi: 6, know: 6, insight: 6 } },
+  { id: "r_m2", grade: "myth",    icon: "🌌", name: "별을 삼킨 성좌의 핵", desc: "최대 HP +60 · 최대 SAN +50 · 근력 +4", fx: { hpMax: 60, sanMax: 50, str: 4 } },
+  { id: "r_g1", grade: "genesis", icon: "📖", name: "제0장 · 백지의 각본", desc: "근력·민첩·지식·통찰 +10 · 최대 HP +100 · 최대 SAN +80", fx: { str: 10, agi: 10, know: 10, insight: 10, hpMax: 100, sanMax: 80 } }
+];
+
+/* ── v4.0 랭킹 — AI 라이벌 독자 15명 (기기 내 로컬 시뮬레이션) ── */
+STORY.ranking = [
+  { id: "rk1",  nick: "검은 여우",      glyph: "🦊", color: "#ff8a4c", title: "랭킹 1위 · 무대의 지배자",   statSum: 230, skillSum: 72, coin: 26000, stars: 30, endings: 7, relicPts: 1600 },
+  { id: "rk2",  nick: "새벽의 필경사",  glyph: "🖋️", color: "#ffd479", title: "새벽을 쓰는 자",             statSum: 215, skillSum: 66, coin: 22000, stars: 27, endings: 6, relicPts: 1300 },
+  { id: "rk3",  nick: "별을 삼킨 소년", glyph: "🌌", color: "#8ea2ff", title: "성좌를 모으는 아이",         statSum: 200, skillSum: 60, coin: 19000, stars: 25, endings: 6, relicPts: 1100 },
+  { id: "rk4",  nick: "인쇄탑의 유령",  glyph: "👻", color: "#c9a7ff", title: "아무도 못 본 독자",           statSum: 185, skillSum: 54, coin: 16000, stars: 22, endings: 5, relicPts: 900 },
+  { id: "rk5",  nick: "종이 심장",      glyph: "📜", color: "#63d8ce", title: "문장으로 뛰는 심장",         statSum: 170, skillSum: 48, coin: 14000, stars: 20, endings: 5, relicPts: 750 },
+  { id: "rk6",  nick: "한강의 독자",    glyph: "🌊", color: "#5fd0e8", title: "무너진 다리를 건넌 자",       statSum: 155, skillSum: 43, coin: 12000, stars: 18, endings: 4, relicPts: 600 },
+  { id: "rk7",  nick: "야간 근무자",    glyph: "🌙", color: "#ffe89a", title: "야간 교정자의 라이벌",       statSum: 140, skillSum: 38, coin: 10000, stars: 16, endings: 4, relicPts: 500 },
+  { id: "rk8",  nick: "각본 해부학자",  glyph: "📚", color: "#b07cff", title: "문장을 해부하는 눈",         statSum: 125, skillSum: 33, coin: 8000,  stars: 14, endings: 3, relicPts: 400 },
+  { id: "rk9",  nick: "은퇴한 주인공",  glyph: "🎭", color: "#ff9ab0", title: "무대에서 내려온 자",         statSum: 110, skillSum: 28, coin: 6500,  stars: 12, endings: 3, relicPts: 300 },
+  { id: "rk10", nick: "도시의 파수꾼",  glyph: "🛡️", color: "#7fe0a0", title: "서울을 지키는 방패",         statSum: 95,  skillSum: 24, coin: 5000,  stars: 10, endings: 2, relicPts: 230 },
+  { id: "rk11", nick: "잉크 도둑",      glyph: "🖊️", color: "#9fb7ff", title: "문장을 훔쳐 읽는 도둑",       statSum: 82,  skillSum: 20, coin: 4000,  stars: 9,  endings: 2, relicPts: 170 },
+  { id: "rk12", nick: "지하상가 단골",  glyph: "🏮", color: "#ffb86b", title: "정보값을 아는 손님",         statSum: 70,  skillSum: 16, coin: 3000,  stars: 8,  endings: 1, relicPts: 120 },
+  { id: "rk13", nick: "마지막 교열자",  glyph: "📝", color: "#a9a3c4", title: "밤을 새우는 교열자",         statSum: 58,  skillSum: 12, coin: 2200,  stars: 7,  endings: 1, relicPts: 80 },
+  { id: "rk14", nick: "밤을 읽는 눈",   glyph: "👁️", color: "#8ee3ff", title: "이제 막 눈을 뜬 독자",       statSum: 46,  skillSum: 8,  coin: 1500,  stars: 6,  endings: 1, relicPts: 50 },
+  { id: "rk15", nick: "잠꾸러기 독자",  glyph: "😴", color: "#c0b8b0", title: "아직 첫 장을 넘기는 중",     statSum: 36,  skillSum: 4,  coin: 800,   stars: 5,  endings: 0, relicPts: 20 }
+];
+STORY.rankingFormula = "종합 전투력 = 스탯 합계×10 + 스킬 Lv 합×25 + ⌊코인÷10⌋ + 발견 성좌×120 + 엔딩×400 + 유물 등급 점수";
+STORY.defaultNickname = "한결";
+
+/* ── v4.0 실시간 돌발 이벤트 10종 ── */
+STORY.events = [
+  {
+    id: "goblin_market", icon: "🏮", name: "도깨비 야시장 반값 세일", color: "#ff9a4d", seconds: 90,
+    desc: "밤 시장 한복판에 도깨비들이 반짝이는 물건을 늘어놓았다. “오늘만 반값! 코인만 있다면!”",
+    choices: [
+      { t: "🧰 응급키트 2개를 반값에 산다", sub: "30🪙 → 응급키트 ×2", cost: 30, gain: { items: { "응급키트": 2 } }, res: "도깨비 상인은 웃으며 붕대를 두 롤이나 더 얹어 주었다. “살아남는 손님은 단골이지!”" },
+      { t: "💊 안정제 2개를 반값에 산다", sub: "25🪙 → 안정제 ×2", cost: 25, gain: { items: { "안정제": 2 } }, res: "작은 유리병 두 개가 손에 쥐어졌다. 달빛에 약병이 반짝였다." },
+      { t: "📄 여분의 페이지를 반값에 산다", sub: "80🪙 → 여분의 페이지 ×1", cost: 80, gain: { items: { "여분의 페이지": 1 } }, res: "도깨비는 아까워하는 눈빛으로, 그래도 페이지 한 장을 내밀었다. “특별 할인이라고 해 둬.”" },
+      { t: "🙅 지나친다", res: "싸도 공짜는 아니었다. 한결은 가벼운 마음으로 야시장을 지나쳤다." }
+    ]
+  },
+  {
+    id: "coin_rain", icon: "🌠", name: "황금 성좌 코인 비", color: "#ffd479", seconds: 75,
+    desc: "하늘에서 황금빛 코인이 폭포처럼 쏟아진다! 성좌들이 환호성을 지른다.",
+    choices: [
+      { t: "🪙 양손을 벌려 최대한 받는다", sub: "50~130🪙 · SAN -3", gain: { coinRange: [50, 130], fx: { san: -3 } }, res: "손끝이 아팠지만 주머니가 묵직해졌다. 성좌 채널에 ‘욕심 많은 독자’라는 댓글이 흘렀다." },
+      { t: "🤝 받은 코인을 동료들과 나눈다", sub: "+45🪙 · 전 동료 신뢰 +3", gain: { coin: 45, trustAll: 3 }, res: "동료들이 웃으며 각자 한 닢씩 받았다. “이게 진짜 부자지.”" },
+      { t: "🙏 성좌들에게 감사를 표한다", sub: "+60🪙 · SAN +5", gain: { coin: 60, fx: { san: 5 } }, res: "“고맙습니다, 성좌님들.” 객석에서 웃음과 함께 코인 몇 닢이 더 떨어졌다." }
+    ]
+  },
+  {
+    id: "rejected_hunter", icon: "🗡️", name: "무성좌 헌터의 습격", color: "#e04444", seconds: 90,
+    desc: "성좌의 후원을 ‘약점’으로 여기는 자들이 있다. 계약 없는 독자를 노린 무성좌 헌터가 길을 막았다. “성좌가 없으면, 넌 그냥 종이 한 장이야.”",
+    choices: [
+      { t: "💪 정면으로 맞선다", sub: "근력 판정", check: { stat: "str", dc: 16 }, win: { coin: 150, fx: { str: 1 } }, fail: { hp: -14 }, winRes: "헌터의 칼날을 연필로 받아쳐 문장을 그어 지웠다. 헌터가 허공으로 흩어지며 코인을 남겼다.", failRes: "칼날이 어깨를 스쳤다. 뜨거운 피가 흘렀지만, 한결은 아직 서 있었다." },
+      { t: "🌀 민첩하게 흘려보낸다", sub: "민첩 판정", check: { stat: "agi", dc: 15 }, win: { coin: 110 }, fail: { hp: -10 }, winRes: "헌터의 칼날을 종이처럼 흘려보내고, 그 틈에 연필로 반격했다.", failRes: "발이 늦었다. 옆구리가 찢어지는 듯 아팠다." },
+      { t: "🔍 상대의 문장을 읽는다", sub: "통찰 판정", check: { stat: "insight", dc: 16 }, win: { coin: 130, fx: { insight: 1 } }, fail: { san: -8 }, winRes: "헌터의 이름 뒤에 빈칸이 있음을 읽었다. — ‘약점: ( ).’ 연필이 그 빈칸을 메우자 헌터가 멈췄다.", failRes: "문장이 너무 빠르게 흐렀다. 머릿속이 하얗게 지워지는 듯했다." },
+      { t: "🪙 30닢을 내고 통행료를 치른다", sub: "30🪙", cost: 30, res: "“거래는 좋아하지 않지만… 오늘은 봐주지.” 헌터가 코인을 털어 가고 길을 비켰다." }
+    ]
+  },
+  {
+    id: "companion_bet", icon: "🍗", name: "동료의 깜짝 내기", color: "#ffb36b", seconds: 75,
+    desc: "동료 하나가 웃으며 지갑을 흔든다. “한 판 내기 어때요? 이기면 내 코인, 지면 밥 한 끼!”",
+    choices: [
+      { t: "🎲 내기에 응한다", sub: "동료 신뢰에 따라 승패", gain: { special: "companionBet" }, res: "동료가 주먹을 내밀며 웃었다. 승부는… 결과를 보자!" },
+      { t: "🍲 내가 한턱 쏜다", sub: "20🪙 · 전 동료 신뢰 +4", cost: 20, gain: { trustAll: 4 }, res: "“오늘은 내가 쏜다!” 따뜻한 국물 냄새가 무너진 서울 한복판에 번졌다." },
+      { t: "🙂 웃으며 넘긴다", sub: "SAN +3", gain: { fx: { san: 3 } }, res: "“다음에 하죠.” 동료도 웃으며 고개를 끄덕였다." }
+    ]
+  },
+  {
+    id: "relic_auction", icon: "⚖️", name: "전설 유물 경매", color: "#ffd479", seconds: 90,
+    desc: "성좌 시장의 비밀 경매장. 오늘은 전설 등급 유물이 나온다는 소문이 돈다. “시작가 120닢!”",
+    choices: [
+      { t: "🔨 120닢에 입찰한다", sub: "120🪙 → 전설 유물 확정", cost: 120, gain: { special: "legendRelic" }, res: "경매사의 망치가 떨어졌다. “낙찰!” 전설의 유물이 한결의 손에 들어왔다." },
+      { t: "👁️ 값을 지켜보며 해석한다", sub: "통찰 판정", check: { stat: "insight", dc: 14 }, win: { coin: 60, fx: { insight: 1 } }, fail: { coin: -20 }, winRes: "유물의 문장을 읽어내고, 값을 치르지 않고도 단서를 얻었다.", failRes: "눈을 잘못 잡았다. 경매장 주인에게 수수료 20닢을 뜯겼다." },
+      { t: "🚶 경매장을 나온다", res: "전설은 전설일 뿐. 한결은 미련 없이 발을 돌렸다." }
+    ]
+  },
+  {
+    id: "viewer_frenzy", icon: "📡", name: "성좌 시청자 폭주 피버타임", color: "#b07cff", seconds: 100,
+    desc: "성좌 채널의 시청자가 폭주하기 시작했다! 지금 코인을 얻으면 두 배로 불어난다. “봤지? 봤지?! 다음 장면! 다음 장면!”",
+    choices: [
+      { t: "📣 채널을 열고 불꽃을 띄운다", sub: "+40🪙 · 60초 코인 2배 버프", gain: { coin: 40, buff: { kind: "fever", seconds: 60 } }, res: "채널에 불꽃이 타오르자 시청자 수가 폭발했다. — 60초 동안 획득 코인 2배!" },
+      { t: "🎙️ 차분히 해설을 이어간다", sub: "+50🪙 · 지식 +1", gain: { coin: 50, fx: { know: 1 } }, res: "한결은 담담하게 각본의 문장을 해설했다. 폭주하던 채팅창이 조금씩 차분해졌다." },
+      { t: "🤫 조용히 채널을 닫는다", sub: "+20🪙 · SAN +4", gain: { coin: 20, fx: { san: 4 } }, res: "시끄러운 채널을 닫자, 세상이 잠시 조용해졌다." }
+    ]
+  },
+  {
+    id: "hidden_skillbook", icon: "📖", name: "숨겨진 스킬서 발견", color: "#63d8ce", seconds: 75,
+    desc: "무너진 서가 사이에서 아직 주인을 찾지 못한 스킬서가 반짝인다. 누가 버린 걸까?",
+    choices: [
+      { t: "📖 스킬서를 펼친다", sub: "스킬 해금 또는 Lv 상승", gain: { special: "skillbook" }, res: "책장을 넘기자 문장이 손끝으로 흘러들었다." },
+      { t: "🔍 여백의 문장을 읽는다", sub: "+40🪙 · 통찰 +2", gain: { coin: 40, fx: { insight: 2 } }, res: "여백에 아주 작은 글씨가 적혀 있었다. — ‘읽는 자는, 지우지 못한다.’" },
+      { t: "🎒 책을 챙겨 두기만 한다", sub: "+30🪙", gain: { coin: 30 }, res: "책을 품에 넣었다. 언젠가 다시 읽을 날이 올 것이다." }
+    ]
+  },
+  {
+    id: "rival_challenge", icon: "🥇", name: "랭킹 라이벌 도전장", color: "#ff7a8a", seconds: 90,
+    desc: "성좌 채널에 당신의 랭킹을 노리는 라이벌 독자의 도전장이 떴다. “네 전투력, 내게 겨뤄 봐라!”",
+    choices: [
+      { t: "⚔️ 도전장을 받아들인다", sub: "전투력 대결", gain: { special: "rival" }, res: "도전장이 불꽃처럼 타올랐다. 순위표가 흔들린다!" },
+      { t: "🗣️ 도발에 웃음으로 답한다", sub: "+40🪙 · SAN +5", gain: { coin: 40, fx: { san: 5 } }, res: "“좋은 도전장이네요. 순위표에서 보죠.” 라이벌도 웃으며 답했다." },
+      { t: "🙈 도전장을 접는다", res: "도전장을 접어 주머니에 넣었다. 아직 싸울 때가 아니다." }
+    ]
+  },
+  {
+    id: "star_rush", icon: "✨", name: "성좌 깜짝 후원 러시", color: "#8ea2ff", seconds: 75,
+    desc: "채널 후원 버튼이 저절로 눌리고 있다! 낯선 성좌들이 우르르 몰려든다.",
+    choices: [
+      { t: "✨ 새로 온 성좌를 맞이한다", sub: "AI 성좌 1명 소환 · 후원", gain: { special: "starGift" }, res: "낯선 성좌가 채널에 난입해 인사를 건넸다." },
+      { t: "📡 감사 방송을 한다", sub: "+70🪙 · SAN +5", gain: { coin: 70, fx: { san: 5 } }, res: "“후원해 주신 성좌님들, 감사합니다.” 채팅창에 별빛 이모지가 쏟아졌다." },
+      { t: "🪙 후원함을 열어본다", sub: "30~90🪙", gain: { coinRange: [30, 90] }, res: "후원함 안에는 아직 온기가 남은 코인들이 수북했다." }
+    ]
+  },
+  {
+    id: "script_rift", icon: "🌌", name: "각본의 균열", color: "#c9a7ff", seconds: 90,
+    desc: "하늘에 문장이 찢어진 틈이 벌어졌다. 안쪽에서 누가 쓰다 만 원고가 흘러나온다. 손을 넣을 것인가.",
+    choices: [
+      { t: "🖋️ 균열 속으로 팔을 넣는다", sub: "통찰 판정", check: { stat: "insight", dc: 18 }, win: { coin: 200, fx: { insight: 1 } }, fail: { san: -10, hp: -6 }, winRes: "균열 안에서 빛나는 코인 자루 하나를 끌어냈다. 안쪽에서 누군가 박수를 쳤다.", failRes: "균열이 팔을 깨무는 듯했다. 정신이 아찔해졌다." },
+      { t: "📝 흘러나온 문장을 기록한다", sub: "+50🪙 · 지식 +1", gain: { coin: 50, fx: { know: 1 } }, res: "흘러나온 문장을 노트에 옮겨 적었다. — ‘끝은, 읽는 자가 정한다.’" },
+      { t: "👀 멀리서 지켜만 본다", sub: "+20🪙 · SAN +2", gain: { coin: 20, fx: { san: 2 } }, res: "한결은 안전한 거리에서 균열이 스스로 닫히는 것을 지켜봤다." }
+    ]
+  }
+];
+
