@@ -22,7 +22,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23161A24'/%3E%3Crect x='10' y='66' width='14' height='14' rx='3' fill='%23006D32'/%3E%3Crect x='28' y='66' width='14' height='14' rx='3' fill='%2326A641'/%3E%3Crect x='46' y='66' width='14' height='14' rx='3' fill='%2339D353'/%3E%3Crect x='64' y='66' width='14' height='14' rx='3' fill='%230E4429'/%3E%3Ccircle cx='50' cy='38' r='24' fill='%23FF4D3D'/%3E%3Ctext x='50' y='49' font-size='30' text-anchor='middle'%3E%F0%9F%A5%8B%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="style.css?v=1.1" />
+  <link rel="stylesheet" href="style.css?v=1.2" />
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -38,6 +38,7 @@
       <nav class="top-links" aria-label="바로가기">
         <a class="top-link" href="../bjj/" target="_blank" rel="noopener">🥋 BJJ 도감 <span aria-hidden="true">↗</span></a>
         <a class="top-link top-link-ghost" href="../" target="_blank" rel="noopener">사장님 비서 <span aria-hidden="true">↗</span></a>
+        <button type="button" class="top-link top-clear" id="headerClearBtn" hidden aria-label="작성 중인 일지 내용 비우기">🧹 비우기</button>
       </nav>
     </div>
   </header>
@@ -116,6 +117,7 @@
               <span class="quick-mark" aria-hidden="true">＋</span>
             </button>
           </div>
+          <div class="quick-cancels" id="quickCancels" hidden></div>
           <button type="button" class="link-btn" id="quickOpenForm">시간·기술까지 자세히 기록하기 <span aria-hidden="true">→</span></button>
         </section>
 
@@ -126,6 +128,10 @@
               <p class="card-sub">오른쪽 ✏️ 수정 · 🗑️ 삭제</p>
             </div>
             <span class="pill" id="timelineCount">0개</span>
+          </div>
+          <div class="timeline-tools">
+            <button type="button" class="btn btn-ghost btn-small timeline-undo" id="undoLastBtn" disabled>↩ 방금 작업 되돌리기</button>
+            <button type="button" class="btn btn-danger-ghost btn-small" id="timelineWipeBtn">🗑️ 전체 초기화</button>
           </div>
           <ul class="timeline" id="timelineList"></ul>
           <div class="empty" id="timelineEmpty" hidden>
@@ -139,6 +145,14 @@
           </div>
         </section>
       </div>
+
+      <section class="card reset-card" aria-labelledby="todayResetTitle">
+        <div class="reset-copy">
+          <h2 class="card-title" id="todayResetTitle">🗑️ 전체 초기화</h2>
+          <p class="card-sub" id="todayResetMeta">모든 수련 기록·기술 숙련도·벨트를 지워요. 실수해도 실행 직후 되돌릴 수 있어요.</p>
+        </div>
+        <button type="button" class="btn btn-danger-ghost" id="todayWipeBtn">🗑️ 전체 초기화</button>
+      </section>
     </section>
 
     <!-- ============ ➕ 기록하기 ============ -->
@@ -232,7 +246,7 @@
 
         <div class="form-actions">
           <button type="submit" class="btn btn-primary btn-lg" id="saveLogBtn">💾 일지 저장</button>
-          <button type="button" class="btn btn-ghost" id="resetFormBtn">초기화</button>
+          <button type="button" class="btn btn-ghost btn-lg" id="resetFormBtn">✕ 작성 취소 / 비우기</button>
         </div>
         <p class="form-note">🔒 모든 기록은 이 브라우저의 <code>localStorage</code>에만 저장돼요. 서버로 전송되지 않습니다.</p>
       </form>
@@ -437,6 +451,6 @@
   <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
 
   <script src="data.js?v=1.0"></script>
-  <script src="app.js?v=1.1"></script>
+  <script src="app.js?v=1.2"></script>
 </body>
 </html>

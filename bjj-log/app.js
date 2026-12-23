@@ -178,6 +178,10 @@
   let form = { type: 'gi', rounds: 0, intensity: 3, techs: [] };
   let sugRows = [];
   let sugCursor = 0;
+  const UNDO_LIMIT = 20;
+  const UNDO_TOAST_MS = 8000;
+  let undoStack = [];
+  let lastSnapshot = null;
 
   /* ---------------- Computations ---------------- */
   function countByDate() {
@@ -272,7 +276,7 @@
     (opts.actions || []).forEach((a) => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'toast-action';
+      b.className = 'toast-action' + (a.danger ? ' is-danger' : '') + (a.undo ? ' is-undo' : '');
       b.textContent = a.label;
       b.addEventListener('click', () => {
         if (t.parentNode) t.remove();
@@ -305,6 +309,51 @@
     if (r) r(v);
   }
 
+  /* ---------------- Undo stack ---------------- */
+  function cloneState(s) {
+    return JSON.parse(JSON.stringify(s));
+  }
+  function pushUndo(label) {
+    lastSnapshot = { state: cloneState(state), label: label || '작업', ts: Date.now() };
+    undoStack.push(lastSnapshot);
+    if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+    updateUndoUI();
+  }
+  function undoLast() {
+    const snap = undoStack.pop();
+    if (!snap) {
+      showToast('되돌릴 작업이 없어요');
+      return;
+    }
+    lastSnapshot = undoStack.length ? undoStack[undoStack.length - 1] : null;
+    state = normalizeState(cloneState(snap.state));
+    saveState();
+    if (editingId) {
+      const rec = state.records.find((r) => r.id === editingId);
+      if (rec) fillForm(rec); else resetForm();
+    }
+    syncBeltInputs();
+    renderAll();
+    if (sheetDate) renderDaySheet();
+    updateUndoUI();
+    showToast('“' + snap.label + '” 작업을 되돌렸어요', { timeout: 3600 });
+  }
+  function updateUndoUI() {
+    const btn = $('#undoLastBtn');
+    if (btn) {
+      const snap = undoStack.length ? undoStack[undoStack.length - 1] : null;
+      btn.disabled = !snap;
+      btn.title = snap ? ('마지막 작업: ' + snap.label) : '되돌릴 작업이 없어요';
+    }
+    const meta = $('#todayResetMeta');
+    if (meta) {
+      meta.textContent = '현재 기록 ' + state.records.length + '건 · 기술 ' + aggregateTech().length + '종 · 벨트 정보가 삭제돼요. 실수해도 실행 직후 되돌릴 수 있어요.';
+    }
+  }
+  function undoAction(label) {
+    return { label: label || '↩ 되돌리기', undo: true, onClick: undoLast };
+  }
+
   /* ---------------- Tab navigation ---------------- */
   function switchTab(name, opts) {
     opts = opts || {};
@@ -330,6 +379,9 @@
     if (opts.scroll !== false) {
       try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { window.scrollTo(0, 0); }
     }
+    const headClear = $('#headerClearBtn');
+    if (headClear) headClear.hidden = name !== 'log';
+    document.body.classList.toggle('is-log-tab', name === 'log');
     try { history.replaceState(null, '', '#' + name); } catch (e) {}
   }
 
@@ -344,12 +396,27 @@
       const small = $('.quick-text small', btn);
       if (done.length) {
         mark.textContent = '✓';
-        small.textContent = '오늘 ' + done.length + '회 기록됨 · 누르면 수정하기';
+        small.textContent = '오늘 ' + done.length + '회 기록됨 · 누르면 취소·수정';
       } else {
         mark.textContent = '＋';
         small.textContent = cfg[2];
       }
     });
+    renderQuickCancels(todayRecs);
+  }
+
+  function renderQuickCancels(todayRecs) {
+    const box = $('#quickCancels');
+    if (!box) return;
+    const rows = [];
+    ['gi', 'nogi'].forEach((type) => {
+      const done = todayRecs.filter((r) => r.type === type);
+      if (!done.length) return;
+      const label = type === 'gi' ? '기(Gi)' : '노기(No-Gi)';
+      rows.push('<button type="button" class="quick-cancel-btn" data-quick-cancel="' + type + '">✕ 오늘 ' + label + ' 출석 취소' + (done.length > 1 ? ' (최근 ' + done.length + '회 중 1회)' : '') + '</button>');
+    });
+    box.innerHTML = rows.join('');
+    box.hidden = !rows.length;
   }
 
   function renderToday() {
@@ -392,6 +459,7 @@
     updateQuickButtons(todayRecs);
     renderHeatmap();
     renderTimeline();
+    updateUndoUI();
   }
 
   function renderHeatmap() {
@@ -498,13 +566,21 @@
   /* ---------------- Quick add ---------------- */
   function quickAdd(type) {
     const today = todayStr();
-    const existing = state.records.find((r) => r.date === today && r.type === type);
+    const sameType = state.records
+      .filter((r) => r.date === today && r.type === type)
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const existing = sameType[0];
     if (existing) {
       showToast('오늘 ' + TYPE_META[type].ko + ' 출석은 이미 기록돼 있어요', {
-        actions: [{ label: '수정하기', onClick: () => editRecord(existing.id) }]
+        timeout: 6000,
+        actions: [
+          { label: '방금 출석 취소', danger: true, onClick: () => cancelQuick(type) },
+          { label: '수정하기', onClick: () => editRecord(existing.id) }
+        ]
       });
       return;
     }
+    pushUndo('원탭 출석');
     const rec = {
       id: uid(), date: today, type: type, minutes: 60, rounds: 0, intensity: 3,
       techniques: [], good: '', stuck: '', goal: '', quick: true, sample: false,
@@ -514,11 +590,32 @@
     saveState();
     renderToday();
     showToast('오늘 ' + TYPE_META[type].ko + ' 출석 기록! 🥋 잔디 +1', {
-      timeout: 6000,
+      timeout: UNDO_TOAST_MS,
       actions: [
         { label: '메모 추가', onClick: () => editRecord(rec.id) },
-        { label: '되돌리기', onClick: () => { removeRecord(rec.id); renderAll(); showToast('기록을 되돌렸어요'); } }
+        undoAction()
       ]
+    });
+  }
+
+  function cancelQuick(type) {
+    const today = todayStr();
+    const list = state.records
+      .filter((r) => r.date === today && r.type === type)
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    if (!list.length) {
+      showToast('취소할 오늘 ' + TYPE_META[type].ko + ' 출석이 없어요');
+      return;
+    }
+    const rec = list[0];
+    pushUndo('출석 취소');
+    removeRecord(rec.id);
+    saveState();
+    renderAll();
+    if (sheetDate) renderDaySheet();
+    showToast('오늘 ' + TYPE_META[type].ko + ' 출석을 취소했어요', {
+      timeout: UNDO_TOAST_MS,
+      actions: [undoAction()]
     });
   }
 
@@ -530,18 +627,14 @@
   function deleteRecord(id) {
     const rec = state.records.find((r) => r.id === id);
     if (!rec) return;
-    confirmDialog({
-      title: '기록 삭제',
-      message: fmtKoDate(rec.date) + ' ' + TYPE_META[rec.type].ko + ' 기록을 삭제할까요?\n삭제한 기록은 되돌릴 수 없어요.',
-      okLabel: '삭제',
-      danger: true
-    }).then((ok) => {
-      if (!ok) return;
-      removeRecord(id);
-      saveState();
-      renderAll();
-      if (sheetDate) renderDaySheet();
-      showToast('기록을 삭제했어요');
+    pushUndo('기록 삭제');
+    removeRecord(id);
+    saveState();
+    renderAll();
+    if (sheetDate) renderDaySheet();
+    showToast(fmtKoDate(rec.date) + ' 기록을 삭제했어요', {
+      timeout: UNDO_TOAST_MS,
+      actions: [undoAction()]
     });
   }
 
@@ -731,6 +824,7 @@
     editingId = null;
     $('#editBanner').hidden = true;
     $('#saveLogBtn').textContent = '💾 일지 저장';
+    $('#resetFormBtn').textContent = '✕ 작성 취소 / 비우기';
     $('#f-date').value = todayStr();
     $('#f-minutes').value = '';
     setType('gi');
@@ -748,6 +842,7 @@
     editingId = rec.id;
     $('#editBanner').hidden = false;
     $('#saveLogBtn').textContent = '✏️ 수정 저장';
+    $('#resetFormBtn').textContent = '↩ 수정 취소';
     $('#f-date').value = rec.date;
     $('#f-minutes').value = rec.minutes ? String(rec.minutes) : '';
     setType(rec.type);
@@ -767,6 +862,11 @@
     if (sheetDate) closeDaySheet();
     fillForm(rec);
     switchTab('log');
+  }
+  function clearLogForm() {
+    const wasEditing = !!editingId;
+    resetForm();
+    showToast(wasEditing ? '수정을 취소하고 새 일지 폼으로 돌아왔어요' : '입력 내용을 모두 비웠어요');
   }
 
   function saveLog() {
@@ -793,22 +893,24 @@
     if (editingId) {
       const rec = state.records.find((r) => r.id === editingId);
       if (rec) {
+        pushUndo('일지 수정');
         Object.assign(rec, data, { quick: false, updatedAt: Date.now() });
         saveState();
         resetForm();
         renderAll();
         switchTab('today');
-        showToast('일지를 수정했어요 ✏️');
+        showToast('일지를 수정했어요 ✏️', { timeout: UNDO_TOAST_MS, actions: [undoAction()] });
         return;
       }
     }
+    pushUndo('일지 저장');
     const rec = Object.assign({ id: uid(), quick: false, sample: false, createdAt: Date.now(), updatedAt: Date.now() }, data);
     state.records.push(rec);
     saveState();
     resetForm();
     renderAll();
     switchTab('today');
-    showToast('수련 일지가 저장됐어요! 🥋 잔디밭에 반영했어요', { timeout: 5000 });
+    showToast('수련 일지가 저장됐어요! 🥋 잔디밭에 반영했어요', { timeout: UNDO_TOAST_MS, actions: [undoAction()] });
   }
 
   /* ---------------- My techniques ---------------- */
@@ -1055,11 +1157,12 @@
         danger: false
       }).then((ok) => {
         if (!ok) return;
+        pushUndo('백업 복원');
         state = restored;
         saveState();
         syncFormToState();
         renderAll();
-        showToast('백업에서 기록 ' + state.records.length + '개를 복원했어요 📂');
+        showToast('백업에서 기록 ' + state.records.length + '개를 복원했어요 📂', { timeout: UNDO_TOAST_MS, actions: [undoAction()] });
       });
     };
     reader.onerror = function () { showToast('파일을 읽지 못했어요'); };
@@ -1208,6 +1311,7 @@
       : Promise.resolve(true);
     proceed.then((ok) => {
       if (!ok) return;
+      pushUndo('샘플 데이터 추가');
       const existingIds = {};
       state.records.forEach((r) => { existingIds[r.id] = true; });
       sample.records.forEach((r) => {
@@ -1232,25 +1336,32 @@
       saveState();
       renderAll();
       switchTab('today');
-      showToast('샘플 체험 데이터 ' + count + '개를 넣었어요 ✨ 잔디밭을 확인해 보세요', { timeout: 5200 });
+      showToast('샘플 체험 데이터 ' + count + '개를 넣었어요 ✨ 잔디밭을 확인해 보세요', { timeout: UNDO_TOAST_MS, actions: [undoAction()] });
     });
   }
 
   function wipeAll() {
+    const recN = state.records.length;
+    const techN = aggregateTech().length;
     confirmDialog({
       title: '전체 초기화',
-      message: '모든 수련 기록·기술 숙련도·벨트 정보가 삭제돼요.\n되돌릴 수 없으니 필요하면 먼저 백업(JSON)을 저장해 주세요.',
-      okLabel: '전체 삭제',
+      message: '현재 기록 ' + recN + '건 · 기술 ' + techN + '종 숙련도 · 벨트 정보(' + BELTS[state.belt.color].short + '벨트 · 그랄 ' + state.belt.stripes + ')가 모두 삭제돼요.\n실행 직후 8초 안에 “되돌리기”로 복구할 수 있어요. 필요하면 먼저 백업(JSON)을 저장해 주세요.',
+      okLabel: '초기화 실행',
       danger: true
     }).then((ok) => {
       if (!ok) return;
+      pushUndo('전체 초기화');
       state = defaultState();
       try { localStorage.removeItem(LS_KEY); } catch (e) {}
       saveState();
       resetForm();
       syncBeltInputs();
       renderAll();
-      showToast('모든 데이터를 초기화했어요');
+      if (sheetDate) renderDaySheet();
+      showToast('모든 데이터를 초기화했어요', {
+        timeout: UNDO_TOAST_MS,
+        actions: [{ label: '↩ 방금 초기화 되돌리기', undo: true, onClick: undoLast }]
+      });
     });
   }
   function syncBeltInputs() {
@@ -1301,7 +1412,19 @@
     // Quick add
     $('#quickGiBtn').addEventListener('click', () => quickAdd('gi'));
     $('#quickNogiBtn').addEventListener('click', () => quickAdd('nogi'));
+    $('#quickCancels').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-quick-cancel]');
+      if (b) cancelQuick(b.dataset.quickCancel);
+    });
     $('#quickOpenForm').addEventListener('click', () => { resetForm(); switchTab('log'); setTimeout(() => $('#f-date').focus(), 60); });
+
+    // Undo / wipe shortcuts
+    $('#undoLastBtn').addEventListener('click', undoLast);
+    ['#timelineWipeBtn', '#todayWipeBtn', '#wipeBtn'].forEach((sel) => {
+      const b = $(sel);
+      if (b) b.addEventListener('click', wipeAll);
+    });
+    $('#headerClearBtn').addEventListener('click', clearLogForm);
 
     // Day sheet
     $('#daySheetClose').addEventListener('click', closeDaySheet);
@@ -1381,8 +1504,8 @@
 
     // Form submit / reset
     $('#logForm').addEventListener('submit', (e) => { e.preventDefault(); saveLog(); });
-    $('#resetFormBtn').addEventListener('click', () => { resetForm(); showToast('입력 내용을 비웠어요'); });
-    $('#cancelEditBtn').addEventListener('click', () => { resetForm(); showToast('수정을 취소했어요'); });
+    $('#resetFormBtn').addEventListener('click', clearLogForm);
+    $('#cancelEditBtn').addEventListener('click', clearLogForm);
 
     // My techniques
     $('#techFilter').addEventListener('click', (e) => {
@@ -1399,36 +1522,45 @@
       const key = card && card.dataset.key;
       if (!key) return;
       const m = Number(b.dataset.m);
+      pushUndo('숙련도 변경');
       state.mastery[key] = m;
       saveState();
       renderTechTab();
-      showToast('숙련도를 “' + MASTERY[m] + '”로 바꿨어요');
+      showToast('숙련도를 “' + MASTERY[m] + '”로 바꿨어요', { timeout: UNDO_TOAST_MS, actions: [undoAction()] });
     });
 
     // Stats: belt / stripes / dates
     $('#beltPicker').addEventListener('click', (e) => {
       const b = e.target.closest('.belt-opt');
       if (!b) return;
+      pushUndo('벨트 변경');
       state.belt.color = b.dataset.belt;
       saveState();
       renderStatsTab();
+      updateUndoUI();
     });
     $('#stripePicker').addEventListener('click', (e) => {
       const b = e.target.closest('button[data-stripes]');
       if (!b) return;
+      pushUndo('그랄 변경');
       state.belt.stripes = Number(b.dataset.stripes);
       saveState();
       renderStatsTab();
+      updateUndoUI();
     });
     $('#beltPromotedAt').addEventListener('change', (e) => {
+      pushUndo('승급일 변경');
       state.belt.promotedAt = isValidDateStr(e.target.value) ? e.target.value : '';
       saveState();
       renderStatsTab();
+      updateUndoUI();
     });
     $('#beltStartedAt').addEventListener('change', (e) => {
+      pushUndo('수련 시작일 변경');
       state.belt.startedAt = isValidDateStr(e.target.value) ? e.target.value : '';
       saveState();
       renderStatsTab();
+      updateUndoUI();
     });
 
     // Data tools
@@ -1439,7 +1571,6 @@
       if (f) handleRestoreFile(f);
     });
     $('#sampleBtn').addEventListener('click', loadSampleData);
-    $('#wipeBtn').addEventListener('click', wipeAll);
 
     // Global keys
     document.addEventListener('keydown', (e) => {

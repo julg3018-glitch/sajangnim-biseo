@@ -1,5 +1,5 @@
 /* 📓 주짓수 수련 일지 & 출석 잔디밭 — PWA service worker (network-first) */
-const CACHE = 'bjj-log-pwa-v1';
+const CACHE = 'bjj-log-pwa-v1.2';
 const ASSETS = [
   './',
   './index.html',
