@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>사장님 비서 — 1인 사업자를 위한 AI 업무·정산·세무 대시보드</title>
-  <meta name="description" content="할 일, 매출·비용 정산, 마진·부가세 계산, 연간 세무 체크리스트까지 한 곳에서 끝내는 1인 사장님 전용 업무 비서 SaaS." />
+  <title>사장님 비서 — 1인 사업자 업무·정산·세무 대시보드 & 무료 웹툴 13종</title>
+  <meta name="description" content="할 일, 매출·비용 정산, 마진·부가세 계산, 연간 세무 체크리스트까지 한 곳에서 끝내는 1인 사장님 전용 업무 비서. 급여 계산기·견적서·답글·약관 체크·운세·연애 궁합·주짓수 도감·헌터 RPG·중고차 검색까지 무료 웹툴 13종을 함께 제공합니다." />
   <meta property="og:title" content="사장님 비서 — 1인 사업자 업무·정산·세무 대시보드" />
   <meta property="og:description" content="복잡한 장부·세무·일정 관리를 하루 3분으로. 무료 체험하고 Pro 얼리버드 혜택을 받아보세요." />
   <meta property="og:type" content="website" />
@@ -207,6 +207,39 @@
     }
     .feat-card h3 { font-size: 16px; margin: 0 0 6px; letter-spacing: -0.015em; }
     .feat-card p { font-size: 13.5px; color: var(--muted); margin: 0; }
+
+    /* Free tools hub */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .tool-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(229, 232, 239, 0.6);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .tool-card:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(15, 23, 42, 0.1); }
+    .tool-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      margin-bottom: 6px;
+    }
+    .tool-card h3 { font-size: 15.5px; margin: 0; letter-spacing: -0.015em; }
+    .tool-card p { font-size: 13px; color: var(--muted); margin: 0; flex: 1; }
+    .tool-go { font-size: 12.5px; font-weight: 700; color: var(--primary); margin-top: 6px; }
 
     /* Live Demo App */
     .app-shell {
@@ -424,18 +457,155 @@
     }
 
     @media (max-width: 900px) {
-      .features-grid, .pricing-grid { grid-template-columns: 1fr 1fr; }
+      .features-grid, .pricing-grid, .tools-grid { grid-template-columns: 1fr 1fr; }
       .app-hero { grid-template-columns: 1fr; }
       .waitlist-form { grid-template-columns: 1fr; }
       .price-card.featured { transform: none; }
     }
     @media (max-width: 600px) {
       .nav-links { display: none; }
-      .features-grid, .pricing-grid, .calc-result { grid-template-columns: 1fr; }
+      .features-grid, .pricing-grid, .tools-grid, .calc-result { grid-template-columns: 1fr; }
       .app-hero-stats { grid-template-columns: 1fr 1fr 1fr; }
       .hero { padding-top: 44px; }
     }
   </style>
+  <!-- SEO · GA4 -->
+  <link rel="canonical" href="https://julg3018-glitch.github.io/sajangnim-biseo/" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta property="og:url" content="https://julg3018-glitch.github.io/sajangnim-biseo/" />
+  <meta property="og:site_name" content="사장님 비서" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta name="twitter:card" content="summary" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://julg3018-glitch.github.io/sajangnim-biseo/#website",
+        "url": "https://julg3018-glitch.github.io/sajangnim-biseo/",
+        "name": "사장님 비서",
+        "description": "할 일, 매출·비용 정산, 마진·부가세 계산, 연간 세무 체크리스트까지 한 곳에서 끝내는 1인 사장님 전용 업무 비서. 급여 계산기·견적서·답글·약관 체크·운세·연애 궁합·주짓수 도감·헌터 RPG·중고차 검색까지 무료 웹툴 13종을 함께 제공합니다.",
+        "inLanguage": "ko-KR",
+        "publisher": {
+          "@type": "Organization",
+          "name": "사장님 비서"
+        }
+      },
+      {
+        "@id": "https://julg3018-glitch.github.io/sajangnim-biseo/#app",
+        "isPartOf": {
+          "@id": "https://julg3018-glitch.github.io/sajangnim-biseo/#website"
+        },
+        "@type": "WebApplication",
+        "name": "사장님 비서 — 1인 사업자 업무·정산·세무 대시보드",
+        "url": "https://julg3018-glitch.github.io/sajangnim-biseo/",
+        "description": "할 일, 매출·비용 정산, 마진·부가세 계산, 연간 세무 체크리스트까지 한 곳에서 끝내는 1인 사장님 전용 업무 비서. 급여 계산기·견적서·답글·약관 체크·운세·연애 궁합·주짓수 도감·헌터 RPG·중고차 검색까지 무료 웹툴 13종을 함께 제공합니다.",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "ko-KR",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "KRW"
+        }
+      },
+      {
+        "@type": "ItemList",
+        "name": "사장님 비서 무료 웹툴 13종",
+        "numberOfItems": 13,
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "사장님 비서 대시보드",
+            "url": "https://julg3018-glitch.github.io/sajangnim-biseo/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "급여·주휴수당·퇴직금·3.3% 계산기",
+            "url": "https://julg3018-glitch.github.io/sajangnim-biseo/pay/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "사장님 견적서 비서",
+            "url": "https://julg3018-glitch.github.io/sajangnim-biseo/invoice/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "name": "사장님 답글 비서",
+            "url": "https://julg3018-glitch.github.io/sajangnim-biseo/reply/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "name": "약관 체크 비서",
+            "url": "https://julg3018-glitch.github.io/sajangnim-biseo/terms/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 6,
+            "name": "2027 신년 운세·포춘쿠키",
+            "url": "https://julg3018-glitch.github.io/sajangnim-biseo/fortune/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 7,
+            "name": "연애 궁합·썸 온도 테스트",
+            "url": "https://julg3018-glitch.github.io/sajangnim-biseo/love/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 8,
+            "name": "인스타 올인원 툴",
+            "url": "https://julg3018-glitch.github.io/sajangnim-biseo/insta/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 9,
+            "name": "BJJ 주짓수 도감",
+            "url": "https://julg3018-glitch.github.io/sajangnim-biseo/bjj/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 10,
+            "name": "주짓수 수련 일지",
+            "url": "https://julg3018-glitch.github.io/sajangnim-biseo/bjj-log/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 11,
+            "name": "중고차 통합 검색·비교 허브",
+            "url": "https://julg3018-glitch.github.io/sajangnim-biseo/usedcar/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 12,
+            "name": "그림자 각성 — 방치형 헌터 RPG",
+            "url": "https://julg3018-glitch.github.io/sajangnim-biseo/hunter/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 13,
+            "name": "멸망의 각본: 마지막 독자",
+            "url": "https://julg3018-glitch.github.io/sajangnim-biseo/scenario/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- Google tag (gtag.js) — GA4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-HXTNYSX6HB"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-HXTNYSX6HB');
+  </script>
 </head>
 <body>
   <header>
@@ -448,6 +618,7 @@
         <a href="#features">기능</a>
         <a href="#demo">무료 체험</a>
         <a href="#pricing">요금제</a>
+        <a href="#tools">무료 도구 13종</a>
         <a href="reply/" style="color:var(--primary);">답글 생성기</a>
         <a href="invoice/" style="color:var(--primary);">견적서 PDF</a>
         <a href="pay/" style="color:var(--primary);">실수령·주휴수당</a>
@@ -574,6 +745,89 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tools">
+      <div class="container">
+        <div class="section-head">
+          <h2>무료 도구 13종, 한 곳에 모았습니다</h2>
+          <p>지금 보고 계신 사장님 비서 대시보드부터 급여·견적서·운세·주짓수 도감·헌터 RPG까지. 가입 없이 브라우저에서 바로 쓰는 무료 도구 13종입니다.</p>
+        </div>
+        <div class="tools-grid">
+          <a class="tool-card" href="pay/">
+            <span class="tool-icon" aria-hidden="true">💴</span>
+            <h3>급여·주휴수당·퇴직금·3.3% 계산기</h3>
+            <p>2026 최저시급 10,320원·4대보험 요율 반영. 실수령액·알바 주휴수당·퇴직금·3.3%를 1초에 계산.</p>
+            <span class="tool-go">바로 쓰기 →</span>
+          </a>
+          <a class="tool-card" href="invoice/">
+            <span class="tool-icon" aria-hidden="true">🧾</span>
+            <h3>사장님 견적서 비서</h3>
+            <p>품목·수량·단가만 넣으면 A4 견적서·거래명세서 완성. 부가세 10% 자동 계산, PDF 저장·인쇄.</p>
+            <span class="tool-go">바로 쓰기 →</span>
+          </a>
+          <a class="tool-card" href="reply/">
+            <span class="tool-icon" aria-hidden="true">💬</span>
+            <h3>사장님 답글 비서</h3>
+            <p>배민·쿠팡이츠 리뷰, 환불·배송지연 문의에 3가지 톤으로 3초 만에 복사하는 고객 응대 답글.</p>
+            <span class="tool-go">바로 쓰기 →</span>
+          </a>
+          <a class="tool-card" href="terms/">
+            <span class="tool-icon" aria-hidden="true">📑</span>
+            <h3>약관 체크 비서</h3>
+            <p>약관·계약서를 붙여넣으면 자동결제·위약금·면책 등 놓치기 쉬운 위험 문구를 1초 만에 점검.</p>
+            <span class="tool-go">바로 쓰기 →</span>
+          </a>
+          <a class="tool-card" href="fortune/">
+            <span class="tool-icon" aria-hidden="true">🔮</span>
+            <h3>2027 신년 운세·포춘쿠키</h3>
+            <p>이름과 출생연도로 보는 2027 정미년 신년 운세와 오늘의 포춘쿠키 뽑기.</p>
+            <span class="tool-go">바로 보기 →</span>
+          </a>
+          <a class="tool-card" href="love/">
+            <span class="tool-icon" aria-hidden="true">💖</span>
+            <h3>연애 궁합·썸 온도 테스트</h3>
+            <p>MBTI 16×16 궁합 점수, 8문항 썸 온도 체크, 커플 밸런스 게임 12제.</p>
+            <span class="tool-go">바로 보기 →</span>
+          </a>
+          <a class="tool-card" href="insta/">
+            <span class="tool-icon" aria-hidden="true">📸</span>
+            <h3>인스타 올인원 툴</h3>
+            <p>영문 폰트 변환, 줄바꿈 투명공백, 해시태그 30개 카운터, 릴스 첫 3초 훅 제목.</p>
+            <span class="tool-go">바로 쓰기 →</span>
+          </a>
+          <a class="tool-card" href="bjj/">
+            <span class="tool-icon" aria-hidden="true">🥋</span>
+            <h3>BJJ 주짓수 도감</h3>
+            <p>기술 도감 88선, AI 주짓수 코치, 영상·캡처 화면 분석, 2027 대회 일정·선수 랭킹·쉬운 룰.</p>
+            <span class="tool-go">바로 보기 →</span>
+          </a>
+          <a class="tool-card" href="bjj-log/">
+            <span class="tool-icon" aria-hidden="true">📓</span>
+            <h3>주짓수 수련 일지</h3>
+            <p>오늘 배운 기술 태그, 스파링 메모, 출석 잔디밭·연속 출석 스트릭, BJJ 도감 88종 연동.</p>
+            <span class="tool-go">바로 쓰기 →</span>
+          </a>
+          <a class="tool-card" href="usedcar/">
+            <span class="tool-icon" aria-hidden="true">🚗</span>
+            <h3>중고차 통합 검색·비교 허브</h3>
+            <p>예산·차종·연료 조건으로 도감 40종을 추리고 엔카·KB차차차·K Car 공식 검색으로 바로 연결.</p>
+            <span class="tool-go">바로 보기 →</span>
+          </a>
+          <a class="tool-card" href="hunter/">
+            <span class="tool-icon" aria-hidden="true">⚔️</span>
+            <h3>그림자 각성 — 방치형 헌터 RPG</h3>
+            <p>에픽 BGM, 주인공 vs 보스 실시간 공방, 7등급 21종 도감 뽑기, 6장 스토리.</p>
+            <span class="tool-go">플레이 →</span>
+          </a>
+          <a class="tool-card" href="scenario/">
+            <span class="tool-icon" aria-hidden="true">📖</span>
+            <h3>멸망의 각본: 마지막 독자</h3>
+            <p>서울을 무대로 한 오리지널 선택형 인터랙티브 RPG. 5개 막·42장면·7개 엔딩.</p>
+            <span class="tool-go">플레이 →</span>
+          </a>
         </div>
       </div>
     </section>
