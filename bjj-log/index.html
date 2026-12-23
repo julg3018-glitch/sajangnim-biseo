@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>📓 주짓수 수련 일지 &amp; 출석 잔디밭 — 오늘 배운 기술·스파링 메모·연속 출석·BJJ 도감 88종 연동 | 사장님 비서</title>
+  <meta name="description" content="주짓수(BJJ) 수련 일지 무료 웹앱 — 오늘 배운 기술 태그(BJJ 도감 88종 검색 연동), 스파링 라운드·컨디션 메모, GitHub식 출석 잔디밭 히트맵, 연속 출석 스트릭, 내 기술 숙련도(배움→연습중→주특기), 벨트·그랄, 기 vs 노기 비율, 월별 출석 차트, JSON 백업·복원. 모든 기록은 내 브라우저에만 저장됩니다." />
+  <meta property="og:title" content="📓 주짓수 수련 일지 &amp; 출석 잔디밭" />
+  <meta property="og:description" content="오늘 배운 기술·스파링 메모·연속 출석 잔디밭·BJJ 도감 88종 연동. 가입 없이 무료, 기록은 내 브라우저에만 저장." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://julg3018-glitch.github.io/sajangnim-biseo/bjj-log/" />
+  <meta property="og:image" content="https://julg3018-glitch.github.io/sajangnim-biseo/bjj-log/assets/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="theme-color" content="#0A0C11" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="주짓수 일지" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23161A24'/%3E%3Crect x='10' y='66' width='14' height='14' rx='3' fill='%23006D32'/%3E%3Crect x='28' y='66' width='14' height='14' rx='3' fill='%2326A641'/%3E%3Crect x='46' y='66' width='14' height='14' rx='3' fill='%2339D353'/%3E%3Crect x='64' y='66' width='14' height='14' rx='3' fill='%230E4429'/%3E%3Ccircle cx='50' cy='38' r='24' fill='%23FF4D3D'/%3E%3Ctext x='50' y='49' font-size='30' text-anchor='middle'%3E%F0%9F%A5%8B%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="style.css?v=1.0" />
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#today" aria-label="주짓수 수련 일지 홈">
+        <span class="brand-mark" aria-hidden="true">📓</span>
+        <span class="brand-text">주짓수 수련 일지<small>BJJ LOG · 사장님 비서</small></span>
+      </a>
+      <nav class="top-links" aria-label="바로가기">
+        <a class="top-link" href="../bjj/" target="_blank" rel="noopener">🥋 BJJ 도감 <span aria-hidden="true">↗</span></a>
+        <a class="top-link top-link-ghost" href="../" target="_blank" rel="noopener">사장님 비서 <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ 🏠 오늘·잔디 ============ -->
+    <section class="panel" id="panel-today" role="tabpanel" aria-labelledby="tab-today">
+      <div class="hero-row">
+        <div>
+          <p class="eyebrow" id="todayEyebrow">TODAY</p>
+          <h1 class="page-title">오늘도 매트 위에서 <span aria-hidden="true">🥋</span></h1>
+          <p class="page-sub" id="todayGreeting">오늘의 수련을 기록하고 잔디밭을 채워 보세요.</p>
+        </div>
+        <div class="today-badge" id="todayBadge">오늘 아직 미출석</div>
+      </div>
+
+      <div class="stat-grid" aria-label="출석 요약">
+        <article class="stat-card">
+          <span class="stat-ico" aria-hidden="true">📅</span>
+          <p class="stat-label">총 출석 일수</p>
+          <p class="stat-value"><strong id="statTotalDays">0</strong><span>일</span></p>
+          <p class="stat-sub" id="statTotalSub">총 0회 · 0시간</p>
+        </article>
+        <article class="stat-card stat-card-sky">
+          <span class="stat-ico" aria-hidden="true">🗓️</span>
+          <p class="stat-label">이번 달 수련</p>
+          <p class="stat-value"><strong id="statMonthDays">0</strong><span>일</span></p>
+          <p class="stat-sub" id="statMonthSub">0회 · 0분</p>
+        </article>
+        <article class="stat-card stat-card-fire">
+          <span class="stat-ico" aria-hidden="true">🔥</span>
+          <p class="stat-label">연속 스트릭</p>
+          <p class="stat-value"><strong id="statStreakDays">0</strong><span>일</span></p>
+          <p class="stat-sub" id="statStreakSub">연속 0주 · 최장 0일</p>
+        </article>
+      </div>
+
+      <div class="dash-grid">
+        <section class="card heat-card" aria-labelledby="heatTitle">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" id="heatTitle">출석 잔디밭</h2>
+              <p class="card-sub">최근 20주 · 칸을 누르면 그날 기록이 열려요</p>
+            </div>
+            <div class="heat-legend" aria-hidden="true">
+              <span>0</span><i class="lg lg-0"></i><i class="lg lg-1"></i><i class="lg lg-2"></i><span>2+</span>
+            </div>
+          </div>
+          <div class="heat-wrap">
+            <div class="heat-months" id="heatMonths" aria-hidden="true"></div>
+            <div class="heat-body">
+              <div class="heat-days" aria-hidden="true"><span>월</span><span></span><span>수</span><span></span><span>금</span><span></span><span>일</span></div>
+              <div class="heat-grid" id="heatGrid" role="grid" aria-label="최근 20주 출석 잔디밭"></div>
+            </div>
+          </div>
+          <p class="heat-foot" id="heatFoot">이 기간 0일 출석 · 최다 연속 0일</p>
+        </section>
+
+        <section class="card quick-card" aria-labelledby="quickTitle">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" id="quickTitle">빠른 원탭 출석</h2>
+              <p class="card-sub">오늘 수련했으면 여기서 1초 컷!</p>
+            </div>
+          </div>
+          <div class="quick-btns">
+            <button type="button" class="quick-btn quick-gi" id="quickGiBtn" data-quick="gi">
+              <span class="quick-emoji" aria-hidden="true">🥋</span>
+              <span class="quick-text"><strong>오늘 기(Gi) 출석</strong><small>도복 입고 · 기본 60분으로 바로 기록</small></span>
+              <span class="quick-mark" aria-hidden="true">＋</span>
+            </button>
+            <button type="button" class="quick-btn quick-nogi" id="quickNogiBtn" data-quick="nogi">
+              <span class="quick-emoji" aria-hidden="true">🤼</span>
+              <span class="quick-text"><strong>오늘 노기(No-Gi) 출석</strong><small>래시가드 · 기본 60분으로 바로 기록</small></span>
+              <span class="quick-mark" aria-hidden="true">＋</span>
+            </button>
+          </div>
+          <button type="button" class="link-btn" id="quickOpenForm">시간·기술까지 자세히 기록하기 <span aria-hidden="true">→</span></button>
+        </section>
+
+        <section class="card timeline-card" aria-labelledby="timelineTitle">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" id="timelineTitle">최근 수련 로그</h2>
+              <p class="card-sub">오른쪽 ✏️ 수정 · 🗑️ 삭제</p>
+            </div>
+            <span class="pill" id="timelineCount">0개</span>
+          </div>
+          <ul class="timeline" id="timelineList"></ul>
+          <div class="empty" id="timelineEmpty" hidden>
+            <p class="empty-emoji" aria-hidden="true">🥋</p>
+            <p class="empty-title">아직 수련 기록이 없어요</p>
+            <p class="empty-sub">위의 <strong>원탭 출석</strong> 버튼으로 오늘 첫 잔디를 심어 보세요.</p>
+            <div class="empty-actions">
+              <button type="button" class="btn btn-primary" data-goto="log">＋ 첫 일지 쓰기</button>
+              <button type="button" class="btn btn-ghost" data-sample-cta>✨ 샘플 데이터로 둘러보기</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ============ ➕ 기록하기 ============ -->
+    <section class="panel" id="panel-log" role="tabpanel" aria-labelledby="tab-log" hidden>
+      <div class="hero-row">
+        <div>
+          <p class="eyebrow">NEW LOG</p>
+          <h1 class="page-title">수련 일지 기록하기</h1>
+          <p class="page-sub">오늘 배운 기술을 태그해 두면 <strong>내 기술</strong>에 자동으로 쌓여요.</p>
+        </div>
+      </div>
+
+      <form id="logForm" class="card form-card" novalidate autocomplete="off">
+        <div class="edit-banner" id="editBanner" hidden>
+          <span>✏️ 기존 일지를 수정하고 있어요</span>
+          <button type="button" class="btn btn-ghost btn-small" id="cancelEditBtn">수정 취소</button>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="f-date">📅 날짜</label>
+          <input type="date" id="f-date" class="input" required />
+        </div>
+
+        <div class="field">
+          <span class="field-label" id="f-typeLabel">🥋 종목</span>
+          <div class="seg seg-types" id="f-type" role="radiogroup" aria-labelledby="f-typeLabel">
+            <button type="button" class="seg-btn is-active" role="radio" aria-checked="true" data-type="gi">🥋 기 Gi</button>
+            <button type="button" class="seg-btn" role="radio" aria-checked="false" data-type="nogi">🤼 노기 No-Gi</button>
+            <button type="button" class="seg-btn" role="radio" aria-checked="false" data-type="open">오픈매트</button>
+            <button type="button" class="seg-btn" role="radio" aria-checked="false" data-type="seminar">세미나</button>
+            <button type="button" class="seg-btn" role="radio" aria-checked="false" data-type="comp">🏆 대회</button>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="f-minutes">⏱️ 수련 시간(분)</label>
+            <input type="number" id="f-minutes" class="input" inputmode="numeric" min="0" max="600" step="5" placeholder="예: 60" />
+            <div class="mini-chips" id="minuteChips" aria-label="시간 빠른 선택">
+              <button type="button" data-min="30">30</button>
+              <button type="button" data-min="45">45</button>
+              <button type="button" data-min="60">60</button>
+              <button type="button" data-min="90">90</button>
+              <button type="button" data-min="120">120</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label" id="roundsLabel">🤼 스파링 라운드</span>
+            <div class="stepper" role="group" aria-labelledby="roundsLabel">
+              <button type="button" class="step-btn" data-step="-1" aria-label="라운드 줄이기">−</button>
+              <output id="f-roundsOut" aria-live="polite">0</output>
+              <button type="button" class="step-btn" data-step="1" aria-label="라운드 늘리기">＋</button>
+            </div>
+            <input type="hidden" id="f-rounds" value="0" />
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label" id="f-intensityLabel">💪 컨디션·강도 <span class="label-note">1 낮음 ~ 5 최고</span></span>
+          <div class="seg seg-mood" id="f-intensity" role="radiogroup" aria-labelledby="f-intensityLabel">
+            <button type="button" class="mood-btn" role="radio" aria-checked="false" data-mood="1"><span aria-hidden="true">😴</span><small>매우 낮음</small></button>
+            <button type="button" class="mood-btn" role="radio" aria-checked="false" data-mood="2"><span aria-hidden="true">😐</span><small>낮음</small></button>
+            <button type="button" class="mood-btn is-active" role="radio" aria-checked="true" data-mood="3"><span aria-hidden="true">🙂</span><small>보통</small></button>
+            <button type="button" class="mood-btn" role="radio" aria-checked="false" data-mood="4"><span aria-hidden="true">💪</span><small>높음</small></button>
+            <button type="button" class="mood-btn" role="radio" aria-checked="false" data-mood="5"><span aria-hidden="true">🔥</span><small>최고</small></button>
+          </div>
+        </div>
+
+        <div class="field tech-field">
+          <label class="field-label" for="f-techSearch">🔍 오늘 배운 기술 <span class="label-note">BJJ 도감 88종 검색 · 직접 입력도 가능</span></label>
+          <div class="tech-search-wrap">
+            <input type="search" id="f-techSearch" class="input" placeholder="예: 트라이앵글, 암바, 스윕, 백 컨트롤..." autocomplete="off" role="combobox" aria-expanded="false" aria-controls="techSuggest" aria-autocomplete="list" />
+          </div>
+          <div class="tech-suggest" id="techSuggest" role="listbox" aria-label="도감 기술 검색 결과" hidden></div>
+          <div class="picked-techs" id="pickedTechs" aria-live="polite"></div>
+          <p class="field-hint">선택한 도감 기술의 이름을 누르면 <strong>BJJ 도감 ↗</strong>으로 이동해요.</p>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="f-good">✅ 잘된 점</label>
+          <textarea id="f-good" class="input" rows="2" maxlength="300" placeholder="예: 클로즈드 가드에서 크로스 칼라 그립이 잘 잡혔다"></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label" for="f-stuck">🧱 막힌 점</label>
+          <textarea id="f-stuck" class="input" rows="2" maxlength="300" placeholder="예: 하프 가드에서 언더훅을 못 잡았다"></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label" for="f-goal">🎯 다음 목표</label>
+          <textarea id="f-goal" class="input" rows="2" maxlength="300" placeholder="예: 다음 주는 트라이앵글 세팅 3번 연습하기"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary btn-lg" id="saveLogBtn">💾 일지 저장</button>
+          <button type="button" class="btn btn-ghost" id="resetFormBtn">초기화</button>
+        </div>
+        <p class="form-note">🔒 모든 기록은 이 브라우저의 <code>localStorage</code>에만 저장돼요. 서버로 전송되지 않습니다.</p>
+      </form>
+    </section>
+
+    <!-- ============ 📚 내 기술 ============ -->
+    <section class="panel" id="panel-tech" role="tabpanel" aria-labelledby="tab-tech" hidden>
+      <div class="hero-row">
+        <div>
+          <p class="eyebrow">MY TECHNIQUES</p>
+          <h1 class="page-title">내 기술 <span aria-hidden="true">📚</span></h1>
+          <p class="page-sub">일지에 태그한 기술이 자동으로 집계돼요. 숙련도를 <strong>배움 → 연습중 → 주특기</strong>로 올려 보세요.</p>
+        </div>
+      </div>
+
+      <div class="tech-summary" id="techSummary" aria-label="기술 요약">
+        <span class="sum-chip"><strong id="sumTechCount">0</strong>종 기록</span>
+        <span class="sum-chip sum-baeum"><strong id="sumBaeum">0</strong> 배움</span>
+        <span class="sum-chip sum-yeon"><strong id="sumYeon">0</strong> 연습중</span>
+        <span class="sum-chip sum-ju"><strong id="sumJu">0</strong> 주특기</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="filter-row" id="techFilter" role="tablist" aria-label="숙련도 필터">
+          <button type="button" class="filter-chip is-active" data-filter="all" role="tab" aria-selected="true">전체</button>
+          <button type="button" class="filter-chip" data-filter="0" role="tab" aria-selected="false">배움</button>
+          <button type="button" class="filter-chip" data-filter="1" role="tab" aria-selected="false">연습중</button>
+          <button type="button" class="filter-chip" data-filter="2" role="tab" aria-selected="false">주특기</button>
+        </div>
+        <div class="search-mini">
+          <input type="search" id="myTechSearch" class="input input-small" placeholder="내 기술 검색" aria-label="내 기술 검색" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="tech-list" id="myTechList"></div>
+      <div class="empty" id="techEmpty" hidden>
+        <p class="empty-emoji" aria-hidden="true">📚</p>
+        <p class="empty-title">아직 기록한 기술이 없어요</p>
+        <p class="empty-sub">일지를 쓰면서 오늘 배운 기술을 태그하면 여기에 자동으로 쌓여요.</p>
+        <div class="empty-actions">
+          <button type="button" class="btn btn-primary" data-goto="log">＋ 일지 쓰러 가기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 📊 통계·벨트 ============ -->
+    <section class="panel" id="panel-stats" role="tabpanel" aria-labelledby="tab-stats" hidden>
+      <div class="hero-row">
+        <div>
+          <p class="eyebrow">STATS &amp; BELT</p>
+          <h1 class="page-title">통계·벨트 <span aria-hidden="true">📊</span></h1>
+          <p class="page-sub">성장의 흔적을 한눈에. 벨트와 그랄도 여기서 관리해요.</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <section class="card belt-card" aria-labelledby="beltTitle">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" id="beltTitle">내 벨트 &amp; 그랄</h2>
+              <p class="card-sub">벨트를 누르고, 그랄(스트라이프)을 클릭해 조정하세요</p>
+            </div>
+            <span class="pill" id="beltPill">화이트벨트 · 그랄 0</span>
+          </div>
+
+          <div class="belt-visual" id="beltVisual" aria-hidden="true"></div>
+          <p class="belt-caption" id="beltCaption">승급일·수련 시작일을 입력하면 D-day를 보여드려요.</p>
+
+          <div class="belt-picker" id="beltPicker" role="radiogroup" aria-label="벨트 선택">
+            <button type="button" class="belt-opt" role="radio" aria-checked="false" data-belt="white"><i class="dot dot-white"></i>화이트</button>
+            <button type="button" class="belt-opt" role="radio" aria-checked="false" data-belt="blue"><i class="dot dot-blue"></i>블루</button>
+            <button type="button" class="belt-opt" role="radio" aria-checked="false" data-belt="purple"><i class="dot dot-purple"></i>퍼플</button>
+            <button type="button" class="belt-opt" role="radio" aria-checked="false" data-belt="brown"><i class="dot dot-brown"></i>브라운</button>
+            <button type="button" class="belt-opt" role="radio" aria-checked="false" data-belt="black"><i class="dot dot-black"></i>블랙</button>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="stripeLabel">그랄 (스트라이프 0~4)</span>
+            <div class="stripe-picker" id="stripePicker" role="radiogroup" aria-labelledby="stripeLabel">
+              <button type="button" role="radio" aria-checked="false" data-stripes="0"><span class="stripe-dot"></span>0</button>
+              <button type="button" role="radio" aria-checked="false" data-stripes="1"><span class="stripe-dot"></span>1</button>
+              <button type="button" role="radio" aria-checked="false" data-stripes="2"><span class="stripe-dot"></span>2</button>
+              <button type="button" role="radio" aria-checked="false" data-stripes="3"><span class="stripe-dot"></span>3</button>
+              <button type="button" role="radio" aria-checked="false" data-stripes="4"><span class="stripe-dot"></span>4</button>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label" for="beltPromotedAt">🎉 승급일</label>
+              <input type="date" id="beltPromotedAt" class="input" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="beltStartedAt">🥋 수련 시작일</label>
+              <input type="date" id="beltStartedAt" class="input" />
+            </div>
+          </div>
+        </section>
+
+        <div class="stats-col">
+          <section class="card ratio-card" aria-labelledby="ratioTitle">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="ratioTitle">기 vs 노기 비율</h2>
+                <p class="card-sub" id="ratioSub">기록 0회 기준</p>
+              </div>
+            </div>
+            <div class="ratio-bar" id="ratioBar" role="img" aria-label="기와 노기 비율"></div>
+            <ul class="ratio-legend" id="ratioLegend"></ul>
+          </section>
+
+          <section class="card chart-card" aria-labelledby="chartTitle">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title" id="chartTitle">최근 6개월 월별 출석</h2>
+                <p class="card-sub">월별 출석 일수 (일)</p>
+              </div>
+              <span class="pill" id="chartPeak">최다 0일</span>
+            </div>
+            <div class="mchart" id="mchart" role="img" aria-label="최근 6개월 월별 출석 일수 막대 차트"></div>
+            <div class="mini-stats" id="miniStats" aria-label="기록 요약"></div>
+          </section>
+        </div>
+      </div>
+
+      <section class="card data-card" aria-labelledby="dataTitle">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" id="dataTitle">데이터 백업 · 복원</h2>
+            <p class="card-sub">기록은 이 브라우저에만 저장돼요. 백업 파일(JSON)로 다른 기기에서도 복원할 수 있어요.</p>
+          </div>
+        </div>
+        <div class="data-actions">
+          <button type="button" class="btn btn-ghost" id="backupBtn">💾 데이터 백업 (JSON 저장)</button>
+          <button type="button" class="btn btn-ghost" id="restoreBtn">📂 복원 (JSON 불러오기)</button>
+          <button type="button" class="btn btn-ghost" id="sampleBtn">✨ 샘플 체험 데이터 넣기</button>
+          <button type="button" class="btn btn-danger-ghost" id="wipeBtn">🗑️ 전체 초기화</button>
+        </div>
+        <p class="data-meta" id="dataMeta">기록 0개 · 마지막 저장 —</p>
+        <input type="file" id="restoreInput" accept="application/json,.json" hidden />
+      </section>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-links">
+      <a href="../bjj/" target="_blank" rel="noopener">🥋 BJJ 도감으로 이동 <span aria-hidden="true">↗</span></a>
+      <a href="../" target="_blank" rel="noopener">🏢 사장님 비서 허브 <span aria-hidden="true">↗</span></a>
+      <a href="mailto:julg489@naver.com">✉️ 문의 메일 julg489@naver.com</a>
+    </div>
+    <p class="footer-note">📓 주짓수 수련 일지 &amp; 출석 잔디밭 · 사장님 비서 무료 웹툴 · 기록은 내 브라우저(localStorage)에만 저장 · 주짓수 기술 정보는 일반 정보용이며 공식 규정은 소속 도장·주최 기관을 확인하세요.</p>
+  </footer>
+
+  <nav class="tabbar" role="tablist" aria-label="주 메뉴">
+    <button type="button" class="tab is-active" role="tab" id="tab-today" data-tab="today" aria-selected="true" aria-controls="panel-today">
+      <span class="tab-ico" aria-hidden="true">🏠</span><span class="tab-label">오늘·잔디</span>
+    </button>
+    <button type="button" class="tab" role="tab" id="tab-log" data-tab="log" aria-selected="false" aria-controls="panel-log">
+      <span class="tab-ico" aria-hidden="true">➕</span><span class="tab-label">기록하기</span>
+    </button>
+    <button type="button" class="tab" role="tab" id="tab-tech" data-tab="tech" aria-selected="false" aria-controls="panel-tech">
+      <span class="tab-ico" aria-hidden="true">📚</span><span class="tab-label">내 기술</span>
+    </button>
+    <button type="button" class="tab" role="tab" id="tab-stats" data-tab="stats" aria-selected="false" aria-controls="panel-stats">
+      <span class="tab-ico" aria-hidden="true">📊</span><span class="tab-label">통계·벨트</span>
+    </button>
+  </nav>
+
+  <!-- 그날 기록 상세 시트 -->
+  <div class="sheet" id="daySheet" hidden>
+    <div class="sheet-backdrop" data-sheet-close="1"></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="daySheetTitle">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div>
+          <h2 id="daySheetTitle">날짜</h2>
+          <p id="daySheetSub">수련 기록</p>
+        </div>
+        <button type="button" class="icon-btn" id="daySheetClose" aria-label="닫기">✕</button>
+      </div>
+      <div class="sheet-body" id="daySheetBody"></div>
+      <div class="sheet-foot">
+        <button type="button" class="btn btn-primary" id="daySheetAdd">＋ 이 날짜로 기록 추가</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 확인 모달 -->
+  <div class="modal" id="confirmModal" hidden>
+    <div class="modal-backdrop" data-confirm-cancel="1"></div>
+    <div class="modal-panel" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
+      <h2 id="confirmTitle">확인</h2>
+      <p id="confirmMsg"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="confirmCancel">취소</button>
+        <button type="button" class="btn btn-primary" id="confirmOk">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="data.js?v=1.0"></script>
+  <script src="app.js?v=1.0"></script>
+</body>
+</html>
