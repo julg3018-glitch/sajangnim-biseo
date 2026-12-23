@@ -29,6 +29,7 @@
   const LS_FAV = 'bjj_favorites_v1';
   const LS_KNOW = 'bjj_knowledge_best_v1';
   const LS_STYLE = 'bjj_style_best_v1';
+  const LS_CHECKLIST = 'bjj_checklist_v1';
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
@@ -88,9 +89,11 @@
     });
     if (!opts || opts.scroll !== false) {
       const panel = $('#panel-' + tab);
+      const anchorEl = opts && opts.anchor ? document.getElementById(opts.anchor) : null;
       const target = () => {
         const stickyBottom = $('.tabbar').getBoundingClientRect().bottom;
-        const pTop = panel.getBoundingClientRect().top + window.scrollY;
+        const baseEl = (anchorEl && anchorEl.getClientRects().length) ? anchorEl : panel;
+        const pTop = baseEl.getBoundingClientRect().top + window.scrollY;
         return Math.max(0, pTop - stickyBottom + 4);
       };
       const jump = () => {
@@ -123,7 +126,10 @@
     });
     document.addEventListener('click', (e) => {
       const goto = e.target.closest('[data-goto]');
-      if (goto) switchTab(goto.dataset.goto);
+      if (goto) {
+        const anchor = goto.dataset.anchor;
+        switchTab(goto.dataset.goto, anchor ? { anchor: anchor } : undefined);
+      }
     });
     const hash = (location.hash || '').replace('#', '');
     if (TABS.includes(hash)) switchTab(hash, { scroll: false });
@@ -1035,6 +1041,200 @@
     }
   }
 
+  /* ---------------- Beginner guide (v2.1) ---------------- */
+  const BEGIN = DATA.beginner || {};
+  const bg = {
+    open: new Set(),
+    checked: new Set(loadJSON(LS_CHECKLIST, []))
+  };
+
+  function scrollToEl(el) {
+    if (!el) return;
+    const stickyBottom = $('.tabbar').getBoundingClientRect().bottom;
+    const top = el.getBoundingClientRect().top + window.scrollY - stickyBottom - 4;
+    try { window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); }
+    catch (e) { window.scrollTo(0, Math.max(0, top)); }
+  }
+
+  function renderQuickRules() {
+    const el = $('#rules3');
+    if (!el) return;
+    el.innerHTML = (BEGIN.quickRules || []).map(r =>
+      '<article class="rule-card rule-' + esc(r.color) + '">' +
+        '<div class="rule-top"><span class="rule-num" aria-hidden="true">' + esc(r.num) + '</span><span class="rule-ic" aria-hidden="true">' + r.icon + '</span></div>' +
+        '<h4 class="rule-title">' + esc(r.title) + '</h4>' +
+        '<p class="rule-desc">' + esc(r.desc) + '</p>' +
+        '<span class="rule-tag">' + esc(r.tag) + '</span>' +
+      '</article>'
+    ).join('');
+  }
+
+  function renderSituations() {
+    const el = $('#sitGrid');
+    if (!el) return;
+    el.innerHTML = (BEGIN.situations || []).map((s, i) => {
+      const open = bg.open.has(i);
+      return '<button type="button" class="qs-card' + (open ? ' is-open' : '') + '" data-sit="' + i + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="sitAns' + i + '">' +
+        '<span class="qs-top"><span class="qs-idx">Q' + (i + 1) + '</span><span class="qs-hint">' + (open ? '다시 누르면 접혀요' : '눌러서 정답 보기') + '</span></span>' +
+        '<span class="qs-q">' + esc(s.q) + '</span>' +
+        '<span class="qs-answer" id="sitAns' + i + '"' + (open ? '' : ' hidden') + '>' +
+          '<span class="qs-pts tone-' + esc(s.tone) + '">' + esc(s.pts) + '</span>' +
+          '<span class="qs-label">' + esc(s.label) + '</span>' +
+          '<span class="qs-exp">' + esc(s.exp) + '</span>' +
+        '</span>' +
+      '</button>';
+    }).join('');
+    updateSitProgress();
+  }
+
+  function updateSitProgress() {
+    const total = (BEGIN.situations || []).length;
+    const n = bg.open.size;
+    const count = $('#sitCount');
+    if (count) count.innerHTML = '정답 확인 <b>' + n + '</b> / ' + total + ' — 카드를 누르면 정답이 펼쳐져요';
+    const reset = $('#sitReset');
+    if (reset) reset.hidden = n === 0;
+  }
+
+  function initSituations() {
+    const grid = $('#sitGrid');
+    if (!grid) return;
+    grid.addEventListener('click', (e) => {
+      const card = e.target.closest('.qs-card');
+      if (!card) return;
+      const i = parseInt(card.dataset.sit, 10);
+      const ans = card.querySelector('.qs-answer');
+      const hint = card.querySelector('.qs-hint');
+      const open = !bg.open.has(i);
+      if (open) bg.open.add(i); else bg.open.delete(i);
+      card.classList.toggle('is-open', open);
+      card.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (ans) ans.hidden = !open;
+      if (hint) hint.textContent = open ? '다시 누르면 접혀요' : '눌러서 정답 보기';
+      updateSitProgress();
+    });
+    const reset = $('#sitReset');
+    if (reset) reset.addEventListener('click', () => {
+      bg.open.clear();
+      renderSituations();
+    });
+  }
+
+  function renderFouls() {
+    const el = $('#foulList');
+    if (!el) return;
+    el.innerHTML = (BEGIN.fouls || []).map((f, i) =>
+      '<article class="foul-item">' +
+        '<div class="foul-head"><span class="foul-rank">' + (i + 1) + '</span><span class="foul-ic" aria-hidden="true">' + f.icon + '</span><h4 class="foul-title">' + esc(f.title) + '</h4></div>' +
+        '<p class="foul-why"><b>왜 위험?</b> ' + esc(f.why) + '</p>' +
+        '<p class="foul-alt"><b>대신 이렇게</b> ' + esc(f.alt) + '</p>' +
+      '</article>'
+    ).join('');
+    const note = $('#foulNote');
+    if (note) note.textContent = BEGIN.foulNote || '';
+  }
+
+  function renderBelts() {
+    const el = $('#beltTrack');
+    if (!el) return;
+    el.innerHTML = (BEGIN.belts || []).map(b =>
+      '<li class="belt-item">' +
+        '<span class="belt-bar" style="background:' + esc(b.color) + '" aria-hidden="true"></span>' +
+        '<span class="belt-name">' + esc(b.ko) + '</span>' +
+        '<span class="belt-en">' + esc(b.en) + '</span>' +
+        '<span class="belt-phase">' + esc(b.phase) + '</span>' +
+        '<span class="belt-period">' + esc(b.period) + '</span>' +
+      '</li>'
+    ).join('');
+    const note = $('#beltNote');
+    if (note) note.textContent = BEGIN.beltNote || '';
+  }
+
+  function renderGiCompare() {
+    const el = $('#giTable');
+    if (!el) return;
+    const head = '<div class="gi-row gi-head-row" role="row">' +
+      '<span class="gi-label" role="columnheader">구분</span>' +
+      '<span class="gi-col gi-col-gi" role="columnheader">🥋 기 (Gi)</span>' +
+      '<span class="gi-col gi-col-nogi" role="columnheader">🩳 노기 (No-Gi)</span>' +
+      '</div>';
+    el.innerHTML = head + (BEGIN.giCompare || []).map(r =>
+      '<div class="gi-row" role="row">' +
+        '<span class="gi-label" role="rowheader">' + esc(r.label) + '</span>' +
+        '<span class="gi-col" role="cell">' + esc(r.gi) + '</span>' +
+        '<span class="gi-col" role="cell">' + esc(r.nogi) + '</span>' +
+      '</div>'
+    ).join('');
+  }
+
+  function renderChecklist() {
+    const el = $('#checkList');
+    if (!el) return;
+    el.innerHTML = (BEGIN.checklist || []).map(c => {
+      const done = bg.checked.has(c.id);
+      return '<label class="check-item' + (done ? ' is-done' : '') + '">' +
+        '<input type="checkbox" data-check="' + esc(c.id) + '"' + (done ? ' checked' : '') + ' />' +
+        '<span class="check-text"><strong>' + esc(c.text) + '</strong><small>' + esc(c.tip) + '</small></span>' +
+      '</label>';
+    }).join('');
+    updateChecklistUI();
+  }
+
+  function updateChecklistUI() {
+    const total = (BEGIN.checklist || []).length;
+    const valid = (BEGIN.checklist || []).filter(c => bg.checked.has(c.id)).length;
+    const count = $('#checkCount');
+    if (count) count.innerHTML = '준비 완료 <b>' + valid + '</b> / ' + total;
+    const fill = $('#checkFill');
+    if (fill) fill.style.width = (total ? (valid / total * 100) : 0) + '%';
+    const reset = $('#checkReset');
+    if (reset) reset.disabled = valid === 0;
+  }
+
+  function initBeginner() {
+    if (!BEGIN.quickRules) return;
+    renderQuickRules();
+    renderSituations();
+    initSituations();
+    renderFouls();
+    renderBelts();
+    renderGiCompare();
+    renderChecklist();
+
+    const list = $('#checkList');
+    if (list) {
+      list.addEventListener('change', (e) => {
+        const cb = e.target.closest('input[data-check]');
+        if (!cb) return;
+        const items = BEGIN.checklist || [];
+        const before = items.filter(c => bg.checked.has(c.id)).length;
+        if (cb.checked) bg.checked.add(cb.dataset.check); else bg.checked.delete(cb.dataset.check);
+        const after = items.filter(c => bg.checked.has(c.id)).length;
+        saveJSON(LS_CHECKLIST, items.filter(c => bg.checked.has(c.id)).map(c => c.id));
+        const item = cb.closest('.check-item');
+        if (item) item.classList.toggle('is-done', cb.checked);
+        updateChecklistUI();
+        if (after === items.length && before < items.length) toast('첫날 준비 완료! 🥋 자신 있게 가세요!');
+      });
+    }
+    const reset = $('#checkReset');
+    if (reset) reset.addEventListener('click', () => {
+      bg.checked.clear();
+      saveJSON(LS_CHECKLIST, []);
+      renderChecklist();
+    });
+
+    $$('.bg-jump a').forEach(a => {
+      a.addEventListener('click', (e) => {
+        const id = (a.getAttribute('href') || '').replace('#', '');
+        const target = document.getElementById(id);
+        if (!target) return;
+        e.preventDefault();
+        scrollToEl(target);
+      });
+    });
+  }
+
   /* ---------------- Init ---------------- */
   function init() {
     initTabs();
@@ -1047,6 +1247,7 @@
     initGlossary();
     initQuiz();
     initRankings();
+    initBeginner();
     renderDex();
     refreshChips();
   }

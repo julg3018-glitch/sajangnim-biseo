@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>🥋 주짓수 기술·포지션 도감 · 선수 랭킹 · 영상 &amp; 퀴즈 — 초보자용 BJJ 가이드 | 사장님 비서</title>
-  <meta name="description" content="브라질리언 주짓수(BJJ) 초보자를 위한 기술 도감 63선 + 기술별 추천 영상, 포지션 흐름 맵, 2026 선수 랭킹(IBJJF·FloGrappling), IBJJF 점수표·용어 사전, 그리고 내 주짓수 스타일을 알려주는 바이럴 퀴즈까지 무료로." />
+  <title>🥋 주짓수 초보자 쉬운 룰 · 기술 도감 · 선수 랭킹 · 영상 &amp; 퀴즈 — BJJ 가이드 | 사장님 비서</title>
+  <meta name="description" content="브라질리언 주짓수(BJJ) 초보자 입문 가이드 — 3줄로 끝내는 쉬운 룰, 이럴 때 몇 점? 상황별 점수 카드, 화이트벨트 반칙·부상 주의 TOP 8, 벨트 순서·기 vs 노기 비교, 도장 첫날 체크리스트까지. 기술 도감 63선 + 추천 영상, 포지션 흐름 맵, 2026 선수 랭킹, 용어 사전, 스타일 퀴즈 무료." />
   <meta property="og:title" content="🥋 주짓수 기술·포지션 도감 · 2026 선수 랭킹 · 영상" />
-  <meta property="og:description" content="가드·패스·스윕·서브미션 63개 기술 도감 + 기술별 추천 영상 + 2026 선수 랭킹 + 포지션 흐름 맵 + 내 주짓수 스타일 테스트. 초보자용 BJJ 필드 가이드." />
+  <meta property="og:description" content="3줄 쉬운 룰 + 이럴 때 몇 점? 상황별 점수 + 반칙 TOP 8 + 첫날 체크리스트 + 가드·패스·스윕·서브미션 63개 기술 도감 + 2026 선수 랭킹 + 스타일 테스트. 초보자용 BJJ 필드 가이드." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://julg3018-glitch.github.io/sajangnim-biseo/bjj/" />
   <meta property="og:image" content="https://julg3018-glitch.github.io/sajangnim-biseo/bjj/assets/hero.jpg" />
@@ -15,7 +15,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23FF4D3D'/%3E%3Ctext x='50' y='72' font-size='60' text-anchor='middle'%3E%F0%9F%A5%8B%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="style.css?v=2.0" />
+  <link rel="stylesheet" href="style.css?v=2.1" />
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -48,7 +48,7 @@
         <span class="tab-ic" aria-hidden="true">🏆</span><span>랭킹</span>
       </button>
       <button class="tab" role="tab" aria-selected="false" data-tab="ref" id="tab-ref" aria-controls="panel-ref" type="button">
-        <span class="tab-ic" aria-hidden="true">📊</span><span>점수·용어</span>
+        <span class="tab-ic" aria-hidden="true">📖</span><span>쉬운 룰</span>
       </button>
     </div>
   </nav>
@@ -62,6 +62,7 @@
           <h1>주짓수,<br /><span class="hl">한눈에 도감</span>으로<br />배운다.</h1>
           <p class="hero-sub">가드·패스·스윕·서브미션 <strong>63개 기술</strong>과 기술별 추천 영상, <strong>2026 선수 랭킹</strong>, 포지션 흐름, 내 주짓수 스타일까지 알아보는 초보자용 필드 가이드.</p>
           <div class="hero-cta">
+            <button class="btn btn-gold btn-lg" type="button" data-goto="ref" data-anchor="beginnerGuide" id="heroBeginnerBtn">초보자 1분 입문 <span aria-hidden="true">→</span></button>
             <button class="btn btn-primary btn-lg" type="button" data-goto="dex" id="heroDexBtn">기술 도감 열기 <span aria-hidden="true">→</span></button>
             <button class="btn btn-ghost btn-lg" type="button" data-goto="quiz" id="heroQuizBtn">내 스타일 테스트 🥋</button>
           </div>
@@ -259,9 +260,94 @@
     <section class="panel" id="panel-ref" role="tabpanel" aria-labelledby="tab-ref" hidden>
       <div class="container">
         <div class="section-head">
-          <p class="section-num">05 / SCORE &amp; GLOSSARY</p>
-          <h2>IBJJF 점수표 &amp; 용어 사전</h2>
-          <p class="section-desc">경기 점수 체계를 알면 내 주짓수가 정리됩니다. 점수표·페널티·경기 시간과 초보자 필수 용어를 한 곳에 모았습니다.</p>
+          <p class="section-num">05 / BEGINNER GUIDE &amp; REFERENCE</p>
+          <h2>초보자 입문 · 쉬운 룰 &amp; 점수·용어</h2>
+          <p class="section-desc">처음 매트에 발을 디뎠어도 OK! <em>3줄 룰</em>부터 <em>상황별 점수</em>, <em>반칙 TOP 8</em>, <em>벨트·기 vs 노기</em>, <em>첫날 체크리스트</em>까지 1분이면 주짓수 룰이 잡히고, 아래에서 공식 점수표와 용어 사전까지 확인할 수 있어요.</p>
+        </div>
+
+        <nav class="bg-jump" aria-label="초보자 가이드 바로가기">
+          <a href="#bg-rules">① 3줄 룰</a>
+          <a href="#bg-quiz">② 이럴 때 몇 점?</a>
+          <a href="#bg-fouls">③ 반칙 TOP 8</a>
+          <a href="#bg-belt">④ 벨트 · 기 vs 노기</a>
+          <a href="#bg-check">⑤ 첫날 체크리스트</a>
+        </nav>
+
+        <div id="beginnerGuide">
+          <section class="bg-block" id="bg-rules" aria-labelledby="bgRulesTitle">
+            <header class="bg-head">
+              <span class="bg-num" aria-hidden="true">01</span>
+              <div>
+                <h3 id="bgRulesTitle">3줄로 끝내는 주짓수 룰</h3>
+                <p class="bg-sub">이 3가지만 알면 관전도 스파링도 바로 보여요.</p>
+              </div>
+            </header>
+            <div class="rules3" id="rules3"></div>
+          </section>
+
+          <section class="bg-block" id="bg-quiz" aria-labelledby="bgSitTitle">
+            <header class="bg-head">
+              <span class="bg-num" aria-hidden="true">02</span>
+              <div>
+                <h3 id="bgSitTitle">이럴 때 몇 점?</h3>
+                <p class="bg-sub">초보자가 가장 헷갈리는 순간 8가지 — 카드를 톡톡 눌러 정답을 확인해 보세요.</p>
+              </div>
+            </header>
+            <div class="sit-toolbar">
+              <p class="sit-count" id="sitCount" aria-live="polite"></p>
+              <button type="button" class="text-btn" id="sitReset" hidden>전체 접기</button>
+            </div>
+            <div class="sit-grid" id="sitGrid"></div>
+          </section>
+
+          <section class="bg-block" id="bg-fouls" aria-labelledby="bgFoulTitle">
+            <header class="bg-head">
+              <span class="bg-num" aria-hidden="true">03</span>
+              <div>
+                <h3 id="bgFoulTitle">절대 하면 안 되는 반칙 &amp; 부상 주의 TOP 8</h3>
+                <p class="bg-sub">화이트벨트 기준 · 왜 위험한지와 &quot;대신 이렇게&quot;를 꼭 기억하세요.</p>
+              </div>
+            </header>
+            <div class="foul-list" id="foulList"></div>
+            <p class="foul-note" id="foulNote"></p>
+          </section>
+
+          <section class="bg-block" id="bg-belt" aria-labelledby="bgBeltTitle">
+            <header class="bg-head">
+              <span class="bg-num" aria-hidden="true">04</span>
+              <div>
+                <h3 id="bgBeltTitle">벨트 순서 &amp; 기(Gi) vs 노기(No-Gi) 한눈에</h3>
+                <p class="bg-sub">성인 벨트 컬러 타임라인과 기·노기 4줄 비교.</p>
+              </div>
+            </header>
+            <ol class="belt-track" id="beltTrack" aria-label="성인 벨트 순서"></ol>
+            <p class="belt-note" id="beltNote"></p>
+            <div class="gi-table" id="giTable" role="table" aria-label="기(Gi)와 노기(No-Gi) 비교"></div>
+          </section>
+
+          <section class="bg-block" id="bg-check" aria-labelledby="bgCheckTitle">
+            <header class="bg-head">
+              <span class="bg-num" aria-hidden="true">05</span>
+              <div>
+                <h3 id="bgCheckTitle">도장 첫날 체크리스트</h3>
+                <p class="bg-sub">체크한 내용은 이 브라우저에 자동 저장돼요.</p>
+              </div>
+            </header>
+            <div class="check-wrap">
+              <div class="check-top">
+                <p class="check-count" id="checkCount" aria-live="polite"></p>
+                <button type="button" class="check-reset" id="checkReset" disabled>모두 해제</button>
+              </div>
+              <div class="check-bar" aria-hidden="true"><div class="check-fill" id="checkFill"></div></div>
+              <div class="check-list" id="checkList"></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="section-head sub-head" id="bg-ref">
+          <p class="section-num">05+ / OFFICIAL SCORE &amp; GLOSSARY</p>
+          <h2>점수표 &amp; 용어 사전</h2>
+          <p class="section-desc">IBJJF 공식 점수표와 페널티·경기 시간, 초보자 필수 용어를 한 곳에 모았습니다.</p>
         </div>
 
         <div class="ref-grid">
@@ -398,7 +484,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="data.js?v=2.0"></script>
-  <script src="app.js?v=2.0"></script>
+  <script src="data.js?v=2.1"></script>
+  <script src="app.js?v=2.1"></script>
 </body>
 </html>
