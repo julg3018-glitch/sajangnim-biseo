@@ -292,9 +292,9 @@ main {
   margin-top: 6px;
   font-size: 10.5px;
   color: var(--faint);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
 }
 
 /* ---------------- Cards ---------------- */

@@ -364,7 +364,7 @@
     const totalMin = recs.reduce((s, r) => s + (r.minutes || 0), 0);
 
     $('#statTotalDays').textContent = String(totalDays);
-    $('#statTotalSub').textContent = '총 ' + recs.length + '회 · ' + fmtDuration(totalMin);
+    $('#statTotalSub').textContent = recs.length + '회 · ' + fmtDuration(totalMin);
 
     const mKey = today.slice(0, 7);
     const monthRecs = recs.filter((r) => String(r.date).slice(0, 7) === mKey);
@@ -513,7 +513,7 @@
     state.records.push(rec);
     saveState();
     renderToday();
-    showToast('오늘 ' + TYPE_META[type].ko + ' 출석을 기록했어요! 🥋 잔디 +1', {
+    showToast('오늘 ' + TYPE_META[type].ko + ' 출석 기록! 🥋 잔디 +1', {
       timeout: 6000,
       actions: [
         { label: '메모 추가', onClick: () => editRecord(rec.id) },
@@ -1359,7 +1359,10 @@
       } else if (e.key === 'ArrowUp') {
         if (sugRows.length) { e.preventDefault(); sugCursor = Math.max(0, sugCursor - 1); renderSuggest(); }
       } else if (e.key === 'Enter') {
-        if (!$('#techSuggest').hidden && sugRows.length) { e.preventDefault(); pickSuggest(sugCursor); }
+        // Enter in the tech search field never submits the log form by accident
+        e.preventDefault();
+        if ($('#techSuggest').hidden) renderSuggest();
+        if (sugRows.length) pickSuggest(sugCursor);
       } else if (e.key === 'Escape') {
         hideSuggest();
       }
