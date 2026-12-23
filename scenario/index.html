@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
   <title>멸망의 각본: 마지막 독자 — 선택형 인터랙티브 RPG</title>
-  <meta name="description" content="서울이 하나의 무대로 바뀐 밤. 랭킹·무성좌 계약 거부·뽑기(1/10/30/100/300회)·+1/+10/+100/+1,000 일괄 레벨업·돌발 이벤트와 진화한 AI 성좌 엔진이 함께하는 오리지널 선택형 인터랙티브 RPG." />
+  <meta name="description" content="서울이 하나의 무대로 바뀐 밤. 마지막 독자가 되는 오리지널 선택형 인터랙티브 RPG. 쉬워진 화면, 그대로인 재미 — 이야기·뽑기·성장·더보기 4탭으로 바로 몰입." />
   <meta name="theme-color" content="#07060F" />
   <meta property="og:title" content="멸망의 각본: 마지막 독자" />
   <meta property="og:description" content="전지적 시점은 없다. 이 세계를 읽을 수 있는 유일한 사람, 당신의 선택이 마지막 문장을 쓴다." />
   <meta property="og:type" content="website" />
-  <link rel="manifest" href="manifest.json?v=4.0.0" />
+  <link rel="manifest" href="manifest.json?v=5.0.0" />
   <link rel="icon" type="image/png" href="assets/app-icon-192.png" />
   <link rel="apple-touch-icon" href="assets/app-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -20,38 +20,25 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&display=swap" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="style.css?v=4.0.0" />
+  <link rel="stylesheet" href="style.css?v=5.0.0" />
 </head>
 <body>
 <div id="app">
 
-  <!-- ═══════════ 타이틀 ═══════════ -->
+  <!-- ═══════════ 타이틀 (v5.0 — 원탭 몰입) ═══════════ -->
   <section id="screen-title" class="screen active">
     <div class="title-bg"></div>
     <div class="title-shade"></div>
-    <div class="title-content">
-      <div class="title-top">
-        <span class="chip">ORIGINAL INTERACTIVE NOVEL</span>
-        <div class="title-top-btns">
-          <button id="btn-title-gm" class="pill-btn gm-pill" type="button">👑 GM</button>
-          <button id="btn-title-bgm" class="pill-btn" type="button">🎵 BGM ON</button>
-        </div>
-      </div>
-      <div class="title-main">
-        <div class="title-emblem">📖</div>
-        <div class="title-kicker">선택형 인터랙티브 RPG</div>
-        <h1 class="title-h1">멸망의 각본</h1>
-        <div class="title-h2">— 마지막 독자 —</div>
-        <p class="title-desc">서울이 하나의 무대로 바뀐 밤.<br />당신은 이 세계를 ‘읽을 수 있는’ 마지막 독자다.</p>
-      </div>
-      <div class="title-buttons">
-        <button id="btn-continue" class="btn primary wide hidden" type="button">▶ 이어하기</button>
-        <button id="btn-new" class="btn primary wide" type="button">📖 새 이야기 시작</button>
-        <div class="row2">
-          <button id="btn-archive" class="btn ghost" type="button">🏆 엔딩 도감</button>
-          <button id="btn-title-help" class="btn ghost" type="button">❔ 안내</button>
-        </div>
-        <div id="title-progress" class="title-progress">🏆 발견한 엔딩 0 / 7 · 0회차</div>
+    <div class="title-topright">
+      <button id="btn-title-gm" class="mini-ico" type="button" aria-label="GM 모드" title="GM 모드">👑</button>
+      <button id="btn-title-menu" class="mini-ico" type="button" aria-label="설정" title="설정">⚙️</button>
+    </div>
+    <div class="title-v5">
+      <h1 class="title-h1">멸망의 각본</h1>
+      <div class="title-sub">마지막 독자 · 선택형 RPG</div>
+      <div class="title-v5-btns">
+        <button id="btn-continue" class="btn-v5 primary hidden" type="button">이어하기</button>
+        <button id="btn-new" class="btn-v5 primary" type="button">새로 시작</button>
       </div>
     </div>
   </section>
@@ -80,49 +67,24 @@
 
   <!-- ═══════════ 게임 화면 ═══════════ -->
   <section id="screen-game" class="screen">
-    <header class="hud">
-      <div class="hud-row1">
-        <div class="hud-act">
-          <span id="hud-act-sub" class="hud-act-sub">제1막</span>
-          <b id="hud-act-name" class="hud-act-name">붉은 종착역</b>
+    <!-- v5.0 슬림 HUD — 2줄 -->
+    <header class="hud hud-v5">
+      <div class="hud-line1">
+        <span id="hud-act-sub" class="hud-act-chip">제1막</span>
+        <div class="hud-nums">
+          <span id="hud-hp-num" class="hud-num hp" title="체력">❤️ 100</span>
+          <span id="hud-san-num" class="hud-num san" title="멘탈">🧠 100</span>
+          <span id="hud-coin" class="hud-num coin" title="코인">🪙 0</span>
         </div>
-        <div class="hud-tools">
-          <button id="btn-gm" class="tool-btn gm-tool" type="button">👑<span>GM</span></button>
-          <button id="btn-event" class="tool-btn ev-tool" type="button">🎪<span>이벤트</span></button>
-          <button id="btn-bgm" class="tool-btn" type="button">🎵<span>BGM</span></button>
-          <button id="btn-menu" class="tool-btn" type="button">☰</button>
-        </div>
+        <button id="btn-menu" class="hud-menu" type="button" aria-label="메뉴">≡</button>
       </div>
-      <div class="hud-bars">
-        <div class="bar hp">
-          <span class="bar-label">HP</span>
-          <div class="bar-track"><div id="hud-hp-fill" class="bar-fill"></div></div>
-          <span id="hud-hp-text" class="bar-num">100/100</span>
-        </div>
-        <div class="bar san">
-          <span class="bar-label">SAN</span>
-          <div class="bar-track"><div id="hud-san-fill" class="bar-fill"></div></div>
-          <span id="hud-san-text" class="bar-num">100/100</span>
-        </div>
-      </div>
-      <div class="hud-stats">
-        <span class="stat-chip coin" id="hud-coin">🪙 0</span>
-        <span class="stat-chip" id="hud-str">💪 9</span>
-        <span class="stat-chip" id="hud-agi">🌀 8</span>
-        <span class="stat-chip" id="hud-know">📚 9</span>
-        <span class="stat-chip" id="hud-insight">👁️ 10</span>
-        <span class="stat-chip sponsor hidden" id="hud-sponsor"></span>
+      <div class="hud-gauges" aria-hidden="true">
+        <div class="gauge hp"><div id="hud-hp-fill" class="bar-fill"></div></div>
+        <div class="gauge san"><div id="hud-san-fill" class="bar-fill"></div></div>
       </div>
     </header>
 
-    <!-- 실시간 MAIN QUEST 바 -->
-    <div id="quest-bar" class="quest-bar">
-      <span class="qb-tag">MAIN QUEST</span>
-      <span id="quest-goal" class="qb-goal">붉은 종착역에서 살아남고, 문지기를 돌파하라</span>
-      <span id="gm-badge" class="gm-badge hidden">👑 GM 프리패스</span>
-    </div>
-
-    <!-- v4.0 돌발 이벤트 배너 + 카운트다운 -->
+    <!-- 돌발 이벤트: 실제 발생 시에만 보이는 얇은 1줄 알림 칩 -->
     <div id="event-banner" class="event-banner hidden">
       <span id="event-ico" class="evb-ico">🎪</span>
       <div class="evb-body"><b id="event-name"></b><span id="event-desc"></span></div>
@@ -147,10 +109,10 @@
         </div>
       </main>
 
-      <!-- 파티 탭 -->
-      <section id="panel-party" class="game-panel hidden"></section>
-      <!-- 기록 탭 (인벤토리 · 엔딩 · 플래그 · 경로) -->
-      <section id="panel-record" class="game-panel hidden"></section>
+      <!-- ⚡ 성장 탭 -->
+      <section id="panel-growth" class="game-panel v5-panel hidden"></section>
+      <!-- ⋯ 더보기 탭 -->
+      <section id="panel-more" class="game-panel v5-panel hidden"></section>
 
       <!-- 성좌 라이브 방송 피드 -->
       <div id="live-feed" class="live-feed"></div>
@@ -161,14 +123,12 @@
       <button id="btn-continue-result" class="btn primary wide hidden" type="button">계속 ▸</button>
     </footer>
 
-    <!-- 하단 고정 RPG 네비게이션바 -->
-    <nav id="bottom-nav" class="bottom-nav" aria-label="게임 메뉴">
+    <!-- v5.0 하단 고정 네비게이션 — 딱 4개 -->
+    <nav id="bottom-nav" class="bottom-nav four" aria-label="게임 메뉴">
       <button data-nav="story" class="on" type="button"><i>📖</i><span>이야기</span></button>
-      <button data-nav="party" type="button"><i>👥</i><span>파티</span></button>
-      <button data-nav="channel" type="button"><i>📡</i><span>성좌</span></button>
-      <button data-nav="shop" type="button"><i>🎒</i><span>상점</span></button>
       <button data-nav="gacha" type="button"><i>🎰</i><span>뽑기</span></button>
-      <button data-nav="record" class="gm-only-when-st" type="button"><i>📚</i><span>기록</span></button>
+      <button data-nav="growth" type="button"><i>⚡</i><span>성장</span></button>
+      <button data-nav="more" type="button"><i>⋯</i><span>더보기</span></button>
     </nav>
 
     <div id="act-banner" class="act-banner"></div>
@@ -230,23 +190,6 @@
     </div>
   </div>
 
-  <!-- ═══════════ 상점 모달 ═══════════ -->
-  <div id="modal-shop" class="overlay hidden">
-    <div class="sheet">
-      <header class="sheet-head">
-        <h3>🎒 각본 상점</h3>
-        <span id="shop-coin" class="sheet-coin">🪙 0</span>
-        <button class="close-btn" data-close="modal-shop" type="button">✕</button>
-      </header>
-      <div class="shop-tabs">
-        <button data-tab="stat" class="on" type="button">스탯 강화</button>
-        <button data-tab="skill" type="button">문장 스킬</button>
-        <button data-tab="item" type="button">아이템</button>
-      </div>
-      <div id="shop-body" class="sheet-body"></div>
-    </div>
-  </div>
-
   <!-- ═══════════ 후원 계약 모달 ═══════════ -->
   <div id="modal-sponsor" class="overlay hidden">
     <div class="sheet sponsor-sheet">
@@ -258,18 +201,51 @@
     </div>
   </div>
 
-  <!-- ═══════════ 성좌 채널 모달 ═══════════ -->
+  <!-- ═══════════ 동료·인연 모달 (더보기 → 👥) ═══════════ -->
+  <div id="modal-party" class="overlay hidden">
+    <div class="sheet party-sheet">
+      <header class="sheet-head">
+        <h3>👥 동료·인연</h3>
+        <button class="close-btn" data-close="modal-party" type="button">✕</button>
+      </header>
+      <div id="party-body" class="sheet-body party-body"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════ 성좌 채널 모달 (더보기 → 🌌 AI 성좌) ═══════════ -->
   <div id="modal-channel" class="overlay hidden">
     <div class="sheet">
       <header class="sheet-head">
-        <h3>📡 성좌 채널 — 무한 AI 성좌</h3>
+        <h3>🌌 AI 성좌 — 무한 채널</h3>
         <button class="close-btn" data-close="modal-channel" type="button">✕</button>
       </header>
       <div id="channel-body" class="sheet-body"></div>
     </div>
   </div>
 
-  <!-- ═══════════ 뽑기(소환) 모달 (v4.0) ═══════════ -->
+  <!-- ═══════════ 랭킹 모달 (더보기 → 🏆) ═══════════ -->
+  <div id="modal-rank" class="overlay hidden">
+    <div class="sheet rank-sheet">
+      <header class="sheet-head">
+        <h3>🏆 랭킹</h3>
+        <button class="close-btn" data-close="modal-rank" type="button">✕</button>
+      </header>
+      <div id="rank-body" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════ 엔딩·기록 모달 (더보기 → 📜) ═══════════ -->
+  <div id="modal-record" class="overlay hidden">
+    <div class="sheet record-sheet">
+      <header class="sheet-head">
+        <h3>📜 엔딩·기록</h3>
+        <button class="close-btn" data-close="modal-record" type="button">✕</button>
+      </header>
+      <div id="record-body" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════ 뽑기(소환) 모달 (하단 🎰 뽑기) ═══════════ -->
   <div id="modal-gacha" class="overlay hidden">
     <div class="sheet gacha-sheet">
       <header class="sheet-head">
@@ -286,7 +262,7 @@
     </div>
   </div>
 
-  <!-- ═══════════ 돌발 이벤트 모달 (v4.0) ═══════════ -->
+  <!-- ═══════════ 돌발 이벤트 모달 (더보기 → 🎪 / 알림 칩) ═══════════ -->
   <div id="modal-event" class="overlay hidden">
     <div class="sheet event-sheet">
       <header class="sheet-head">
@@ -297,20 +273,21 @@
     </div>
   </div>
 
-  <!-- ═══════════ 메뉴 모달 ═══════════ -->
+  <!-- ═══════════ 메뉴 / 설정 모달 (타이틀 ⚙️ · 게임 ≡) ═══════════ -->
   <div id="modal-menu" class="overlay hidden">
-    <div class="sheet small-sheet">
+    <div id="menu-sheet" class="sheet small-sheet on-title">
       <header class="sheet-head">
-        <h3>☰ 메뉴</h3>
+        <h3 id="menu-title-text">⚙️ 설정</h3>
         <button class="close-btn" data-close="modal-menu" type="button">✕</button>
       </header>
       <div class="menu-list">
-        <button id="menu-resume" class="btn primary wide" type="button">▶ 계속하기</button>
-        <button id="menu-archive" class="btn ghost wide" type="button">🏆 엔딩 도감 · 각본 지도</button>
+        <button id="menu-bgm" class="btn ghost wide" type="button">🎵 BGM 켜짐 — 누르면 끄기</button>
+        <button id="menu-gm" class="btn ghost wide game-only" type="button">👑 GM 모드</button>
+        <button id="menu-archive" class="btn ghost wide" type="button">🏆 엔딩 도감</button>
         <button id="menu-help" class="btn ghost wide" type="button">❔ 게임 안내</button>
-        <button id="menu-bgm" class="btn ghost wide" type="button">🔇 BGM 끄기</button>
-        <button id="menu-title" class="btn ghost wide danger" type="button">🏠 타이틀로 돌아가기</button>
-        <p class="menu-note">진행 상황은 장면마다 자동 저장됩니다.</p>
+        <button id="menu-restart" class="btn ghost wide game-only" type="button">🔄 처음부터 — 새 이야기</button>
+        <button id="menu-title" class="btn ghost wide danger game-only" type="button">🏠 타이틀로</button>
+        <p id="menu-progress" class="menu-note"></p>
       </div>
     </div>
   </div>
@@ -325,32 +302,32 @@
       <div class="sheet-body help-body">
         <h4>📖 세계관</h4>
         <p>2026년 12월 23일 밤, 서울 전역이 하나의 무대로 바뀌었습니다. 사람들은 ‘등장인물’이 되고, 우주 저편의 <b>성좌</b>들이 <b>성좌 채널</b>로 중계를 지켜보며 코인을 후원합니다. 당신은 야간 교정자 <b>한결</b> — 이 세계의 문장을 읽고 고칠 수 있는 유일한 <b>마지막 독자</b>입니다.</p>
+        <h4>🧭 화면 구성 — 4탭이면 충분합니다</h4>
+        <p>하단에는 <b>📖 이야기 · 🎰 뽑기 · ⚡ 성장 · ⋯ 더보기</b> 네 개만 있습니다. 동료·인연, AI 성좌, 랭킹, 이벤트, 엔딩·기록, GM 모드는 모두 <b>⋯ 더보기</b> 카드 안에 있습니다. 상단 HUD에는 <b>제1막 · ❤️ HP · 🧠 SAN · 🪙 코인</b>과 우상단 <b>≡</b>(BGM·GM·처음부터)만 보입니다.</p>
         <h4>✦ 능력치</h4>
         <p><b>💪 근력</b>은 공격 피해, <b>🌀 민첩</b>은 회피, <b>📚 지식</b>은 해독 선택지, <b>👁️ 통찰</b>은 숨겨진 문장과 선택지를 엽니다. <b>HP</b>가 0이 되면 각본에서 지워지고, <b>SAN(멘탈)</b>이 0이 되면 성좌의 꼭두각시가 됩니다.</p>
         <h4>🔒 조건부 선택지</h4>
-        <p>일부 선택지는 통찰·신뢰도·각본 파편 같은 조건이 있어야 열립니다. 잠긴 선택지는 버튼에 필요한 조건이 표시됩니다.</p>
-        <h4>🪙 코인과 상점</h4>
-        <p>선택과 성좌의 후원, 전투 승리로 코인을 얻습니다. 상단 🎒 버튼으로 스탯·스킬·아이템을 언제든 구매할 수 있습니다.</p>
-        <h4>📡 성좌 채널 — 무한 AI 성좌</h4>
-        <p>선택을 할 때마다 성좌들이 반응하고 코인을 후원합니다. 성좌 계약은 <b>제2막 중반 ‘성좌 계약의 시간’</b>에 열리며, 네 성좌 중 하나와 계약하거나 <b>모든 계약을 거부(무성좌 · 자유의 독자)</b>할 수 있습니다. 무성좌를 택하면 <b>전투 피해 +20% · 멘탈 저항 +20% · 이벤트 보상 +20%</b>의 독립 각성 버프를 얻습니다. 하단 <b>성좌</b> 탭에서는 로컬 AI 성좌 엔진으로 무한히 새로운 성좌를 소환하고, 말을 걸어(직전 3개 발화 기억 · 랭킹/뽑기/이벤트/무성좌 인식 · 2~3인 티키타카) 즐기며, 발견한 성좌를 <b>도감</b>에 영구 저장할 수 있습니다.</p>
-        <h4>🏆 랭킹 (기기 내 로컬 시뮬레이션)</h4>
-        <p><b>기록 탭 → 🏆 랭킹</b>에서 AI 라이벌 독자 15명과 실시간 순위를 겨룹니다. 종합 전투력 = 스탯 합계×10 + 스킬 Lv 합×25 + ⌊코인÷10⌋ + 발견 성좌×120 + 엔딩×400 + 유물 등급 점수. <b>종합 랭킹 · 성좌 수집 · 코인 부자</b> 필터와 닉네임 변경을 지원하며, 1위 달성 시 금색 닉네임과 👑 왕관이 붙습니다. 실제 온라인 서버 순위가 아닙니다.</p>
+        <p>일부 선택지는 통찰·신뢰도·각본 파편 같은 조건이 있어야 열립니다. 잠긴 선택지는 <b>🔒 지식 12</b>처럼 필요한 조건만 짧게 표시됩니다.</p>
+        <h4>⚡ 성장 — 능력치 · 스킬 · 아이템</h4>
+        <p>하단 <b>⚡ 성장</b> 탭에서 위의 <b>[+1] [+10] [+100] [+1,000]</b> 배율을 고르고 능력치·스킬을 한 번에 강화합니다. 코인이 모자라면 <b>가능한 최대 n레벨</b>만큼 자동 상승합니다. 스킬은 Lv.1~1000이며, 아이템 구매·사용은 같은 탭 맨 아래 <b>🎒 아이템</b>을 펼치면 됩니다.</p>
         <h4>🎰 뽑기 — 1회 · 10회 · 30회 · 100회 · 300회</h4>
-        <p>하단 <b>🎰 뽑기</b> 탭에서 <b>🔮 유물 뽑기 / 📖 스킬서 뽑기 / ✨ 성좌 인연 뽑기</b>를 코인으로 실행합니다. 등급은 일반·희귀·영웅·전설·신화·태초 6종이며 투명 확률표와 천장(Pity: 100회 전설+ · 300회 신화+)이 있습니다. 30회 이상은 등급별 묶음 요약 카드로 한눈에 보여 줍니다. GM 패널의 <b>무료 무한뽑기</b>로 코인 없이도 시험할 수 있습니다.</p>
-        <h4>⚡ 일괄 레벨업 (+1 / +10 / +100 / +1,000)</h4>
-        <p>상점 스탯 강화·문장 스킬 탭·파티의 스탯 일괄 강화·GM 패널에서 공통 배율 <b>[+1] [+10] [+100] [+1,000]</b>을 고르고 한 번에 레벨을 올립니다. 코인이 모자라면 <b>가능한 최대 n레벨</b>만큼 자동 상승합니다. 스킬 Lv.은 Lv.1~1000으로, 레벨마다 피해·회복량이 커집니다.</p>
+        <p>하단 <b>🎰 뽑기</b>에서 <b>🔮 유물 / 📖 스킬서 / ✨ 성좌 인연</b>을 코인으로 뽑습니다. 등급은 일반·희귀·영웅·전설·신화·태초 6종이며 천장(Pity: 100회 전설+ · 300회 신화+)이 있습니다. 30회 이상은 등급별 <b>묶음 요약 카드</b>로 결과를 보여 줍니다.</p>
+        <h4>👥 동료·인연</h4>
+        <p><b>⋯ 더보기 → 👥 동료·인연</b>에서 7명(윤서하·강도진·한미소·백현우·송재민·최이안·하윤)의 신뢰도를 쌓고, 💬 대화 · 🎁 선물 · 📖 인연 스토리(2장)를 즐깁니다. 신뢰 15 이상이면 전투에서 지원 스킬이 열립니다.</p>
+        <h4>🌌 AI 성좌 — 무한 채널</h4>
+        <p>선택을 할 때마다 성좌들이 반응하고 코인을 후원합니다. 성좌 계약은 <b>제2막 중반 ‘성좌 계약의 시간’</b>에 열리며, 네 성좌 중 하나와 계약하거나 <b>모든 계약을 거부(무성좌 · 자유의 독자)</b>할 수 있습니다. 무성좌를 택하면 <b>전투 피해 +20% · 멘탈 저항 +20% · 이벤트 보상 +20%</b>의 독립 각성 버프를 얻습니다. <b>더보기 → 🌌 AI 성좌</b>에서 로컬 AI 성좌 엔진으로 무한히 새로운 성좌를 소환·대화하고, 발견한 성좌를 도감에 영구 저장합니다.</p>
+        <h4>🏆 랭킹 (기기 내 로컬 시뮬레이션)</h4>
+        <p><b>더보기 → 🏆 랭킹</b>에서 AI 라이벌 독자 15명과 실시간 순위를 겨룹니다. 종합 전투력 = 스탯 합계×10 + 스킬 Lv 합×25 + ⌊코인÷10⌋ + 발견 성좌×120 + 엔딩×400 + 유물 등급 점수. <b>종합 랭킹 · 성좌 수집 · 코인 부자</b> 필터와 닉네임 변경을 지원하며, 1위 달성 시 금색 닉네임과 👑 왕관이 붙습니다. 실제 온라인 서버 순위가 아닙니다.</p>
         <h4>🎪 돌발 이벤트</h4>
-        <p>장면 이동 · 뽑기 · 전투 후 일정 확률로, 또는 상단 <b>🎪 이벤트</b> 버튼으로 10종의 미니 이벤트(도깨비 야시장 반값 세일 · 황금 성좌 코인 비 · 무성좌 헌터의 습격 · 동료의 깜짝 내기 · 전설 유물 경매 · 시청자 폭주 피버타임(코인 2배) · 숨겨진 스킬서 · 랭킹 라이벌 도전장 등)가 열립니다. 상단 배너의 카운트다운이 끝나기 전에 참여해 보상을 받으세요.</p>
+        <p>장면 이동 · 뽑기 · 전투 후 일정 확률로, 또는 <b>더보기 → 🎪 이벤트</b>로 10종의 미니 이벤트가 열립니다. 이벤트가 발생하면 이야기 화면 위에 <b>얇은 1줄 알림 칩</b>이 잠깐 나타납니다. 시간이 끝나기 전에 참여해 보상을 받으세요.</p>
         <h4>⚡ 돌발 미션</h4>
         <p>선택 직후 가끔 성좌가 코인을 건 미션을 제안합니다. <b>수락</b>해 성공하면 보상을 받고, 시간이 지나면 실패합니다.</p>
-        <h4>📖 인연 스토리</h4>
-        <p>파티 탭에서 동료·인연 인물 7명(윤서하·강도진·한미소·백현우·송재민·최이안·하윤) 각자의 <b>인연 스토리</b>(2장)를 언제든 즐길 수 있습니다. 선택에 따라 신뢰도·능력치·고유 대사가 열립니다.</p>
         <h4>⚔️ 전투</h4>
-        <p>보스전은 턴제로 진행됩니다. 기본 공격·스킬·동료 지원(전투당 1회)·아이템을 활용하세요. 적은 3턴마다 필살기를 사용합니다.</p>
+        <p>보스전은 턴제로 진행됩니다. 적 그림과 HP 바 아래 <b>큰 기본 공격 · 스킬 버튼</b>, 동료 지원(전투당 1회), 아이템을 활용하세요. 적은 3턴마다 필살기를 사용합니다.</p>
         <h4>🏆 엔딩과 회귀</h4>
         <p>총 7개의 엔딩이 있습니다. 엔딩을 본 뒤 <b>회귀</b>하면 발견한 엔딩 1개당 50 코인(최대 250)을 받고 새 이야기를 시작합니다. 엔딩 도감에서 힌트와 경로 지도를 볼 수 있습니다.</p>
         <h4>📱 홈 화면에 추가</h4>
-        <p>iPhone Safari의 공유 버튼 → ‘홈 화면에 추가’를 누르면 앱처럼 전체 화면으로 즐길 수 있습니다. BGM은 🎵 버튼으로 켜고 끕니다.</p>
+        <p>iPhone Safari의 공유 버튼 → ‘홈 화면에 추가’를 누르면 앱처럼 전체 화면으로 즐길 수 있습니다. BGM은 타이틀 ⚙️ 또는 게임 ≡ 메뉴에서 켜고 끕니다.</p>
       </div>
     </div>
   </div>
@@ -394,11 +371,11 @@
   <div id="toast-wrap"></div>
 </div>
 
-<script src="story-data.js?v=4.0.0"></script>
-<script src="story-scenes.js?v=4.0.0"></script>
-<script src="story-scenes2.js?v=4.0.0"></script>
-<script src="story-bonds.js?v=4.0.0"></script>
-<script src="constellations-ai.js?v=4.0.0"></script>
-<script src="engine.js?v=4.0.0"></script>
+<script src="story-data.js?v=5.0.0"></script>
+<script src="story-scenes.js?v=5.0.0"></script>
+<script src="story-scenes2.js?v=5.0.0"></script>
+<script src="story-bonds.js?v=5.0.0"></script>
+<script src="constellations-ai.js?v=5.0.0"></script>
+<script src="engine.js?v=5.0.0"></script>
 </body>
 </html>

@@ -187,9 +187,10 @@
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   function openModal(id) { const m = $("#" + id); if (m) m.classList.remove("hidden"); }
+  function isOpen(id) { const m = $("#" + id); return !!(m && !m.classList.contains("hidden")); }
   function closeModal(id) {
     const m = $("#" + id); if (m) m.classList.add("hidden");
-    if (id === "modal-shop") refreshChoicesAfterChange();
+    if (id === "modal-gacha" || id === "modal-shop") syncNav();
   }
   // 상점에서 스탯을 바꾼 뒤, 현재 장면의 잠금/해금 표시를 즉시 갱신한다.
   function refreshChoicesAfterChange() {
@@ -402,32 +403,18 @@
     return out;
   }
 
-  /* ───────────── HUD ───────────── */
+  /* ───────────── HUD (v5.0 — 2줄 슬림 바) ───────────── */
   function updateHud() {
     if (!st) return;
     const act = STORY.acts[st.act - 1] || STORY.acts[0];
-    $("#hud-act-sub").textContent = act.sub;
-    $("#hud-act-name").textContent = act.name;
-    $("#hud-hp-fill").style.width = Math.round((st.hp / st.hpMax) * 100) + "%";
-    $("#hud-hp-fill").classList.toggle("low", st.hp / st.hpMax <= 0.3);
-    $("#hud-hp-text").textContent = `${st.hp}/${st.hpMax}`;
-    $("#hud-san-fill").style.width = Math.round((st.san / st.sanMax) * 100) + "%";
-    $("#hud-san-fill").classList.toggle("low", st.san / st.sanMax <= 0.3);
-    $("#hud-san-text").textContent = `${st.san}/${st.sanMax}`;
-    $("#hud-coin").textContent = "🪙 " + st.coin;
-    $("#hud-str").textContent = "💪 " + st.str;
-    $("#hud-agi").textContent = "🌀 " + st.agi;
-    $("#hud-know").textContent = "📚 " + st.know;
-    $("#hud-insight").textContent = "👁️ " + st.insight;
-    const sp = $("#hud-sponsor");
-    const spc = sponsorInfo(st.sponsor);
-    if (spc) {
-      sp.textContent = spc.glyph + " " + spc.name + (st.sponsor === "NONE_REJECTED" ? " · 자유의 독자" : "");
-      sp.style.color = spc.color;
-      sp.classList.remove("hidden");
-      sp.classList.toggle("rejected", st.sponsor === "NONE_REJECTED");
-    } else { sp.classList.add("hidden"); sp.classList.remove("rejected"); }
-    // v2.0 MAIN QUEST 바 · GM 프리패스 배지
+    const sub = $("#hud-act-sub"); if (sub) sub.textContent = act.sub;
+    const hpLow = st.hp / st.hpMax <= 0.3, sanLow = st.san / st.sanMax <= 0.3;
+    const hpFill = $("#hud-hp-fill"); if (hpFill) { hpFill.style.width = Math.round((st.hp / st.hpMax) * 100) + "%"; hpFill.classList.toggle("low", hpLow); }
+    const sanFill = $("#hud-san-fill"); if (sanFill) { sanFill.style.width = Math.round((st.san / st.sanMax) * 100) + "%"; sanFill.classList.toggle("low", sanLow); }
+    const hpNum = $("#hud-hp-num"); if (hpNum) { hpNum.textContent = `❤️ ${st.hp}`; hpNum.title = `체력 ${st.hp}/${st.hpMax}`; hpNum.classList.toggle("low", hpLow); }
+    const sanNum = $("#hud-san-num"); if (sanNum) { sanNum.textContent = `🧠 ${st.san}`; sanNum.title = `멘탈 ${st.san}/${st.sanMax}`; sanNum.classList.toggle("low", sanLow); }
+    const coin = $("#hud-coin"); if (coin) { coin.textContent = "🪙 " + st.coin; coin.title = "코인 " + st.coin; }
+    // MAIN QUEST · GM 프리패스 배지 (더보기 패널 안에만 존재)
     const q = STORY.quests && STORY.quests[st.act];
     if (q) { const qg = $("#quest-goal"); if (qg) qg.textContent = q.goal; }
     const gb = $("#gm-badge"); if (gb) gb.classList.toggle("hidden", !prefs.gmPass);
@@ -527,7 +514,7 @@
     $("#btn-continue-result").classList.add("hidden");
     if (sc.sponsorChoices) {
       const b = el("button", "choice-btn sponsor-open");
-      b.innerHTML = `<span class="choice-ico">📜</span><span class="choice-main"><span class="choice-t">성좌 계약서를 펼친다</span><span class="choice-sub">네 성좌 중 하나와 계약하거나, 모든 계약을 거부(무성좌)할 수 있습니다 · 되돌릴 수 없습니다</span></span>`;
+      b.innerHTML = `<span class="choice-ico">📜</span><span class="choice-main"><span class="choice-t">성좌 계약서를 펼친다</span><span class="choice-sub">계약 또는 거부(무성좌) · 되돌릴 수 없음</span></span>`;
       b.onclick = () => { sfx("click"); openSponsor(sc); };
       list.appendChild(b);
       return;
@@ -540,18 +527,34 @@
       let tag = "";
       if (ch.ending) tag = `<span class="choice-tag ending">ENDING</span>`;
       else if (ch.combat) tag = `<span class="choice-tag battle">BATTLE</span>`;
-      else if (ch.shop && !ch.next) tag = `<span class="choice-tag shop">SHOP</span>`;
-      if (gmUnlock) tag += `<span class="choice-tag gm">👑 GM 해금</span>`;
-      btn.innerHTML = `<span class="choice-ico">${NUMERALS[idx] || "▸"}</span><span class="choice-main"><span class="choice-t">${esc(ch.t)}</span>${tag}${ok ? "" : `<span class="choice-lock">${esc(ch.lock || "🔒 조건 미충족")}</span>`}</span>`;
+      else if (ch.shop && !ch.next) tag = `<span class="choice-tag shop">성장</span>`;
+      if (gmUnlock) tag += `<span class="choice-tag gm">👑 GM</span>`;
+      btn.innerHTML = `<span class="choice-ico">${NUMERALS[idx] || "▸"}</span><span class="choice-main"><span class="choice-t">${esc(ch.t)}</span>${tag}${ok ? "" : `<span class="choice-lock">${esc(shortLockText(ch))}</span>`}</span>`;
       if (ok) btn.onclick = () => { sfx("click"); onChoice(ch); };
       else btn.disabled = true;
       list.appendChild(btn);
     });
   }
 
+  /* v5.0 — 잠긴 선택지는 딱 한 단어로: ‘🔒 지식 12’ */
+  function shortLockText(ch) {
+    const req = ch.req || {};
+    const keys = Object.keys(req);
+    const nm = { str: "근력", agi: "민첩", know: "지식", insight: "통찰", coin: "코인" };
+    if (keys.length === 1) {
+      const k = keys[0];
+      if (nm[k] != null) return `🔒 ${nm[k]} ${req[k]}`;
+      if (k === "trust") { const cid = Object.keys(req.trust)[0]; const c = STORY.companions[cid]; return `🔒 ${c ? c.name : cid} ${req.trust[cid]}`; }
+      if (k === "trustSum") return `🔒 신뢰 합계 ${req.trustSum}`;
+    }
+    let t = (ch.lock || "🔒 조건 미충족").replace(/^\s*🔒\s*/, "").replace(/\s*필요\s*$/, "").replace(/\s*이상\s*$/, "");
+    const first = t.split(/ 또는 | · | \+ /)[0].trim();
+    return "🔒 " + (first || t);
+  }
+
   let currentChoice = null;
   function onChoice(ch) {
-    if (ch.shop && !ch.next && !ch.combat && !ch.ending) { openShop(); return; }
+    if (ch.shop && !ch.next && !ch.combat && !ch.ending) { switchTab("growth"); toast("⚡ 성장 탭에서 능력치·스킬·아이템을 보강하세요"); return; }
     // 후원 계약 (v4.0 — 무성좌 계약 거부 포함)
     if (ch.sponsor) {
       st.sponsor = ch.sponsor;
@@ -1067,7 +1070,7 @@
   function closeBond() {
     bondState = null;
     const m = $("#modal-bond"); if (m) m.classList.add("hidden");
-    if (st) { saveGame(); if (activeTab === "party") renderParty(); }
+    if (st) { saveGame(); if (isOpen("modal-party")) renderParty(); }
   }
   function renderBond() {
     if (!bondState || !st) return;
@@ -1159,84 +1162,73 @@
       closeBond();
     }
   }
-  /* ───────────── 상점 ───────────── */
+  /* ───────────── ⚡ 성장 패널 (v5.0 — 스탯 · 스킬 · 아이템 · 일괄 강화) ───────────── */
   function priceOf(base) { return Math.ceil(base * (st.sponsor === "scale" ? (1 - STORY.shop.discount) : 1)); }
-  function openShop(tab) { shopTab = tab || "stat"; renderShop(); openModal("modal-shop"); }
+  function openShop(tab) { switchTab("growth"); }
 
   /* v4.0 — 공통 배율 선택기 [+1][+10][+100][+1,000] */
   function multButtonsHtml() {
     return `<div class="mult-row">${BULK_MULTS.map((m) => `<button class="mult-btn ${bulkMult === m ? "on" : ""}" data-mult="${m}" type="button">+${m >= 1000 ? "1,000" : m}</button>`).join("")}</div>`;
   }
 
-  function renderShop() {
-    $("#shop-coin").textContent = "🪙 " + st.coin;
-    $$("#modal-shop .shop-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === shopTab));
-    const body = $("#shop-body"); body.innerHTML = "";
-    if (shopTab === "stat" || shopTab === "skill") {
-      const mbox = el("div", "shop-mult");
-      mbox.innerHTML = `<div class="shop-mult-label">⚡ 일괄 강화 배율 <small>한 번에 +${bulkMult >= 1000 ? "1,000" : bulkMult}레벨</small></div>` + multButtonsHtml();
-      body.appendChild(mbox);
-    }
-    if (shopTab === "stat") {
-      const note = el("div", "shop-note", "코인으로 능력치를 영구히 강화합니다. 구매할수록 가격이 조금씩 올라갑니다. 코인이 모자라면 ‘가능한 최대 레벨’만큼 자동으로 오릅니다.");
-      body.appendChild(note);
-      ["str", "agi", "know", "insight"].forEach((k) => {
-        const n = bulkMult;
-        const fullCost = statBulkCost(k, n);
-        const aff = statBulkAffordable(k, n);
-        const row = el("div", "shop-row");
-        row.innerHTML = `<span class="sr-ico">${STORY.shop.statIcons[k]}</span><div class="sr-body"><div class="sr-name">${STORY.shop.statNames[k]} <b>${st[k]}</b></div><div class="sr-desc">${statDesc(k)} · 상점 강화 ${(st.shopStat[k] || 0)}회</div></div>
-          <div class="buy-col"><button class="buy-btn" data-buy="stat:${k}" ${aff.n > 0 ? "" : "disabled"}>+${n} · ${fullCost} 🪙</button>${aff.n > 0 && aff.n < n ? `<span class="buy-sub">가능 최대 +${aff.n}</span>` : (aff.n === 0 ? `<span class="buy-sub">🪙 부족</span>` : "")}</div>`;
-        body.appendChild(row);
-      });
-      const hpFull = barBulkCost("hp", bulkMult), hpAff = barBulkAffordable("hp", bulkMult);
-      const r1 = el("div", "shop-row");
-      r1.innerHTML = `<span class="sr-ico">❤️</span><div class="sr-body"><div class="sr-name">최대 체력 +20×${bulkMult} <b>(${st.hpMax})</b></div><div class="sr-desc">최대 체력이 늘고, 늘어난 만큼 체력이 회복됩니다.</div></div>
-        <div class="buy-col"><button class="buy-btn" data-buy="hp" ${hpAff.n > 0 ? "" : "disabled"}>+${bulkMult}단계 · ${hpFull} 🪙</button>${hpAff.n > 0 && hpAff.n < bulkMult ? `<span class="buy-sub">가능 최대 +${hpAff.n}</span>` : ""}</div>`;
-      body.appendChild(r1);
-      const sanFull = barBulkCost("san", bulkMult), sanAff = barBulkAffordable("san", bulkMult);
-      const r2 = el("div", "shop-row");
-      r2.innerHTML = `<span class="sr-ico">🧠</span><div class="sr-body"><div class="sr-name">최대 멘탈 +15×${bulkMult} <b>(${st.sanMax})</b></div><div class="sr-desc">최대 멘탈이 늘고, 늘어난 만큼 멘탈이 회복됩니다.</div></div>
-        <div class="buy-col"><button class="buy-btn" data-buy="san" ${sanAff.n > 0 ? "" : "disabled"}>+${bulkMult}단계 · ${sanFull} 🪙</button>${sanAff.n > 0 && sanAff.n < bulkMult ? `<span class="buy-sub">가능 최대 +${sanAff.n}</span>` : ""}</div>`;
-      body.appendChild(r2);
-    } else if (shopTab === "skill") {
-      body.appendChild(el("div", "shop-note", "전투에서 사용하는 문장 스킬입니다. 보유 스킬은 [배율]만큼 한 번에 레벨업(Lv.1~1000)할 수 있고, 레벨마다 피해·회복량이 커집니다."));
-      ["s_edit"].concat(STORY.shopSkills).forEach((sid) => {
-        const sk = STORY.skills[sid]; if (!sk) return;
-        const owned = st.skills.includes(sid);
-        const tierLocked = sk.tier === 2 && !(st.flags.shop_tier2 || st.sponsor === "mask" || st.flags.mask_deal);
-        const cost = priceOf(sk.price);
-        const can = !owned && !tierLocked && st.coin >= cost;
-        const row = el("div", "shop-row");
-        let right = "";
-        if (owned) {
-          const lv = skillLvOf(sid);
-          const maxLv = skillMaxLv();
-          if (lv >= maxLv) right = `<span class="owned-tag">Lv.${lv} MAX</span>`;
-          else {
-            const step = Math.min(bulkMult, maxLv - lv);
-            const full = skillBulkCost(sk, lv, step);
-            const aff = skillBulkAffordable(sk, lv, step, st.coin);
-            right = `<div class="buy-col"><span class="lv-tag">Lv.${lv}</span><button class="buy-btn" data-buy="skilllv:${sid}" ${aff.n > 0 ? "" : "disabled"}>+${step} · ${full} 🪙</button>${aff.n > 0 && aff.n < step ? `<span class="buy-sub">가능 최대 +${aff.n}</span>` : (aff.n === 0 ? `<span class="buy-sub">🪙 부족</span>` : "")}</div>`;
-          }
-        } else if (tierLocked) right = `<span class="locked-tag">🔒 특별 진열대</span>`;
-        else right = `<button class="buy-btn" data-buy="skill:${sid}" ${can ? "" : "disabled"}>${cost} 🪙</button>`;
-        const skillDesc = owned ? `${esc(sk.desc)} <b>${skillEffectLine(sid, skillLvOf(sid))}</b>` : esc(sk.desc);
-        row.innerHTML = `<span class="sr-ico">${sk.icon}</span><div class="sr-body"><div class="sr-name">${esc(sk.name)} ${owned ? `<span class="sr-cd">Lv.${skillLvOf(sid)}</span>` : ""}<span class="sr-cd">쿨다운 ${sk.cd}</span></div><div class="sr-desc">${skillDesc}</div></div>${right}`;
-        body.appendChild(row);
-      });
-    } else {
-      body.appendChild(el("div", "shop-note", "아이템은 전투 중에 사용할 수 있습니다. ‘사용’ 버튼은 지금 바로 효과를 적용합니다."));
-      STORY.shopItems.forEach((name) => {
-        const it = STORY.items[name];
-        const cost = priceOf(it.price);
-        const own = st.items[name] || 0;
-        const row = el("div", "shop-row");
-        row.innerHTML = `<span class="sr-ico">${it.icon}</span><div class="sr-body"><div class="sr-name">${esc(name)} <span class="sr-cd">보유 ${own}</span></div><div class="sr-desc">${esc(it.desc)}</div></div>
-          <div class="sr-btns">${own > 0 && it.use !== "revive" ? `<button class="use-btn" data-use="${esc(name)}">사용</button>` : ""}<button class="buy-btn" data-buy="item:${esc(name)}" ${st.coin >= cost ? "" : "disabled"}>${cost} 🪙</button></div>`;
-        body.appendChild(row);
-      });
-    }
+  function renderGrowth() {
+    if (!st) return;
+    const box = $("#panel-growth"); if (!box) return;
+    const scTop = box.scrollTop;
+    const bm = bulkMult >= 1000 ? "1,000" : bulkMult;
+    const spc = sponsorInfo(st.sponsor);
+    let h = `<div class="growth-wrap">
+      <div class="panel-head"><b class="panel-title">⚡ 성장</b><span class="panel-coin">🪙 ${st.coin}</span></div>`;
+    if (spc) h += `<div class="growth-chips"><span class="gchip ${st.sponsor === "NONE_REJECTED" ? "reject" : ""}" style="--c:${spc.color}">${spc.glyph} ${esc(spc.name)}${st.sponsor === "NONE_REJECTED" ? " · 자유의 독자" : ""}</span></div>`;
+    h += `<div class="growth-mult"><div class="shop-mult-label">⚡ 한 번에 +${bm}레벨</div>${multButtonsHtml()}</div>`;
+    h += `<div class="growth-sec">능력치</div>`;
+    const statSub = { str: "공격 피해", agi: "회피 · 민첩 판정", know: "지식 판정 · 해독", insight: "통찰 판정 · 숨겨진 문장" };
+    ["str", "agi", "know", "insight"].forEach((k) => {
+      const fullCost = statBulkCost(k, bulkMult);
+      const aff = statBulkAffordable(k, bulkMult);
+      h += `<div class="g-row">
+        <span class="g-ico">${STORY.shop.statIcons[k]}</span>
+        <div class="g-info"><div class="g-name">${STORY.shop.statNames[k]} <b>${st[k]}</b></div><div class="g-sub">${statSub[k]}</div></div>
+        <div class="buy-col"><button class="buy-btn" data-buy="stat:${k}" type="button" ${aff.n > 0 ? "" : "disabled"}>+${bulkMult} · ${fullCost.toLocaleString()}🪙</button>${aff.n > 0 && aff.n < bulkMult ? `<span class="buy-sub">가능 최대 +${aff.n}</span>` : (aff.n === 0 ? `<span class="buy-sub">🪙 부족</span>` : "")}</div>
+      </div>`;
+    });
+    const hpFull = barBulkCost("hp", bulkMult), hpAff = barBulkAffordable("hp", bulkMult);
+    h += `<div class="g-row"><span class="g-ico">❤️</span><div class="g-info"><div class="g-name">최대 HP <b>${st.hpMax}</b></div><div class="g-sub">+20 × ${bm} · 늘어난 만큼 회복</div></div>
+      <div class="buy-col"><button class="buy-btn" data-buy="hp" type="button" ${hpAff.n > 0 ? "" : "disabled"}>+${bulkMult} · ${hpFull.toLocaleString()}🪙</button>${hpAff.n > 0 && hpAff.n < bulkMult ? `<span class="buy-sub">가능 최대 +${hpAff.n}</span>` : (hpAff.n === 0 ? `<span class="buy-sub">🪙 부족</span>` : "")}</div></div>`;
+    const sanFull = barBulkCost("san", bulkMult), sanAff = barBulkAffordable("san", bulkMult);
+    h += `<div class="g-row"><span class="g-ico">🧠</span><div class="g-info"><div class="g-name">최대 SAN <b>${st.sanMax}</b></div><div class="g-sub">+15 × ${bm} · 늘어난 만큼 회복</div></div>
+      <div class="buy-col"><button class="buy-btn" data-buy="san" type="button" ${sanAff.n > 0 ? "" : "disabled"}>+${bulkMult} · ${sanFull.toLocaleString()}🪙</button>${sanAff.n > 0 && sanAff.n < bulkMult ? `<span class="buy-sub">가능 최대 +${sanAff.n}</span>` : (sanAff.n === 0 ? `<span class="buy-sub">🪙 부족</span>` : "")}</div></div>`;
+    h += `<div class="growth-sec">문장 스킬</div>`;
+    ["s_edit"].concat(STORY.shopSkills).forEach((sid) => {
+      const sk = STORY.skills[sid]; if (!sk) return;
+      const owned = st.skills.includes(sid);
+      const tierLocked = sk.tier === 2 && !(st.flags.shop_tier2 || st.sponsor === "mask" || st.flags.mask_deal);
+      const cost = priceOf(sk.price);
+      const can = !owned && !tierLocked && st.coin >= cost;
+      let right = "";
+      if (owned) {
+        const lv = skillLvOf(sid), maxLv = skillMaxLv();
+        if (lv >= maxLv) right = `<span class="owned-tag">MAX</span>`;
+        else {
+          const step = Math.min(bulkMult, maxLv - lv);
+          const full = skillBulkCost(sk, lv, step);
+          const aff = skillBulkAffordable(sk, lv, step, st.coin);
+          right = `<div class="buy-col"><button class="buy-btn" data-buy="skilllv:${sid}" type="button" ${aff.n > 0 ? "" : "disabled"}>+${step} · ${full.toLocaleString()}🪙</button>${aff.n > 0 && aff.n < step ? `<span class="buy-sub">가능 최대 +${aff.n}</span>` : (aff.n === 0 ? `<span class="buy-sub">🪙 부족</span>` : "")}</div>`;
+        }
+      } else if (tierLocked) right = `<span class="locked-tag">🔒 특별</span>`;
+      else right = `<button class="buy-btn" data-buy="skill:${sid}" type="button" ${can ? "" : "disabled"}>${cost.toLocaleString()}🪙</button>`;
+      const eff = owned ? skillEffectLine(sid, skillLvOf(sid)).replace(/^…\s*현재:\s*/, "") : esc(sk.desc);
+      const sub = owned ? `${esc(eff)} · Lv.${skillLvOf(sid)} · 쿨다운 ${sk.cd}` : `${eff} · 쿨다운 ${sk.cd}`;
+      h += `<div class="g-row"><span class="g-ico">${sk.icon}</span><div class="g-info"><div class="g-name">${esc(sk.name)} ${owned ? `<b>Lv.${skillLvOf(sid)}</b>` : ""}</div><div class="g-sub">${sub}</div></div>${right}</div>`;
+    });
+    h += `<details class="growth-items"><summary>🎒 아이템 구매 · 사용</summary>`;
+    STORY.shopItems.forEach((name) => {
+      const it = STORY.items[name]; const cost = priceOf(it.price); const own = st.items[name] || 0;
+      h += `<div class="g-row item"><span class="g-ico">${it.icon}</span><div class="g-info"><div class="g-name">${esc(name)} <b>×${own}</b></div><div class="g-sub">${esc(it.desc)}</div></div><div class="sr-btns">${own > 0 && it.use !== "revive" ? `<button class="use-btn" data-use="${esc(name)}" type="button">사용</button>` : ""}<button class="buy-btn" data-buy="item:${esc(name)}" type="button" ${st.coin >= cost ? "" : "disabled"}>${cost}🪙</button></div></div>`;
+    });
+    h += `</details></div>`;
+    box.innerHTML = h;
+    box.scrollTop = scTop;
   }
   function skillEffectLine(sid, lv) {
     const sk = STORY.skills[sid]; if (!sk) return "";
@@ -1246,14 +1238,6 @@
     if (sk.type === "guard") return `… 현재: 다음 공격 +${Math.round(skillGuardBonusOf(lv) * 100)}%`;
     if (sk.type === "dodge") return `… 현재: 반격 ${Math.round(skillDodgeMultOf(lv) * 100)}%`;
     return "";
-  }
-  function statDesc(k) {
-    return {
-      str: "공격 피해와 근력 판정을 높입니다.",
-      agi: "회피 확률과 민첩 판정을 높입니다.",
-      know: "지식 판정과 해독 선택지를 엽니다.",
-      insight: "통찰 판정을 높여 숨겨진 문장과 선택지를 엽니다."
-    }[k];
   }
   function applyStatBuy(k, n) { // v4.0 일괄 스탯 강화 (코인 부족 시 가능한 최대 레벨만큼)
     const aff = statBulkAffordable(k, n);
@@ -1297,13 +1281,13 @@
         } else toast("코인이 부족합니다.");
       }
       else if (kind === "item") { const it = STORY.items[key]; const cost = priceOf(it.price); if (st.coin >= cost) { st.coin -= cost; st.items[key] = (st.items[key] || 0) + 1; ok = true; sfx("coin"); toast(`구매 완료 — ${key}`); } }
-      if (ok) { updateHud(); renderShop(); saveGame(); refreshChoicesAfterChange(); }
+      if (ok) { updateHud(); renderGrowth(); saveGame(); refreshChoicesAfterChange(); }
     } else if (use) {
       const name = use.dataset.use; const it = STORY.items[name];
       if ((st.items[name] || 0) <= 0) return;
       if (it.use === "heal") { if (st.hp >= st.hpMax) { toast("이미 체력이 가득합니다."); return; } st.items[name]--; const h = Math.round(st.hpMax * 0.4); st.hp = clamp(st.hp + h, 0, st.hpMax); sfx("heal"); toast(`체력 +${h}`); }
       else if (it.use === "san") { if (st.san >= st.sanMax) { toast("이미 멘탈이 안정적입니다."); return; } st.items[name]--; st.san = clamp(st.san + 25, 0, st.sanMax); sfx("heal"); toast("멘탈 +25"); }
-      updateHud(); renderShop(); saveGame();
+      updateHud(); renderGrowth(); saveGame();
     }
   }
 
@@ -1320,53 +1304,107 @@
   function tierOf(v) { let t = STORY.trustTiers[0]; for (const x of STORY.trustTiers) if (v >= x.min) t = x; return t; }
   function nextTierOf(v) { for (const x of STORY.trustTiers) if (v < x.min) return x; return null; }
 
-  /* ── 하단 탭 전환 ── */
+  /* ── v5.0 하단 4탭 전환 (이야기 · 뽑기 · 성장 · 더보기) ── */
+  function syncNav() {
+    $$("#bottom-nav button").forEach((b) => b.classList.toggle("on", b.dataset.nav === activeTab));
+  }
   function switchTab(tab) {
+    if ((tab === "growth" || tab === "more") && !st) { toast("이야기를 시작하면 열립니다."); return; }
+    if (tab === "gacha") {
+      sfx("click");
+      if (!st) { toast("이야기를 시작하면 열립니다."); return; }
+      $$("#bottom-nav button").forEach((b) => b.classList.toggle("on", b.dataset.nav === "gacha"));
+      openGacha(); return;
+    }
     if (tab === "channel") { sfx("click"); openChannel(); return; }
-    if (tab === "shop") { sfx("click"); openShop(); return; }
-    if (tab === "gacha") { sfx("click"); openGacha(); return; }
-    if ((tab === "party" || tab === "record") && !st) { toast("이야기를 시작하면 열립니다."); return; }
+    if (tab === "shop") tab = "growth";
+    if (tab !== "story" && tab !== "growth" && tab !== "more") tab = "story";
     activeTab = tab;
-    $("#story-scroll").classList.toggle("hidden", tab !== "story");
-    $("#choice-panel").classList.toggle("hidden", tab !== "story");
-    $("#panel-party").classList.toggle("hidden", tab !== "party");
-    $("#panel-record").classList.toggle("hidden", tab !== "record");
+    const ss = $("#story-scroll"); if (ss) ss.classList.toggle("hidden", tab !== "story");
+    const cp = $("#choice-panel"); if (cp) cp.classList.toggle("hidden", tab !== "story");
+    const pg = $("#panel-growth"); if (pg) pg.classList.toggle("hidden", tab !== "growth");
+    const pm = $("#panel-more"); if (pm) pm.classList.toggle("hidden", tab !== "more");
     const lf = $("#live-feed"); if (lf) lf.style.display = tab === "story" ? "" : "none";
-    $$("#bottom-nav button").forEach((b) => b.classList.toggle("on", b.dataset.nav === tab));
-    if (tab === "party") renderParty();
-    if (tab === "record") renderRecord();
+    syncNav();
+    if (tab === "growth") renderGrowth();
+    if (tab === "more") renderMore();
+    if (tab === "story") refreshChoicesAfterChange();
   }
 
-  /* ── 파티 패널 ── */
+  /* ── ⋯ 더보기 패널 (2×3 메뉴 카드) ── */
+  function renderMore() {
+    if (!st) return;
+    const box = $("#panel-more"); if (!box) return;
+    const q = STORY.quests && STORY.quests[st.act];
+    const spc = sponsorInfo(st.sponsor);
+    const cards = [
+      ["party", "👥", "동료·인연", "7명 카드 · 신뢰 · 인연 스토리"],
+      ["channel", "🌌", "AI 성좌", "무한 소환 · 채팅 · 도감"],
+      ["rank", "🏆", "랭킹", "1위 금색 닉 · 닉네임 변경"],
+      ["event", "🎪", "이벤트", "돌발 이벤트 발동"],
+      ["record", "📜", "엔딩·기록", "인벤 · 엔딩 7종 · 경로"],
+      ["gm", "👑", "GM 모드", "무료 뽑기 · 워프 · 스탯"]
+    ];
+    let h = `<div class="more-wrap">
+      <div class="panel-head"><b class="panel-title">⋯ 더보기</b><span class="panel-coin">🪙 ${st.coin}</span></div>
+      <div class="more-quest"><span class="mq-tag">MAIN QUEST</span><span id="quest-goal">${esc((q && q.goal) || "")}</span><span id="gm-badge" class="gm-badge ${prefs.gmPass ? "" : "hidden"}">👑 GM</span></div>
+      <div class="more-grid">${cards.map(([k, ico, name, sub]) => `<button class="more-card" data-more="${k}" type="button"><i>${ico}</i><b>${name}</b><small>${sub}</small></button>`).join("")}</div>`;
+    if (spc) h += `<div class="more-sponsor" style="--c:${spc.color}">${spc.glyph} ${st.sponsor === "NONE_REJECTED" ? "🚫 무성좌 · 자유의 독자 — 독립 각성 버프" : `후원 계약 · ${esc(spc.name)} — ${esc(spc.contract.name)}`}</div>`;
+    h += `<p class="more-foot">진행 상황은 장면마다 자동 저장됩니다 · v5.0</p></div>`;
+    box.innerHTML = h;
+  }
+  function onMoreCard(kind) {
+    if (!st) { toast("이야기를 시작하면 열립니다."); return; }
+    if (kind === "party") openParty();
+    else if (kind === "channel") openChannel();
+    else if (kind === "rank") openRank();
+    else if (kind === "event") {
+      if (st.event) { openEventModal(); return; }
+      const cd = Math.ceil(((st.nextEventAt || 0) - Date.now()) / 1000);
+      if (cd > 0) { toast(`🎪 이벤트 쿨다운 — ${cd}초 후에 다시 열립니다.`); return; }
+      triggerEvent(true);
+      openEventModal();
+    }
+    else if (kind === "record") openRecord("inv");
+    else if (kind === "gm") openGm();
+  }
+
+  /* ── 더보기 카드 → 모달 열기 ── */
+  function openParty() {
+    if (!st) { toast("이야기를 시작하면 열립니다."); return; }
+    renderParty();
+    openModal("modal-party");
+  }
+  function openRank() {
+    if (!st) { toast("이야기를 시작하면 열립니다."); return; }
+    renderRank();
+    openModal("modal-rank");
+  }
+  function renderRank() {
+    const box = $("#rank-body"); if (!box || !st) return;
+    box.innerHTML = `<div class="record-wrap"><div class="rec-body">${recordRankHtml()}</div></div>`;
+  }
+  function openRecord(tab) {
+    if (!st) { toast("이야기를 시작하면 열립니다."); return; }
+    if (tab) recordTab = tab;
+    renderRecord();
+    openModal("modal-record");
+  }
+  function refreshAuxModals() {
+    if (isOpen("modal-party")) renderParty();
+    if (isOpen("modal-record")) renderRecord();
+    if (isOpen("modal-rank")) renderRank();
+    if (activeTab === "growth") renderGrowth();
+    if (activeTab === "more") renderMore();
+  }
+
+  /* ── 동료·인연 패널 (파티 모달) ── */
   function renderParty() {
     if (!st) return;
-    const box = $("#panel-party"); if (!box) return;
-    const h = STORY.party.hero;
-    const frags = fragmentCount();
-    const pg = pencilGradeOf(frags);
+    const box = $("#party-body"); if (!box) return;
+    const scTop = box.scrollTop;
     let html = `<div class="party-wrap">
-      <div class="party-head"><div><span class="party-kicker">PARTY</span><b>동료들</b></div><span class="party-coin">🪙 ${st.coin}</span></div>
-      <article class="hero-card" style="--c:${h.color}">
-        <div class="hero-art" style="background-image:url('${h.img}')">
-          <div class="hero-art-shade"></div>
-          <span class="hero-badge">${esc(h.tag)}</span>
-          <div class="hero-art-name"><b>${esc(h.name)}</b><span>${esc(h.role)}</span></div>
-        </div>
-        <div class="hero-info">
-          <p class="hero-quote">“${esc(h.quote)}”</p>
-          <p class="hero-bio">${esc(h.personality)}</p>
-          <div class="hero-pencil" style="--pc:${pg.color}"><span class="hp-ico">✏️</span><div><b>${esc(pg.label)}</b><span class="hp-grade">${esc(pg.grade)}</span><small>각본 파편 ${frags}/3</small></div></div>
-        </div>
-      </article>
-      <div class="hero-up-card">
-        <div class="hero-up-head"><b>📊 스탯 일괄 강화</b><span class="hero-up-coin">🪙 ${st.coin}</span></div>
-        <div class="hero-up-stats">${["str", "agi", "know", "insight"].map((k) => `<span>${STORY.shop.statIcons[k]} ${STORY.shop.statNames[k]} <b>${st[k]}</b></span>`).join("")}</div>
-        <div class="shop-mult-label">⚡ 한 번에 +${bulkMult >= 1000 ? "1,000" : bulkMult}레벨</div>
-        ${multButtonsHtml()}
-        <div class="hero-up-grid">${["str", "agi", "know", "insight"].map((k) => { const aff = statBulkAffordable(k, bulkMult); const full = statBulkCost(k, bulkMult); return `<button data-buy="stat:${k}" type="button" ${aff.n > 0 ? "" : "disabled"}>${STORY.shop.statIcons[k]} +${bulkMult} <small>${full}🪙${aff.n > 0 && aff.n < bulkMult ? ` · 최대 +${aff.n}` : ""}</small></button>`; }).join("")}</div>
-        <p class="hero-up-note">코인이 모자라면 가능한 최대 레벨만큼 자동 상승 · 상점 ‘문장 스킬’ 탭에서 스킬 Lv.도 같은 배율(+1/+10/+100/+1,000)로 강화</p>
-      </div>
-      <div class="party-hint">💬 대화·🎁 선물로 신뢰를 쌓고, 📖 인연 스토리로 각 인물의 사연을 만나 보세요. 신뢰 15 이상이면 전투에서 지원 스킬이 열립니다.</div>`;
+      <div class="party-hint">💬 대화 · 🎁 선물로 신뢰를 쌓고, 📖 인연 스토리로 각 인물의 사연을 만나 보세요. 신뢰 15 이상이면 전투에서 지원 스킬이 열립니다.</div>`;
     Object.values(STORY.companions).forEach((cp) => {
       const t = st.trust[cp.id] || 0;
       const tier = tierOf(t), nt = nextTierOf(t);
@@ -1408,6 +1446,7 @@
     });
     html += `</div>`;
     box.innerHTML = html;
+    box.scrollTop = scTop;
   }
 
   function partyAction(kind, cid) {
@@ -1444,15 +1483,15 @@
   /* ── 기록 패널 ── */
   function renderRecord() {
     if (!st) return;
-    const box = $("#panel-record"); if (!box) return;
-    const tabs = [["inv", "🎒 인벤"], ["rank", "🏆 랭킹"], ["ending", "🏆 엔딩"], ["flag", "🚩 플래그"], ["route", "🗺️ 경로"]];
+    const box = $("#record-body"); if (!box) return;
+    if (recordTab === "rank") recordTab = "inv"; // v5.0 — 랭킹은 더보기 카드에서 단독 모달로 열린다
+    const tabs = [["inv", "🎒 인벤"], ["ending", "🏆 엔딩"], ["flag", "🚩 플래그"], ["route", "🗺️ 경로"]];
     let inner = "";
     if (recordTab === "inv") inner = recordInventoryHtml();
-    else if (recordTab === "rank") inner = recordRankHtml();
     else if (recordTab === "ending") inner = recordEndingHtml();
     else if (recordTab === "flag") inner = recordFlagHtml();
     else inner = recordRouteHtml();
-    box.innerHTML = `<div class="record-wrap"><div class="rec-tabs five">${tabs.map(([k, l]) => `<button data-rectab="${k}" class="${recordTab === k ? "on" : ""}" type="button">${l}</button>`).join("")}</div><div class="rec-body">${inner}</div></div>`;
+    box.innerHTML = `<div class="record-wrap"><div class="rec-tabs">${tabs.map(([k, l]) => `<button data-rectab="${k}" class="${recordTab === k ? "on" : ""}" type="button">${l}</button>`).join("")}</div><div class="rec-body">${inner}</div></div>`;
   }
   function recordInventoryHtml() {
     const frags = fragmentCount(); const pg = pencilGradeOf(frags);
@@ -1702,8 +1741,7 @@
       default: return;
     }
     sfx("coin"); updateHud(); refreshChoicesAfterChange(); saveGame(); renderGm();
-    if (activeTab === "party") renderParty();
-    if (activeTab === "record") renderRecord();
+    refreshAuxModals();
     if (combat && !combat.over) { renderCombatParty(); renderCombatActions(); updateCombatUi(); }
     if (AI) setTimeout(() => pushAiFeed("gm"), 400);
   }
@@ -1740,8 +1778,7 @@
   function applyGmUi() {
     updateHud();
     if (st && !combat) refreshChoicesAfterChange();
-    if (activeTab === "party") renderParty();
-    if (activeTab === "record") renderRecord();
+    refreshAuxModals();
   }
 
   /* ───────────── 전투 ───────────── */
@@ -1750,7 +1787,7 @@
     const d = el("div", "cb-line " + (cls || ""), esc(text));
     box.appendChild(d);
     box.scrollTop = box.scrollHeight;
-    while (box.children.length > 60) box.removeChild(box.firstChild);
+    while (box.children.length > 40) box.removeChild(box.firstChild);
   }
   function floatNum(text, crit) {
     const box = $("#cb-floaters");
@@ -1859,6 +1896,7 @@
     box.appendChild(el("div", "act-label", "— 공격 · 스킬 —"));
     const row1 = el("div", "act-row");
     const bAtk = mkAct("⚔️", "기본 공격", `${Math.round((8 + st.str * 2))} 위력${isRejected() ? " · +20%" : ""}`, "#ff8a4c");
+    bAtk.classList.add("cb-act-basic");
     bAtk.onclick = () => actBasic();
     row1.appendChild(bAtk);
     st.skills.forEach((sid) => {
@@ -2228,12 +2266,16 @@
     updateTitleProgress();
     try { $("#screen-ending .ending-scroll").scrollTop = 0; } catch (err) {}
   }
+  function syncTitleButtons() {
+    const cont = $("#btn-continue"), nw = $("#btn-new");
+    if (cont) { cont.classList.toggle("hidden", !hasSave); cont.textContent = "이어하기"; }
+    if (nw) { nw.classList.toggle("primary", !hasSave); nw.classList.toggle("ghost", hasSave); }
+  }
   function goTitle() {
     archive = loadArchive();
     updateTitleProgress();
     hasSave = !!readSave();
-    $("#btn-continue").classList.toggle("hidden", !hasSave);
-    if (hasSave) { const s = readSave(); const a = STORY.acts[s.act - 1] || STORY.acts[0]; $("#btn-continue").textContent = `▶ 이어하기 — ${a.sub} ${a.name}`; }
+    syncTitleButtons();
     showScreen("screen-title");
     audio.play("main");
   }
@@ -2242,6 +2284,7 @@
   function updateTitleProgress() {
     const found = STORY.endingOrder.filter((id) => archive.endings[id]).length;
     const elp = $("#title-progress"); if (elp) elp.textContent = `🏆 발견한 엔딩 ${found} / ${TOTAL_ENDINGS} · ${archive.runs || 0}회차`;
+    const mp = $("#menu-progress"); if (mp) mp.textContent = `🏆 발견한 엔딩 ${found} / ${TOTAL_ENDINGS} · ${archive.runs || 0}회차`;
   }
   function openArchive(from) {
     archiveFrom = from || "screen-title";
@@ -2306,6 +2349,7 @@
     lastAct = 0;
     partyReaction = null; activeTab = "story";
     $("#combat-layer").classList.add("hidden");
+    closeAllModals();
     renderScene(STORY.meta.startScene);
   }
 
@@ -2468,7 +2512,7 @@
     if ($("#modal-gacha") && !$("#modal-gacha").classList.contains("hidden")) renderGacha(true);
     if (gachaGradeIdx(gachaLast.bestId) >= gachaGradeIdx("hero")) aiBanterBurst(`${STORY.gacha.pools[pool].name} ${bestGrade ? bestGrade.name : ""}`);
     maybeTriggerEvent(0.1);
-    if (activeTab === "record") renderRecord();
+    refreshAuxModals();
   }
   function gachaPullBtnHtml(n) {
     const price = (STORY.gacha.prices && STORY.gacha.prices[n]) || n * 60;
@@ -2486,12 +2530,12 @@
     const free = !!prefs.gmFreeGacha;
     const gcoin = $("#gacha-coin"); if (gcoin) gcoin.textContent = "🪙 " + st.coin;
     $$("#modal-gacha .gacha-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.gachaTab === gachaTab));
-    let h = `<div class="gacha-honest">🎰 <b>기기 내 로컬 확률형 뽑기</b> — 외부 결제 없음 · 게임 코인 전용 · 이 기기에서만 동작</div>`;
+    let h = `<div class="gacha-honest">🎰 <b>기기 내 로컬 뽑기</b> · 게임 코인 전용 · 외부 결제 없음</div>`;
     if (free) h += `<div class="gacha-free-banner">👑 GM 무료 무한뽑기 ON — 코인 소모 없음</div>`;
     h += `<div class="gacha-pool-desc"><b>${pool.icon} ${esc(pool.name)}</b><span>${esc(pool.desc)}</span></div>`;
     h += `<div class="gacha-pull-row">${STORY.gacha.counts.map((n) => gachaPullBtnHtml(n)).join("")}</div>`;
     h += `<div class="gacha-pity"><span>천장(Pity) — 전설+ 확정까지 <b>${Math.max(0, P.legend - gp.legend)}회</b></span><span>신화+ 확정까지 <b>${Math.max(0, P.myth - gp.myth)}회</b></span><span>누적 ${st.gachaStats.pulls || 0}회</span></div>`;
-    if (gachaTab === "bond") h += `<div class="gacha-note">✨ 성좌 인연 뽑기 — <b>희귀 이상 AI 성좌 확정 조우</b> · 도감 영구 기록 · 후원 코인 지급</div>`;
+    if (gachaTab === "bond") h += `<div class="gacha-note">✨ <b>희귀 이상 AI 성좌 확정 조우</b> · 도감 영구 기록 · 후원 코인</div>`;
     if (gachaLast) h += renderGachaResult(gachaLast);
     if (gachaTab === "relic") {
       const ownedIds = Object.keys(st.relics || {}).filter((id) => st.relics[id] && st.relics[id].n > 0);
@@ -2734,7 +2778,7 @@
       <button class="btn primary wide" id="event-result-close" type="button">닫기</button>
     </div>`;
     renderEventModal(html);
-    const cb = $("#event-result-close"); if (cb) cb.onclick = () => { sfx("click"); closeModal("modal-event"); refreshChoicesAfterChange(); if (activeTab === "record") renderRecord(); };
+    const cb = $("#event-result-close"); if (cb) cb.onclick = () => { sfx("click"); closeModal("modal-event"); refreshChoicesAfterChange(); refreshAuxModals(); };
     sfx(success ? "win" : "click");
   }
 
@@ -2762,9 +2806,9 @@
   /* ── v4.0 공통 배율 UI 재렌더 ── */
   function rerenderBulkUi() {
     if (!st) return;
-    if ($("#modal-shop") && !$("#modal-shop").classList.contains("hidden")) renderShop();
-    if ($("#modal-gm") && !$("#modal-gm").classList.contains("hidden")) renderGm();
-    if (activeTab === "party") renderParty();
+    if (activeTab === "growth") renderGrowth();
+    if (isOpen("modal-gm")) renderGm();
+    if (isOpen("modal-party")) renderParty();
   }
 
   /* ───────────── 메뉴 / 도움말 / 확인 ───────────── */
@@ -2775,6 +2819,16 @@
     $("#confirm-msg").textContent = msg;
     $("#confirm-yes").textContent = yesText || "확인";
     openModal("modal-confirm");
+  }
+
+  /* ───────────── 메뉴/설정 모달 (타이틀 ⚙️ · 게임 ≡ 공용) ───────────── */
+  function openMenu() {
+    const inGame = $("#screen-game").classList.contains("active") && !!st;
+    const sheet = $("#menu-sheet"); if (sheet) sheet.classList.toggle("on-title", !inGame);
+    const t = $("#menu-title-text"); if (t) t.textContent = inGame ? "≡ 메뉴" : "⚙️ 설정";
+    updateBgmButtons();
+    updateTitleProgress();
+    openModal("modal-menu");
   }
 
   /* ───────────── 이벤트 바인딩 ───────────── */
@@ -2792,57 +2846,64 @@
       st = s; lastAct = s.act;
       renderScene(s.scene);
     };
-    $("#btn-archive").onclick = () => { sfx("click"); openArchive("screen-title"); };
-    $("#btn-title-help").onclick = () => { sfx("click"); openModal("modal-help"); };
-    $("#btn-title-bgm").onclick = () => { audio.toggle(); };
-    $("#btn-title-gm").onclick = () => { openGm(); }; // v2.0 GM (타이틀 상시)
-    $("#btn-gm").onclick = () => { openGm(); };       // v2.0 GM (헤더 상시)
+    $("#btn-title-gm").onclick = () => { sfx("click"); openGm(); };
+    $("#btn-title-menu").onclick = () => { sfx("click"); openMenu(); };
 
     // 인트로
     $("#screen-intro").onclick = (e) => { if (e.target.closest("button")) return; introNext(); };
     $("#btn-intro-skip").onclick = (e) => { e.stopPropagation(); showIntroTitle(); };
     $("#btn-intro-start").onclick = (e) => { e.stopPropagation(); sfx("click"); startNewRun(); };
 
-    // HUD
-    $("#btn-bgm").onclick = () => { audio.toggle(); };
-    $("#btn-menu").onclick = () => { sfx("click"); openModal("modal-menu"); };
-    /* v4.0 — 🎪 이벤트 버튼: 활성 이벤트 참여 / 없으면 즉시 발동 (쿨다운 45초) */
-    if ($("#btn-event")) $("#btn-event").onclick = () => {
-      sfx("click");
-      if (!st) { toast("이야기를 시작하면 열립니다."); return; }
-      if (st.event) { openEventModal(); return; }
-      const cd = Math.ceil(((st.nextEventAt || 0) - Date.now()) / 1000);
-      if (cd > 0) { toast(`🎪 이벤트 쿨다운 — ${cd}초 후에 다시 열립니다.`); return; }
-      triggerEvent(true);
-      openEventModal();
-    };
+    // HUD — ≡ 메뉴 (BGM · GM · 처음부터) · 이벤트 알림 칩
+    $("#btn-menu").onclick = () => { sfx("click"); openMenu(); };
     if ($("#event-join")) $("#event-join").onclick = () => { sfx("click"); openEventModal(); };
 
-    // v2.0 하단 RPG 네비게이션바
+    // v5.0 하단 4탭 네비게이션 (이야기 · 뽑기 · 성장 · 더보기)
     $$("#bottom-nav button").forEach((b) => { b.onclick = () => switchTab(b.dataset.nav); });
 
-    // v2.0 파티 탭: 대화 / 선물 + v3.0 인연 스토리 + v4.0 스탯 일괄 강화
-    $("#panel-party").addEventListener("click", (e) => {
-      const sb = e.target.closest("[data-buy]");
-      if (sb) { const [kind, key] = sb.dataset.buy.split(":"); if (kind === "stat" && applyStatBuy(key, bulkMult) > 0) { renderParty(); saveGame(); refreshChoicesAfterChange(); } return; }
+    // ⚡ 성장 패널 — 스탯 · 스킬 · 아이템 구매/사용 (onShopClick 재사용)
+    const growthPanel = $("#panel-growth");
+    if (growthPanel) growthPanel.addEventListener("click", onShopClick);
+
+    // ⋯ 더보기 패널 — 2×3 메뉴 카드
+    const morePanel = $("#panel-more");
+    if (morePanel) morePanel.addEventListener("click", (e) => {
+      const m = e.target.closest("[data-more]"); if (!m) return;
+      sfx("click"); onMoreCard(m.dataset.more);
+    });
+
+    // 👥 동료·인연 모달 — 대화 / 선물 / 인연 스토리
+    const partyBody = $("#party-body");
+    if (partyBody) partyBody.addEventListener("click", (e) => {
       const bd = e.target.closest("[data-bond]"); if (bd) { openBond(bd.dataset.bond); return; }
       const t = e.target.closest("[data-talk]"); if (t) { partyAction("talk", t.dataset.talk); return; }
       const g = e.target.closest("[data-gift]"); if (g) { partyAction("gift", g.dataset.gift); }
     });
-    // v2.0 기록 탭: 서브탭 · 아이템 사용 · 엔딩 도감 열기 + v4.0 랭킹
-    $("#panel-record").addEventListener("click", (e) => {
-      const tb = e.target.closest("[data-rectab]"); if (tb) { recordTab = tb.dataset.rectab; sfx("click"); renderRecord(); return; }
-      const rf = e.target.closest("[data-rankfilter]"); if (rf) { rankFilter = rf.dataset.rankfilter; sfx("click"); renderRecord(); return; }
-      if (e.target.closest("#rank-nick-save")) {
-        const inp = $("#rank-nick-input"); const v = ((inp && inp.value) || "").trim().slice(0, 12);
-        st.nickname = v || STORY.defaultNickname || "한결"; saveGame(); sfx("click"); toast(`🏆 닉네임 저장 — ${st.nickname}`); renderRecord(); return;
-      }
-      const use = e.target.closest("[data-use-item]"); if (use) { useItemOutside(use.dataset.useItem); return; }
-      if (e.target.closest("#rec-open-archive")) { sfx("click"); openArchive("screen-game"); }
-    });
-    $("#panel-record").addEventListener("keydown", (e) => {
-      if (e.target && e.target.id === "rank-nick-input" && e.key === "Enter") { e.preventDefault(); const btn = $("#rank-nick-save"); if (btn) btn.click(); }
-    });
+
+    // 📜 엔딩·기록 모달 — 서브탭 · 아이템 사용 · 엔딩 도감
+    const recordBody = $("#record-body");
+    if (recordBody) {
+      recordBody.addEventListener("click", (e) => {
+        const tb = e.target.closest("[data-rectab]"); if (tb) { recordTab = tb.dataset.rectab; sfx("click"); renderRecord(); return; }
+        const use = e.target.closest("[data-use-item]"); if (use) { useItemOutside(use.dataset.useItem); return; }
+        if (e.target.closest("#rec-open-archive")) { sfx("click"); closeModal("modal-record"); openArchive("screen-game"); }
+      });
+    }
+    // 🏆 랭킹 모달 — 필터 · 닉네임 변경
+    const rankBody = $("#rank-body");
+    if (rankBody) {
+      rankBody.addEventListener("click", (e) => {
+        const rf = e.target.closest("[data-rankfilter]"); if (rf) { rankFilter = rf.dataset.rankfilter; sfx("click"); renderRank(); return; }
+        if (e.target.closest("#rank-nick-save")) {
+          const inp = $("#rank-nick-input"); const v = ((inp && inp.value) || "").trim().slice(0, 12);
+          st.nickname = v || STORY.defaultNickname || "한결"; saveGame(); sfx("click"); toast(`🏆 닉네임 저장 — ${st.nickname}`); renderRank(); return;
+        }
+      });
+      rankBody.addEventListener("keydown", (e) => {
+        if (e.target && e.target.id === "rank-nick-input" && e.key === "Enter") { e.preventDefault(); const btn = $("#rank-nick-save"); if (btn) btn.click(); }
+      });
+    }
+
     // v2.0 GM 패널 버튼 (동적 렌더링 → 이벤트 위임)
     $("#gm-body").addEventListener("click", (e) => {
       if (e.target.closest("#gm-pass-toggle")) {
@@ -2853,14 +2914,14 @@
       if (e.target.closest("#gm-free-gacha-toggle")) {
         prefs.gmFreeGacha = !prefs.gmFreeGacha; savePrefs(); renderGm(); sfx("click");
         toast(prefs.gmFreeGacha ? "👑 🎰 GM 무료 무한뽑기 ON" : "GM 무료 무한뽑기 OFF");
-        if ($("#modal-gacha") && !$("#modal-gacha").classList.contains("hidden")) renderGacha(true);
+        if (isOpen("modal-gacha")) renderGacha(true);
         return;
       }
       if (e.target.closest("#gm-warp-go")) { gmWarpTo($("#gm-warp-select").value); return; }
       const a = e.target.closest("[data-gm]"); if (a) { gmAction(a.dataset.gm); return; }
       const en = e.target.closest("[data-gm-ending]"); if (en) { previewEnding(en.dataset.gmEnding); }
     });
-    // v4.0 — 공통 배율 선택기 [+1][+10][+100][+1,000] (상점 · GM · 파티 공용)
+    // v4.0 — 공통 배율 선택기 [+1][+10][+100][+1,000] (성장 · GM · 동료 공용)
     document.addEventListener("click", (e) => {
       const mb = e.target && e.target.closest && e.target.closest("[data-mult]");
       if (!mb) return;
@@ -2872,7 +2933,7 @@
     if ($("#gacha-body")) $("#gacha-body").addEventListener("click", onGachaClick);
     if ($("#event-body")) $("#event-body").addEventListener("click", (e) => {
       const c = e.target.closest("[data-event-choice]"); if (c) { sfx("click"); resolveEventChoice(+c.dataset.eventChoice); return; }
-      if (e.target.closest("#event-result-close")) { sfx("click"); closeModal("modal-event"); refreshChoicesAfterChange(); if (activeTab === "record") renderRecord(); }
+      if (e.target.closest("#event-result-close")) { sfx("click"); closeModal("modal-event"); refreshChoicesAfterChange(); refreshAuxModals(); }
     });
 
     // 오버레이 닫기 (배경 클릭 or X)
@@ -2881,6 +2942,7 @@
         if (e.target !== ov || ov.id === "combat-layer") return;
         if (ov.id === "modal-bond") { closeBond(); return; }
         ov.classList.add("hidden");
+        if (ov.id === "modal-gacha") syncNav();
       });
     });
     $$("[data-close]").forEach((b) => { b.onclick = () => closeModal(b.dataset.close); });
@@ -2905,15 +2967,15 @@
       if (q.dataset.aiQuest === "accept") acceptQuestOffer(); else declineQuestOffer();
     });
 
-    // 상점
-    $$("#modal-shop .shop-tabs button").forEach((b) => { b.onclick = () => { shopTab = b.dataset.tab; renderShop(); sfx("click"); }; });
-    $("#shop-body").addEventListener("click", onShopClick);
-
-    // 메뉴
-    $("#menu-resume").onclick = () => { closeModal("modal-menu"); };
-    $("#menu-archive").onclick = () => { closeModal("modal-menu"); openArchive("screen-game"); };
-    $("#menu-help").onclick = () => { closeModal("modal-menu"); openModal("modal-help"); };
+    // 메뉴 / 설정 모달
     $("#menu-bgm").onclick = () => { audio.toggle(); };
+    $("#menu-gm").onclick = () => { closeModal("modal-menu"); sfx("click"); openGm(); };
+    $("#menu-archive").onclick = () => { closeModal("modal-menu"); sfx("click"); openArchive($("#screen-game").classList.contains("active") && st ? "screen-game" : "screen-title"); };
+    $("#menu-help").onclick = () => { closeModal("modal-menu"); sfx("click"); openModal("modal-help"); };
+    $("#menu-restart").onclick = () => {
+      closeModal("modal-menu");
+      uiConfirm("처음부터", "현재 진행 상황이 사라집니다. 처음부터 새 이야기를 시작할까요?", "새로 시작", () => { closeModal("modal-confirm"); playIntro(); });
+    };
     $("#menu-title").onclick = () => {
       closeModal("modal-menu");
       uiConfirm("타이틀로", "현재 진행은 저장되어 있습니다. 타이틀 화면으로 돌아갈까요?", "타이틀로", () => { closeModal("modal-confirm"); goTitle(); });
@@ -2931,8 +2993,8 @@
 
     // 키보드 (데스크톱 편의)
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") { $$(".overlay").forEach((m) => { if (m.id !== "combat-layer") m.classList.add("hidden"); }); }
-      if ($("#screen-game").classList.contains("active") && !combat && st) {
+      if (e.key === "Escape") { $$(".overlay").forEach((m) => { if (m.id !== "combat-layer") m.classList.add("hidden"); }); syncNav(); }
+      if ($("#screen-game").classList.contains("active") && !combat && st && activeTab === "story") {
         const all = $$("#choice-list .choice-btn");
         const target = /^[1-9]$/.test(e.key) ? all[+e.key - 1] : null;
         if (target && !target.disabled) target.click();
@@ -2945,10 +3007,7 @@
   }
 
   function updateBgmButtons() {
-    const label = prefs.bgm ? "🎵" : "🔇";
-    const t = $("#btn-title-bgm"); if (t) t.textContent = prefs.bgm ? "🎵 BGM ON" : "🔇 BGM OFF";
-    const g = $("#btn-bgm"); if (g) g.innerHTML = `${label}<span>BGM</span>`;
-    const m = $("#menu-bgm"); if (m) m.textContent = prefs.bgm ? "🔇 BGM 끄기" : "🎵 BGM 켜기";
+    const m = $("#menu-bgm"); if (m) m.textContent = prefs.bgm ? "🎵 BGM 켜짐 — 누르면 끄기" : "🔇 BGM 꺼짐 — 누르면 켜기";
   }
 
   // v3.0 — 주인공·동료 7인 초상화 선로딩 (대화 버블·파티·전투·인연 스토리에서 즉시 표시)
@@ -3092,7 +3151,7 @@
     updateEventBanner();
     const s = readSave();
     hasSave = !!s;
-    if (hasSave) { const a = STORY.acts[s.act - 1] || STORY.acts[0]; $("#btn-continue").classList.remove("hidden"); $("#btn-continue").textContent = `▶ 이어하기 — ${a.sub} ${a.name}`; }
+    syncTitleButtons();
     updateTitleProgress();
     showScreen("screen-title");
     registerSW();
