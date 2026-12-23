@@ -15,7 +15,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23FF4D3D'/%3E%3Ctext x='50' y='72' font-size='60' text-anchor='middle'%3E%F0%9F%A5%8B%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="style.css?v=2.5" />
+  <link rel="stylesheet" href="style.css?v=2.6" />
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -239,24 +239,34 @@
         <div class="section-head">
           <p class="section-num">04 / ATHLETE RANKINGS</p>
           <h2>2026 선수 랭킹</h2>
-          <p class="section-desc">지금 세계 주짓수 정상에 선 선수들. IBJJF 공식 포인트 랭킹과 FloGrappling 파운드포파운드(P4P) 랭킹을 2026년 12월 23일 기준으로 정리했습니다. <em>기(Gi)</em>·<em>노기(No-Gi)</em>는 남자부, <em>여성(Women)</em>은 여자부 기·노기 보드를 보여주며, 선수 카드의 <em>주특기</em> 칩을 누르면 기술 도감으로 이어집니다.</p>
+          <p class="section-desc">지금 세계 주짓수 정상에 선 선수들. <em>🥋 기(Gi)</em>와 <em>👕 노기(No-Gi)</em> 랭킹을 나눠 보고, <em>전체 · 남성 · 여성</em>으로 골라볼 수 있습니다. IBJJF 공식 포인트 랭킹과 FloGrappling P4P 랭킹을 2026년 12월 23일 기준으로 정리했고, 선수 카드의 <em>주특기</em> 칩을 누르면 기술 도감으로 이어집니다.</p>
         </div>
 
         <div class="rank-notice">
           <span class="rank-notice-ic" aria-hidden="true">ℹ️</span>
-          <p><strong>2026-12-23 조회 기준.</strong> 랭킹은 공식 발표 기준 참고용이며 수시로 변동될 수 있습니다. 타이틀·체급은 2026년 IBJJF 월드 / 노기 월드 / ADCC·Crown 공식 결과를 바탕으로 정리했고, 체급은 확인된 선수만 표기했습니다.</p>
+          <p><strong>2026-12-23 조회 기준.</strong> 랭킹은 공식 발표 기준 참고용이며 수시로 변동될 수 있습니다. 타이틀·체급은 2026년 IBJJF 월드 / 노기 월드 / ADCC·Crown 공식 결과를 바탕으로 정리했고, 체급은 확인된 선수만 표기했습니다. 선수 사진은 Wikimedia Commons 공개 라이선스 사진과 직접 제작한 커스텀 아바타를 함께 사용합니다(하단 출처 표기).</p>
         </div>
 
-        <div class="rank-sources" id="rankSources" aria-label="공식 랭킹 원본 바로가기"></div>
+        <div class="rank-mode" id="rankModeSeg" role="group" aria-label="기(Gi) / 노기(No-Gi) 랭킹 선택">
+          <button type="button" class="rank-mode-btn is-active" data-rank-mode="gi" aria-pressed="true">
+            <span class="rank-mode-ic" aria-hidden="true">🥋</span>
+            <span class="rank-mode-txt"><strong>기(Gi) 랭킹</strong><small>도복을 잡고 싸우는 Gi 보드</small></span>
+          </button>
+          <button type="button" class="rank-mode-btn" data-rank-mode="nogi" aria-pressed="false">
+            <span class="rank-mode-ic" aria-hidden="true">👕</span>
+            <span class="rank-mode-txt"><strong>노기(No-Gi) 랭킹</strong><small>민소매·반바지 No-Gi 보드</small></span>
+          </button>
+        </div>
 
-        <div class="filters rank-filters">
-          <div class="filter-row">
-            <span class="filter-label">기준</span>
-            <div class="chips" id="rankSourceChips" role="group" aria-label="랭킹 기준 선택"></div>
+        <div class="rank-subbar">
+          <div class="rank-gender" id="rankGenderSeg" role="group" aria-label="성별 필터">
+            <button type="button" class="rank-g-btn is-active" data-rank-gender="all" aria-pressed="true">전체</button>
+            <button type="button" class="rank-g-btn" data-rank-gender="men" aria-pressed="false">남성</button>
+            <button type="button" class="rank-g-btn" data-rank-gender="women" aria-pressed="false">여성</button>
           </div>
-          <div class="filter-row">
-            <span class="filter-label">구분</span>
-            <div class="chips" id="rankCatChips" role="group" aria-label="랭킹 구분 필터"></div>
+          <div class="rank-srcpick">
+            <span class="rank-srcpick-label">기준</span>
+            <div class="chips rank-src-chips" id="rankSourceChips" role="group" aria-label="랭킹 기준 선택"></div>
           </div>
         </div>
 
@@ -266,6 +276,13 @@
         </div>
 
         <div id="rankBoards"></div>
+
+        <div class="rank-credits" id="rankCredits"></div>
+
+        <details class="rank-src-details">
+          <summary>공식 랭킹 원본·자료 출처 <span class="rank-src-arrow" aria-hidden="true">▾</span></summary>
+          <div class="rank-sources" id="rankSources" aria-label="공식 랭킹 원본 바로가기"></div>
+        </details>
       </div>
     </section>
 
@@ -585,7 +602,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="data.js?v=2.5"></script>
-  <script src="app.js?v=2.5"></script>
+  <script src="data.js?v=2.6"></script>
+  <script src="app.js?v=2.6"></script>
 </body>
 </html>

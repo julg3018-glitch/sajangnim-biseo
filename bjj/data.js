@@ -2119,7 +2119,8 @@ window.BJJ_DATA = {
             ],
             "sig": [
               "armbar"
-            ]
+            ],
+            "photo": "mica-galvao.jpg"
           },
           {
             "rank": 9,
@@ -2202,7 +2203,8 @@ window.BJJ_DATA = {
             "titles": [
               "2026 ADCC -99kg 준우승",
               "ADCC 2026 슈퍼파이트 출전"
-            ]
+            ],
+            "photo": "kaynan-duarte.jpg"
           },
           {
             "rank": 5,
@@ -2554,7 +2556,8 @@ window.BJJ_DATA = {
               "2024 ADCC -55kg·앱솔루트 우승",
               "2025 노기 세계선수권 페더 우승",
               "2026 UFC BJJ 12 플라이 준우승"
-            ]
+            ],
+            "photo": "adele-fornarino.jpg"
           },
           {
             "rank": 10,
@@ -2839,7 +2842,33 @@ window.BJJ_DATA = {
           }
         ]
       }
-    }
+    },
+    "photoCredits": [
+      {
+        "file": "mica-galvao.jpg",
+        "fighter": "Mica Galvão",
+        "author": "Micael Galvão (YouTube vlog)",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Vlog-6_FINALIZOU_EM_1_MINUTO!!!_Veja_s%C3%B3!_-_YouTube_-_13-49_(cropped).jpg"
+      },
+      {
+        "file": "kaynan-duarte.jpg",
+        "fighter": "Kaynan Duarte",
+        "author": "Mayara Munhos",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Kaynan_Duarte_ADCC_2019_(cropped).jpg"
+      },
+      {
+        "file": "adele-fornarino.jpg",
+        "fighter": "Adele Fornarino",
+        "author": "JulesFornarino",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "source": "https://commons.wikimedia.org/wiki/File:Adele_ADCC_2024_absolute.jpg"
+      }
+    ]
   },
   /* ---------- v2.1 초보자 입문 · 쉬운 룰 ---------- */
   beginner: {

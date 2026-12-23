@@ -61,7 +61,8 @@
     lastFocus: null,
     modalTechId: null,
     rankSource: 'p4p',
-    rankCat: 'all',
+    rankMode: 'gi',
+    rankGender: 'all',
     evFilter: 'all',
     evView: 'list',
     evDate: null,
@@ -1163,41 +1164,133 @@
     updateBestLabels();
   }
 
-  /* ---------------- Rankings ---------------- */
-  const RANK = DATA.rankings || { boards: {}, ibjjf: {}, sources: [] };
-  const RANK_CATS = [
-    { v: 'all', label: '전체', boards: ['gi-m', 'nogi-m', 'gi-w', 'nogi-w'] },
-    { v: 'gi', label: '기(Gi)', boards: ['gi-m'] },
-    { v: 'nogi', label: '노기(No-Gi)', boards: ['nogi-m'] },
-    { v: 'women', label: '여성(Women)', boards: ['gi-w', 'nogi-w'] }
+  /* ---------------- Rankings (v2.6: Gi/No-Gi + podium + athlete avatars) ---------------- */
+  const RANK = DATA.rankings || { boards: {}, ibjjf: {}, sources: [], photoCredits: [] };
+  const RANK_MODES = [
+    { v: 'gi', label: '기(Gi)', en: 'Gi', boards: { all: ['gi-m', 'gi-w'], men: ['gi-m'], women: ['gi-w'] } },
+    { v: 'nogi', label: '노기(No-Gi)', en: 'No-Gi', boards: { all: ['nogi-m', 'nogi-w'], men: ['nogi-m'], women: ['nogi-w'] } }
+  ];
+  const RANK_GENDERS = [
+    { v: 'all', label: '전체' },
+    { v: 'men', label: '남성' },
+    { v: 'women', label: '여성' }
   ];
   const RANK_SOURCES = [
     { v: 'p4p', label: 'FloGrappling P4P' },
     { v: 'ibjjf', label: 'IBJJF 공식 포인트' }
   ];
-  const COUNTRY_FLAG = { BRA: '🇧🇷', USA: '🇺🇸', POL: '🇵🇱', RSA: '🇿🇦', AUS: '🇦🇺', CAN: '🇨🇦', JPN: '🇯🇵', GBR: '🇬🇧' };
+  const RANK_COUNTRIES = {
+    BRA: { flag: '🇧🇷', ko: '브라질' }, USA: { flag: '🇺🇸', ko: '미국' }, POL: { flag: '🇵🇱', ko: '폴란드' },
+    RSA: { flag: '🇿🇦', ko: '남아프리카공화국' }, AUS: { flag: '🇦🇺', ko: '호주' }, CAN: { flag: '🇨🇦', ko: '캐나다' },
+    JPN: { flag: '🇯🇵', ko: '일본' }, GBR: { flag: '🇬🇧', ko: '영국' }, MEX: { flag: '🇲🇽', ko: '멕시코' }
+  };
+  const AVATAR_PALETTE = [
+    ['#FF8A65', '#B4232C'], ['#E8A63A', '#8A5A0F'], ['#38BDF8', '#1E40AF'], ['#A78BFA', '#5B21B6'],
+    ['#34D399', '#065F46'], ['#F472B6', '#9D174D'], ['#FB923C', '#9A3412'], ['#22D3EE', '#155E75'],
+    ['#818CF8', '#3730A3'], ['#F87171', '#7F1D1D']
+  ];
 
   function fmtPts(p) {
     const n = Number(p);
     return Number.isFinite(n) ? n.toLocaleString('en-US', { maximumFractionDigits: 1 }) : String(p);
   }
 
-  function buildRankingCards(fighters) {
-    return fighters.map(f => {
-      const sig = (f.sig || []).map(id => {
-        const t = TECH_MAP[id];
-        if (!t) return '';
-        return '<button type="button" class="rank-sig-btn" data-tech="' + t.id + '" aria-label="' + esc(t.ko) + ' 기술 도감 보기">' + esc(t.ko) + ' →</button>';
-      }).join('');
-      const flag = COUNTRY_FLAG[f.country] ? COUNTRY_FLAG[f.country] + ' ' : '';
+  function hashStr(str) {
+    let h = 0;
+    const s = String(str || '');
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return h;
+  }
+
+  function athleteInitials(name) {
+    const parts = String(name || '').replace(/[^\w\s\u00C0-\u00FF'.-]/g, ' ').split(/\s+/)
+      .filter(w => w && !/^(de|da|do|dos|das|di|e|van|von|del|la)$/i.test(w));
+    if (!parts.length) return '?';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function avatarGradient(teamOrName) {
+    return AVATAR_PALETTE[hashStr(teamOrName) % AVATAR_PALETTE.length];
+  }
+
+  // Circular photo / custom pro avatar: flag badge + team-color gradient + initials + Gi/No-Gi ring
+  function athleteAvatar(f, mode, sizeClass) {
+    const g = avatarGradient(f.team || f.name);
+    const ini = athleteInitials(f.name);
+    const country = RANK_COUNTRIES[f.country];
+    const ring = mode === 'nogi' ? 'av-nogi' : 'av-gi';
+    const eager = (sizeClass === 'ath-av--p1' || sizeClass === 'ath-av--p');
+    const photo = f.photo
+      ? '<img src="assets/athletes/' + encodeURIComponent(f.photo) + '" alt="' + esc(f.name) + ' 프로필 사진" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async" onerror="this.style.display=\'none\'" />'
+      : '';
+    return (
+      '<span class="ath-wrap">' +
+        '<span class="ath-av ' + ring + ' ' + sizeClass + '" style="--a1:' + g[0] + ';--a2:' + g[1] + '">' +
+          '<span class="ath-av-ini" aria-hidden="true">' + esc(ini) + '</span>' + photo +
+        '</span>' +
+        (country ? '<span class="ath-flag" aria-label="' + esc(country.ko) + '">' + country.flag + '</span>' : '') +
+      '</span>'
+    );
+  }
+
+  function sigChips(f) {
+    return (f.sig || []).map(id => {
+      const t = TECH_MAP[id];
+      if (!t) return '';
+      return '<button type="button" class="rank-sig-btn" data-tech="' + t.id + '" aria-label="' + esc(t.ko) + ' 기술 도감 보기">' + esc(t.ko) + ' →</button>';
+    }).join('');
+  }
+
+  function buildPodium(fighters, mode, isIb) {
+    const top = fighters.filter(f => f.rank <= 3).slice(0, 3);
+    if (!top.length) return '';
+    const order = [2, 1, 3].map(r => top.find(f => f.rank === r)).filter(Boolean);
+    return '<div class="rank-podium" aria-label="Top 3 포디움">' + order.map(f => {
+      const r = f.rank;
+      const avClass = r === 1 ? 'ath-av--p1' : 'ath-av--p';
+      const sig = isIb ? '' : sigChips(f);
+      const meta = isIb
+        ? '<p class="pod-pts">' + fmtPts(f.pts) + '점</p>'
+        : '<p class="pod-weight">' + esc(f.weight || '') + '</p>';
+      const title = (!isIb && f.titles && f.titles.length)
+        ? '<p class="pod-title" title="' + esc(f.titles.join(' / ')) + '">' + esc(f.titles[0]) + '</p>'
+        : '';
+      const video = !isIb
+        ? '<a class="pod-video" href="' + ytSearchUrl(f.name + ' bjj highlights') + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(f.name) + ' 하이라이트 영상">▶ 영상</a>'
+        : '';
       return (
-        '<li class="rank-card' + (f.rank <= 3 ? ' is-top' : '') + '">' +
+        '<article class="pod pod-' + r + '">' +
+          '<span class="pod-avwrap">' +
+            athleteAvatar(f, mode, avClass) +
+            '<span class="pod-medal pod-medal-' + r + '" aria-label="' + r + '위">' + r + '</span>' +
+          '</span>' +
+          '<p class="pod-name">' + esc(f.name) + '</p>' +
+          (f.ko ? '<p class="pod-ko">' + esc(f.ko) + '</p>' : '') +
+          (f.team ? '<p class="pod-team">' + esc(f.team) + '</p>' : '') +
+          meta + title +
+          (sig ? '<div class="pod-sig">' + sig + '</div>' : '') +
+          video +
+        '</article>'
+      );
+    }).join('') + '</div>';
+  }
+
+  function buildRankRows(fighters, mode) {
+    const rest = fighters.filter(f => f.rank >= 4);
+    if (!rest.length) return '';
+    return '<ol class="rank-grid rank-grid-rest">' + rest.map(f => {
+      const country = RANK_COUNTRIES[f.country];
+      const sig = sigChips(f);
+      return (
+        '<li class="rank-card">' +
           '<div class="rank-card-top">' +
             '<span class="rank-num" aria-label="' + f.rank + '위">' + f.rank + '</span>' +
+            athleteAvatar(f, mode, 'ath-av--row') +
             '<div class="rank-id">' +
-              '<p class="rank-name">' + esc(f.name) + '</p>' +
+              '<p class="rank-name">' + esc(f.name) + (country ? ' <span class="rank-flag-inline" aria-label="' + esc(country.ko) + '">' + country.flag + '</span>' : '') + '</p>' +
               '<p class="rank-ko">' + esc(f.ko) + '</p>' +
-              '<p class="rank-sub">' + flag + esc(f.country) + ' · ' + esc(f.team) + '</p>' +
+              '<p class="rank-sub">' + esc(f.team) + '</p>' +
             '</div>' +
           '</div>' +
           '<div class="rank-tags">' +
@@ -1208,72 +1301,100 @@
           '<a class="rank-video" href="' + ytSearchUrl(f.name + ' bjj highlights') + '" target="_blank" rel="noopener noreferrer">▶ 하이라이트 영상 보기</a>' +
         '</li>'
       );
-    }).join('');
+    }).join('') + '</ol>';
+  }
+
+  function buildIbBoard(b, mode) {
+    const rows = b.rows || [];
+    const top3 = rows.filter(r => r.rank <= 3).map(r => ({ rank: r.rank, name: r.name, team: r.team, pts: r.pts }));
+    const rest = rows.filter(r => r.rank >= 4);
+    const podium = buildPodium(top3, mode, true);
+    const list = rest.length
+      ? '<ol class="ib-list" start="4">' + rest.map(r =>
+          '<li class="ib-row">' +
+            '<span class="ib-rank">' + r.rank + '</span>' +
+            athleteAvatar({ name: r.name, team: r.team }, mode, 'ath-av--sm') +
+            '<span class="ib-name">' + esc(r.name) + '<small>' + esc(r.team) + '</small></span>' +
+            '<span class="ib-pts">' + fmtPts(r.pts) + '점</span>' +
+          '</li>'
+        ).join('') + '</ol>'
+      : '';
+    return podium + list;
   }
 
   function renderRankings() {
     const boardsEl = $('#rankBoards');
     if (!boardsEl) return;
-    const cat = RANK_CATS.find(c => c.v === state.rankCat) || RANK_CATS[0];
+    const mode = RANK_MODES.find(m => m.v === state.rankMode) || RANK_MODES[0];
+    const gender = RANK_GENDERS.find(g => g.v === state.rankGender) || RANK_GENDERS[0];
     const isIb = state.rankSource === 'ibjjf';
+    const bids = mode.boards[gender.v] || [];
     let html = '';
-    cat.boards.forEach(bid => {
-      if (isIb) {
-        const b = (RANK.ibjjf || {})[bid];
-        if (!b) return;
-        html +=
-          '<section class="rank-board" aria-label="' + esc(b.label) + ' IBJJF 공식 랭킹">' +
-            '<div class="rank-board-head">' +
-              '<div><p class="rank-board-kicker">IBJJF OFFICIAL · POINTS</p><h3>' + esc(b.label) + ' 공식 포인트 랭킹</h3></div>' +
-              '<a class="rank-origin" href="' + b.url + '" target="_blank" rel="noopener noreferrer">IBJJF 원본 ↗</a>' +
-            '</div>' +
-            '<p class="rank-board-src">IBJJF 공식 · 2025-2026 시즌 · ' + esc(RANK.ibjjfUpdated || '2026-12-21') + ' 갱신 · 최근 3개 시즌 포인트 합산</p>' +
-            '<ol class="ib-list">' + b.rows.map(r =>
-              '<li class="ib-row">' +
-                '<span class="ib-rank">' + r.rank + '</span>' +
-                '<span class="ib-name">' + esc(r.name) + '<small>' + esc(r.team) + '</small></span>' +
-                '<span class="ib-pts">' + fmtPts(r.pts) + '점</span>' +
-              '</li>'
-            ).join('') + '</ol>' +
-          '</section>';
-      } else {
-        const b = (RANK.boards || {})[bid];
-        if (!b) return;
-        html +=
-          '<section class="rank-board" aria-label="' + esc(b.label) + ' P4P 랭킹">' +
-            '<div class="rank-board-head">' +
-              '<div><p class="rank-board-kicker">FLOGRAPPLING · POUND FOR POUND</p><h3>' + esc(b.label) + ' P4P 랭킹</h3></div>' +
-              '<a class="rank-origin" href="' + b.url + '" target="_blank" rel="noopener noreferrer">원본 보기 ↗</a>' +
-            '</div>' +
-            '<p class="rank-board-src">' + esc(b.source) + ' · ' + esc(b.updated) + ' 갱신</p>' +
-            '<ol class="rank-grid">' + buildRankingCards(b.fighters) + '</ol>' +
-          '</section>';
-      }
+    let total = 0;
+    bids.forEach(bid => {
+      const b = isIb ? (RANK.ibjjf || {})[bid] : (RANK.boards || {})[bid];
+      if (!b) return;
+      const isWomen = bid.endsWith('-w');
+      const gLabel = isWomen ? '여성' : '남성';
+      const list = isIb ? (b.rows || []) : (b.fighters || []);
+      total += list.length;
+      const kicker = isIb ? 'IBJJF OFFICIAL · POINTS' : 'FLOGRAPPLING · POUND FOR POUND · ' + mode.en.toUpperCase();
+      const title = mode.label + ' ' + gLabel + (isIb ? ' 공식 포인트 랭킹' : ' P4P 랭킹');
+      const src = isIb
+        ? 'IBJJF 공식 포인트 · 2025-2026 시즌 · ' + esc(RANK.ibjjfUpdated || '2026-12-21') + ' 갱신 · 최근 3시즌 합산 · 2026-12-23 조회'
+        : 'FloGrappling 공식 ' + mode.en + ' P4P · ' + esc(b.updated || RANK.p4pUpdated || '') + ' 갱신 · 2026-12-23 조회';
+      const body = isIb ? buildIbBoard(b, mode) : buildPodium(list, mode, false) + buildRankRows(list, mode);
+      html +=
+        '<section class="rank-board" aria-label="' + esc(mode.label) + ' ' + gLabel + ' ' + (isIb ? 'IBJJF 공식 포인트' : 'P4P') + ' 랭킹">' +
+          '<div class="rank-board-head">' +
+            '<div><p class="rank-board-kicker">' + esc(kicker) + '</p><h3>' + esc(title) + '</h3></div>' +
+            '<a class="rank-origin" href="' + esc(b.url) + '" target="_blank" rel="noopener noreferrer">' + (isIb ? 'IBJJF 원본 ↗' : '원본 보기 ↗') + '</a>' +
+          '</div>' +
+          '<p class="rank-board-src">' + src + '</p>' +
+          body +
+        '</section>';
     });
     boardsEl.innerHTML = html;
 
-    const total = cat.boards.reduce((n, bid) => {
-      const b = isIb ? (RANK.ibjjf || {})[bid] : (RANK.boards || {})[bid];
-      return n + (b ? (isIb ? b.rows.length : b.fighters.length) : 0);
-    }, 0);
-    $('#rankMeta').innerHTML = isIb
-      ? 'IBJJF 공식 포인트 랭킹 · <strong>' + total + '</strong>명 · 2026-12-21 갱신'
-      : 'FloGrappling P4P 랭킹 · <strong>' + total + '</strong>명 · 2026-12-15 갱신';
+    const gTxt = gender.v === 'all' ? '남성+여성' : gender.label;
+    $('#rankMeta').innerHTML =
+      '<strong>' + esc(mode.label) + ' 랭킹</strong> · ' + gTxt + ' · <strong>' + total + '</strong>명 · ' +
+      (isIb ? 'IBJJF 공식 포인트' : 'FloGrappling P4P') + ' · ' + esc(isIb ? (RANK.ibjjfUpdated || '2026-12-21') : (RANK.p4pUpdated || '2026-12-15')) + ' 갱신';
     const origin = $('#rankOriginTop');
     if (origin) origin.href = isIb ? (RANK.ibjjfUrl || 'https://ibjjf.com/2026-athletes-ranking') : 'https://www.flograppling.com/rankings';
   }
 
-  function refreshRankChips() {
+  function refreshRankControls() {
+    $$('#rankModeSeg .rank-mode-btn').forEach(b => {
+      const on = b.dataset.rankMode === state.rankMode;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#rankGenderSeg .rank-g-btn').forEach(b => {
+      const on = b.dataset.rankGender === state.rankGender;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
     $$('#rankSourceChips .chip').forEach(c => {
       const on = c.dataset.value === state.rankSource;
       c.classList.toggle('is-active', on);
       c.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    $$('#rankCatChips .chip').forEach(c => {
-      const on = c.dataset.value === state.rankCat;
-      c.classList.toggle('is-active', on);
-      c.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
+  }
+
+  function renderRankCredits() {
+    const el = $('#rankCredits');
+    if (!el) return;
+    const credits = RANK.photoCredits || [];
+    const lines = credits.map(c =>
+      '<li><strong>' + esc(c.fighter) + '</strong> — 사진: ' + esc(c.author) + ' · ' +
+        '<a href="' + esc(c.licenseUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(c.license) + '</a> · ' +
+        '<a href="' + esc(c.source) + '" target="_blank" rel="noopener noreferrer">Wikimedia Commons ↗</a></li>'
+    ).join('');
+    el.innerHTML =
+      '<p class="rank-credits-title">사진 출처 · 라이선스</p>' +
+      (lines ? '<ul class="rank-credits-list">' + lines + '</ul>' : '') +
+      '<p class="rank-credits-note">Wikimedia Commons 공개 라이선스 사진은 160~240px 정사각형 크롭으로 사용했고, 사진이 없는 선수는 국기 배지 · 팀 컬러 그라데이션 · 이니셜 · Gi/No-Gi 테두리로 직접 제작한 커스텀 아바타입니다.</p>';
   }
 
   function initRankings() {
@@ -1288,16 +1409,28 @@
     }
     buildChips($('#rankSourceChips'), RANK_SOURCES, state.rankSource, v => {
       state.rankSource = v;
-      refreshRankChips();
+      refreshRankControls();
       renderRankings();
     });
-    buildChips($('#rankCatChips'), RANK_CATS.map(c => ({ v: c.v, label: c.label })), state.rankCat, v => {
-      state.rankCat = v;
-      refreshRankChips();
-      renderRankings();
+    $$('#rankModeSeg .rank-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.rankMode = btn.dataset.rankMode === 'nogi' ? 'nogi' : 'gi';
+        refreshRankControls();
+        renderRankings();
+      });
     });
-    refreshRankChips();
+    $$('#rankGenderSeg .rank-g-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = btn.dataset.rankGender;
+        if (!RANK_GENDERS.some(g => g.v === v)) return;
+        state.rankGender = v;
+        refreshRankControls();
+        renderRankings();
+      });
+    });
+    refreshRankControls();
     renderRankings();
+    renderRankCredits();
     const boardsEl = $('#rankBoards');
     if (boardsEl) {
       boardsEl.addEventListener('click', (e) => {
