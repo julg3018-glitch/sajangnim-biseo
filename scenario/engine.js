@@ -39,6 +39,13 @@
   let partyReaction = null; // v2.0 파티 대화/선물 최근 반응
   let previewFrom = "screen-title";
   const NUMERALS = ["①", "②", "③", "④", "⑤", "⑥", "⑦"];
+  // v3.0 — 인연 인물 3인 + 무한 AI 성좌 엔진
+  const AI = window.ConstellationAI;
+  const CORE_IDS = ["seoha", "dojin", "miso", "hyunwoo"];
+  const ALLY_IDS = ["jaemin", "ian", "hayun"];
+  const ALL_COMP_IDS = CORE_IDS.concat(ALLY_IDS);
+  let bondState = null;        // v3.0 인연 스토리 진행 상태
+  let channelFilter = "all";   // v3.0 도감 필터: all | fav
 
   /* ───────────── 저장소 ───────────── */
   function loadArchive() {
@@ -49,8 +56,24 @@
   function loadPrefs() { try { const p = JSON.parse(localStorage.getItem(LS_PREFS) || "null"); if (p && typeof p === "object") return Object.assign({ bgm: true, gmPass: false }, p); } catch (e) {} return { bgm: true, gmPass: false }; }
   function savePrefs() { try { localStorage.setItem(LS_PREFS, JSON.stringify(prefs)); } catch (e) {} }
   function saveGame() { if (!st) return; try { localStorage.setItem(LS_SAVE, JSON.stringify({ v: 2, at: Date.now(), st })); hasSave = true; } catch (e) {} }
+  // v3.0 — 구버전(v2.0.x) 세이브에 새 필드(신규 인연 신뢰·AI 채팅·돌발 미션·인연 진행)를 안전하게 보충
+  function normalizeState(s) {
+    if (!s) return s;
+    if (!s.trust || typeof s.trust !== "object") s.trust = {};
+    CORE_IDS.forEach((id) => { if (typeof s.trust[id] !== "number") s.trust[id] = 5; });
+    ALLY_IDS.forEach((id) => { if (typeof s.trust[id] !== "number") s.trust[id] = 5; });
+    if (!s.talk || typeof s.talk !== "object") s.talk = {};
+    ALL_COMP_IDS.forEach((id) => { if (typeof s.talk[id] !== "number") s.talk[id] = 0; });
+    if (!s.flags || typeof s.flags !== "object") s.flags = {};
+    if (!Array.isArray(s.aiChat)) s.aiChat = [];
+    if (s.aiQuest === undefined) s.aiQuest = null;
+    if (s.aiOffer === undefined) s.aiOffer = null;
+    if (!Array.isArray(s.aiActive)) s.aiActive = [];
+    if (typeof s.aiSummons !== "number") s.aiSummons = 0;
+    return s;
+  }
   function readSave() {
-    try { const o = JSON.parse(localStorage.getItem(LS_SAVE) || "null"); if (o && o.v === 2 && o.st && STORY.scenes[o.st.scene]) return o.st; } catch (e) {}
+    try { const o = JSON.parse(localStorage.getItem(LS_SAVE) || "null"); if (o && o.v === 2 && o.st && STORY.scenes[o.st.scene]) return normalizeState(o.st); } catch (e) {}
     return null;
   }
   function clearSave() { try { localStorage.removeItem(LS_SAVE); } catch (e) {} hasSave = false; }
@@ -150,22 +173,25 @@
   function closeAllModals() { $$(".overlay").forEach((m) => { if (m.id !== "combat-layer" && !m.classList.contains("persist")) m.classList.add("hidden"); }); }
 
   /* ───────────── 상태 / 요구조건 / 효과 ───────────── */
-  function newState() { // v2: talk counters
+  function newState() { // v3: 7인 신뢰 · AI 성좌 채팅·돌발 미션
     const s = STORY.meta.startStats;
     return {
       scene: STORY.meta.startScene, act: 1,
       hp: s.hp, hpMax: s.hpMax, san: s.san, sanMax: s.sanMax,
       coin: 0, str: s.str, agi: s.agi, know: s.know, insight: s.insight,
-      trust: { seoha: 5, dojin: 5, miso: 5, hyunwoo: 5 },
-      talk: { seoha: 0, dojin: 0, miso: 0, hyunwoo: 0 },
+      trust: { seoha: 5, dojin: 5, miso: 5, hyunwoo: 5, jaemin: 5, ian: 5, hayun: 5 },
+      talk: { seoha: 0, dojin: 0, miso: 0, hyunwoo: 0, jaemin: 0, ian: 0, hayun: 0 },
       interest: { night: 10, judge: 10, scale: 10, mask: 10 },
       items: {}, skills: ["s_edit"], flags: {}, sponsor: null,
       channelLog: [],
       shopStat: { str: 0, agi: 0, know: 0, insight: 0 }, shopHp: 0, shopSan: 0,
-      visited: {}, kills: 0
+      visited: {}, kills: 0,
+      aiChat: [], aiQuest: null, aiOffer: null, aiActive: [], aiSummons: 0, aiLastSummon: null, lastChoice: ""
     };
   }
-  function trustSum(s = st) { return Object.values(s.trust).reduce((a, b) => a + b, 0); }
+  // v3.0 — trustSum/trustAll은 진 엔딩·시험 조건의 균형 유지를 위해 핵심 동료 4인 기준
+  function trustSum(s = st) { return CORE_IDS.reduce((a, id) => a + ((s.trust && s.trust[id]) || 0), 0); }
+  function allyTrustSum(s = st) { return ALLY_IDS.reduce((a, id) => a + ((s.trust && s.trust[id]) || 0), 0); }
   function checkReq(req, s = st, ignoreGm) {
     if (!req) return true;
     if (prefs.gmPass && !ignoreGm) return true; // v2.0 GM 프리패스
@@ -176,7 +202,7 @@
           if (s[k] < v) return false; break;
         case "trust": for (const c of Object.keys(v)) if ((s.trust[c] || 0) < v[c]) return false; break;
         case "trustSum": if (trustSum(s) < v) return false; break;
-        case "trustAll": for (const c of Object.keys(s.trust)) { if (s.trust[c] < v) return false; } break;
+        case "trustAll": for (const c of CORE_IDS) { if ((s.trust[c] || 0) < v) return false; } break;
         case "interest": for (const c of Object.keys(v)) if ((s.interest[c] || 0) < v[c]) return false; break;
         case "flag": if (!s.flags[v]) return false; break;
         case "allFlags": if (!v.every((f) => s.flags[f])) return false; break;
@@ -205,7 +231,7 @@
     if (fx.sanMax) { st.sanMax += fx.sanMax; st.san = clamp(st.san + fx.sanMax, 0, st.sanMax); }
     if (fx.coin) addCoin(fx.coin);
     ["str", "agi", "know", "insight"].forEach((k) => { if (fx[k]) st[k] += fx[k]; });
-    if (fx.trust) for (const c of Object.keys(fx.trust)) st.trust[c] = clamp((st.trust[c] || 0) + fx.trust[c], 0, 100);
+    if (fx.trust) for (const c of Object.keys(fx.trust)) { const before = st.trust[c] || 0; st.trust[c] = clamp(before + fx.trust[c], 0, 100); const d = st.trust[c] - before; if (d > 0) noteTrustForQuest(c, d); }
     if (fx.interest) for (const c of Object.keys(fx.interest)) st.interest[c] = clamp((st.interest[c] || 0) + fx.interest[c], 0, 100);
     if (fx.items) for (const n of Object.keys(fx.items)) st.items[n] = (st.items[n] || 0) + fx.items[n];
     if (fx.removeItems) for (const n of Object.keys(fx.removeItems)) st.items[n] = Math.max(0, (st.items[n] || 0) - fx.removeItems[n]);
@@ -270,6 +296,7 @@
     updateHud();
     setSceneContent(sc);
     renderChoices(sc);
+    maybeExpireQuest();
     saveGame();
     if (sc.act !== lastAct) { lastAct = sc.act; showActBanner(sc.act); }
     audio.play("main");
@@ -380,8 +407,13 @@
       st.interest[ch.sponsor] = clamp((st.interest[ch.sponsor] || 0) + 0, 0, 100);
     }
     applyFx(ch.fx);
+    st.lastChoice = ch.t || "";
     const stars = grantStars(ch.star);
     if (stars.length) sfx("star");
+    // v3.0 — 돌발 미션: ‘위험한 길’ 선택 체크
+    const fx0 = ch.fx || {};
+    const dares = (fx0.hp && fx0.hp < 0) || (fx0.san && fx0.san <= -5) || (fx0.coin && fx0.coin < 0) || /도박|걸|내기|경매|허세|모두 쏟|전 재산/.test(ch.t || "");
+    if (dares) checkQuest("dare", { dare: true });
 
     // 사망 / 광기
     if (st.hp <= 0) { finishRun("e_erased"); return; }
@@ -399,13 +431,20 @@
     rp.innerHTML = `<div class="result-head">✦ 선택의 결과</div><div class="result-text" id="result-text"></div>`;
     $("#result-text").appendChild(buildDialogue([ch.res || ""]));
     const sp = $("#star-panel"); sp.innerHTML = "";
-    stars.forEach((s, i) => {
-      const d = el("div", "star-card");
+    const aiStars = aiChoiceReaction(ch);
+    const allStars = (stars || []).concat(aiStars);
+    allStars.forEach((s, i) => {
+      const d = el("div", "star-card" + (s.ai ? " ai" : ""));
       d.style.setProperty("--c", s.color);
       d.style.animationDelay = (i * 0.16) + "s";
-      d.innerHTML = `<div class="star-ico">${s.glyph}</div><div class="star-body"><div class="star-name">성좌 ‘${esc(s.name)}’ ${s.coin ? `<span class="star-coin">+${s.coin} 🪙</span>` : ""}</div><div class="star-msg">${esc(s.text)}</div></div>`;
+      const gb = s.grade ? `<span class="star-grade" style="--gc:${s.gradeColor || "#ffd479"}">${esc(s.grade)}</span>` : "";
+      d.innerHTML = `<div class="star-ico">${s.glyph}</div><div class="star-body"><div class="star-name">성좌 ‘${esc(s.name)}’ ${gb}${s.coin ? `<span class="star-coin">+${s.coin} 🪙</span>` : ""}</div><div class="star-msg">${esc(s.text)}</div></div>`;
       sp.appendChild(d);
     });
+    // v3.0 — 돌발 미션 제안/진행 표시 · 위기 성좌 반응
+    if (!ch.ending) maybeOfferQuest();
+    if (st.aiQuest) renderActiveQuestInto(sp);
+    if (st.hp / st.hpMax <= 0.3 || st.san / st.sanMax <= 0.3) setTimeout(() => pushAiFeed("crisis"), 600);
     // 선택지 숨기고 계속 버튼
     $("#choice-list").classList.add("hidden");
     const cont = $("#btn-continue-result");
@@ -450,36 +489,497 @@
     openModal("modal-sponsor");
   }
 
-  /* ───────────── 성좌 채널 모달 ───────────── */
+  /* ───────────── 성좌 채널 모달 (v3.0 — 무한 AI 성좌 엔진) ───────────── */
   function openChannel() {
-    const body = $("#channel-body"); body.innerHTML = "";
-    const sp = st.sponsor ? STORY.constellations[st.sponsor] : null;
-    const head = el("div", "ch-sponsor");
-    head.innerHTML = sp
-      ? `<span class="ch-sp-glyph" style="color:${sp.color}">${sp.glyph}</span><div><div class="ch-sp-name">후원 계약 — ${esc(sp.contract.name)}</div><div class="ch-sp-desc">${esc(sp.name)} · ${esc(sp.contract.desc)}</div></div>`
-      : `<div class="ch-sp-name">아직 후원 계약이 없습니다</div><div class="ch-sp-desc">제1막에서 성좌와 계약을 맺게 됩니다.</div>`;
-    body.appendChild(head);
-    const grid = el("div", "ch-grid");
-    Object.values(STORY.constellations).forEach((c) => {
-      const v = st.interest[c.id] || 0;
-      const d = el("div", "ch-item");
-      d.style.setProperty("--c", c.color);
-      d.innerHTML = `<div class="ch-top"><span class="ch-glyph">${c.glyph}</span><span class="ch-name">${esc(c.name)}</span><span class="ch-val">${v}</span></div>
-        <div class="ch-track"><div class="ch-fill" style="width:${v}%"></div></div><div class="ch-likes">${esc(c.likes)}</div>`;
-      grid.appendChild(d);
-    });
-    body.appendChild(grid);
-    body.appendChild(el("div", "ch-log-title", "📡 최근 성좌 채널 메시지"));
-    if (!st.channelLog.length) body.appendChild(el("div", "ch-empty", "아직 성좌들의 반응이 없습니다. 선택을 이어가면 채널이 반응합니다."));
-    st.channelLog.slice(0, 20).forEach((m) => {
-      const d = el("div", "ch-msg");
-      d.style.setProperty("--c", m.color);
-      d.innerHTML = `<span class="ch-msg-ico">${m.glyph}</span><div class="ch-msg-body"><div class="ch-msg-name">성좌 ‘${esc(m.name)}’ ${m.coin ? `<span class="ch-msg-coin">+${m.coin} 🪙</span>` : ""}</div><div class="ch-msg-text">${esc(m.text)}</div></div>`;
-      body.appendChild(d);
-    });
+    if (!st) { toast("이야기를 시작하면 열립니다."); return; }
+    channelFilter = "all";
+    renderChannel();
     openModal("modal-channel");
   }
 
+  function chMsgHtml(m) {
+    const grade = m.grade ? `<span class="ai-grade-badge" style="--gc:${m.gradeColor || "#ffd479"}">${esc(m.grade)}</span>` : "";
+    const aiTag = m.ai ? `<span class="ai-tag">AI</span>` : "";
+    return `<div class="ch-msg ${m.ai ? "ai" : ""}" style="--c:${m.color || "#b07cff"}"><span class="ch-msg-ico">${m.glyph || "✦"}</span><div class="ch-msg-body"><div class="ch-msg-name">성좌 ‘${esc(m.name)}’ ${grade}${aiTag} ${m.coin ? `<span class="ch-msg-coin">+${m.coin} 🪙</span>` : ""}</div><div class="ch-msg-text">${esc(m.text)}</div></div></div>`;
+  }
+
+  function aiChatHtml() {
+    const chat = (st.aiChat || []).slice(-14);
+    if (!chat.length) return `<div class="ch-empty">성좌들에게 말을 걸어 보세요. 성격·지금 막·체력·코인·동료 신뢰·직전 선택을 읽고 대답합니다.</div>`;
+    return chat.map((m) => m.who === "me"
+      ? `<div class="ai-bubble me"><span class="ai-b-name">한결</span><span>${esc(m.text)}</span></div>`
+      : `<div class="ai-bubble star" style="--c:${m.color || "#b07cff"}"><span class="ai-b-ico">${m.glyph || "✦"}</span><div><b>${esc(m.name)}${m.grade ? ` <em class="ai-grade-badge" style="--gc:${m.gradeColor || "#ffd479"}">${esc(m.grade)}</em>` : ""}</b><span>${esc(m.text)}</span></div></div>`
+    ).join("");
+  }
+
+  function codexHtml() {
+    let list = AI ? AI.listCodex() : [];
+    if (channelFilter === "fav") list = list.filter((e) => e.fav);
+    if (!list.length) return `<div class="ch-empty">${channelFilter === "fav" ? "즐겨찾기한 성좌가 없습니다. 도감에서 ⭐를 눌러 보세요." : "아직 발견한 성좌가 없습니다. ‘새 성좌 소환’으로 첫 성좌를 만나 보세요."}</div>`;
+    const shown = list.slice(0, 80);
+    let h = shown.map((e) => {
+      const gc = (AI.gradeById(e.grade) || {}).color || "#ffd479";
+      return `<div class="ai-codex-card ${e.fav ? "fav" : ""}" style="--c:${e.color}">
+        <div class="acc-top"><span class="acc-glyph">${e.glyph}</span><div class="acc-name"><b>${esc(e.name)}</b><span><em class="ai-grade-badge" style="--gc:${gc}">${esc(e.gradeName || "")}</em> ${esc(e.personalityName || "")} · ${esc(e.domainName || "")}</span></div>
+        <button class="acc-fav ${e.fav ? "on" : ""}" data-ai-fav="${e.id}" type="button" title="즐겨찾기">${e.fav ? "⭐" : "☆"}</button></div>
+        <div class="acc-likes">좋아하는 것 · ${esc(e.likes || "")}</div>
+        <div class="acc-btns"><span class="acc-seen">만난 횟수 ${e.seen || 1}</span><button class="acc-summon" data-ai-resummon="${e.id}" type="button">📣 재소환</button></div>
+      </div>`;
+    }).join("");
+    if (list.length > shown.length) h += `<div class="ch-empty">…그리고 ${list.length - shown.length}명 더 (도감은 계속 누적됩니다)</div>`;
+    return h;
+  }
+
+  function questSlotHtml() {
+    let h = "";
+    if (st.aiOffer) {
+      const q = st.aiOffer;
+      h += `<div class="ai-quest-card offer" style="--c:${q.giver.color}"><div class="aq-top"><span>⚡ 돌발 미션 제안</span><b>+${q.reward} 🪙</b></div><div class="aq-giver">성좌 ‘${esc(q.giver.name)}’ ${q.giver.gradeName ? `<em class="ai-grade-badge" style="--gc:${q.giver.gradeColor || "#ffd479"}">${esc(q.giver.gradeName)}</em>` : ""}</div><div class="aq-desc">${esc(q.desc)}</div><div class="quest-btns"><button class="quest-btn accept" data-ai-quest="accept" type="button">🤝 수락</button><button class="quest-btn decline" data-ai-quest="decline" type="button">거절</button></div></div>`;
+    }
+    if (st.aiQuest) {
+      const q = st.aiQuest; const prog = q.type === "trustUp" ? ` (${q.progress || 0}/${q.need})` : "";
+      h += `<div class="ai-quest-card active" style="--c:${q.giver.color}"><div class="aq-top"><span>🎯 진행 중인 돌발 미션</span><b>+${q.reward} 🪙</b></div><div class="aq-giver">성좌 ‘${esc(q.giver.name)}’</div><div class="aq-desc">${esc(q.label)}${prog}</div></div>`;
+    }
+    return h || `<div class="ai-quest-none">진행 중인 돌발 미션이 없습니다. 선택 직후 성좌가 미션을 걸어올지도 모릅니다.</div>`;
+  }
+
+  function renderChannel(keepScroll) {
+    const body = $("#channel-body"); if (!body || !st) return;
+    const scTop = keepScroll ? body.scrollTop : 0;
+    const sp = st.sponsor ? STORY.constellations[st.sponsor] : null;
+    const stats = AI ? AI.codexStats() : { total: 0, favs: 0, byGrade: {} };
+    const tc = AI ? AI.tableCounts : { prefixes: 0, cores: 0, domains: 0, personalities: 0, combinations: 0 };
+    let html = "";
+    html += `<div class="ch-sponsor">` + (sp
+      ? `<span class="ch-sp-glyph" style="color:${sp.color}">${sp.glyph}</span><div><div class="ch-sp-name">후원 계약 — ${esc(sp.contract.name)}</div><div class="ch-sp-desc">${esc(sp.name)} · ${esc(sp.contract.desc)}</div></div>`
+      : `<div><div class="ch-sp-name">아직 후원 계약이 없습니다</div><div class="ch-sp-desc">제1막에서 성좌와 계약을 맺게 됩니다.</div></div>`) + `</div>`;
+    html += `<div class="ai-engine-banner"><span class="ai-eng-ico">✨</span><div><b>로컬 AI 성좌 엔진 · 무제한 생성</b><small>${tc.prefixes}×${tc.cores}×${tc.domains}×${tc.personalities} = ${Number(tc.combinations).toLocaleString()}가지 조합 · 외부 유료 API 없이 이 기기에서만 동작</small></div></div>`;
+    html += `<div class="ai-summon-row"><button id="ai-summon" class="ai-btn primary" type="button">✨ 새 성좌 소환/난입</button><button id="ai-summon-3" class="ai-btn" type="button">🎲 3명 연속 소환</button></div>`;
+    html += `<div class="ai-counts"><span>📡 채널 시청 ${stats.total}명</span><span>⭐ 즐겨찾기 ${stats.favs}</span><span>🪙 ${st.coin}</span></div>`;
+    html += `<div id="ai-quest-slot">${questSlotHtml()}</div>`;
+    html += `<div class="ch-log-title">📡 실시간 채널</div><div class="ai-live-list" id="ai-live-list">`;
+    const logs = (st.channelLog || []).slice(0, 12);
+    if (!logs.length) html += `<div class="ch-empty">아직 채널이 조용합니다. ‘새 성좌 소환’을 눌러 첫 관객을 불러 보세요.</div>`;
+    logs.forEach((m) => { html += chMsgHtml(m); });
+    html += `</div>`;
+    html += `<div class="ai-talk-box"><div class="ch-log-title">💬 성좌에게 말 걸기</div><div class="ai-chat" id="ai-chat">${aiChatHtml()}</div>`;
+    html += `<div class="ai-quick-row">${["도진은 믿어도 돼?", "나를 평가해 봐", "지금 뭐가 제일 위험해?", "성좌님들은 뭘 좋아해?"].map((q) => `<button class="ai-quick" data-ai-quick="${esc(q)}" type="button">${esc(q)}</button>`).join("")}</div>`;
+    html += `<div class="ai-talk-input-row"><input id="ai-talk-input" type="text" maxlength="80" placeholder="성좌들에게 한마디…" autocomplete="off" /><button id="ai-talk-send" class="ai-btn primary" type="button">전송</button></div></div>`;
+    const gradeLine = ["common", "rare", "hero", "legend", "myth"].map((gid) => { const g = AI ? AI.gradeById(gid) : null; return g ? `${g.name} ${(stats.byGrade && stats.byGrade[gid]) || 0}` : ""; }).filter(Boolean).join(" · ");
+    html += `<div class="ai-codex-head"><span>📜 발견한 성좌 도감</span><b>${stats.total}</b><small>${gradeLine}</small></div>`;
+    html += `<div class="ai-codex-tabs"><button data-ai-filter="all" class="${channelFilter === "all" ? "on" : ""}" type="button">전체</button><button data-ai-filter="fav" class="${channelFilter === "fav" ? "on" : ""}" type="button">⭐ 즐겨찾기</button></div>`;
+    html += `<div class="ai-codex-list">${codexHtml()}</div>`;
+    body.innerHTML = html;
+    body.scrollTop = scTop;
+  }
+
+  /* ── v3.0 AI 성좌 헬퍼 ── */
+  function aiCtx(extra) {
+    const s = st || {};
+    const act = STORY.acts[(s.act || 1) - 1] || STORY.acts[0];
+    const sc = STORY.scenes[s.scene] || {};
+    return Object.assign({
+      act: s.act || 1, actName: act.name, sceneTitle: sc.title || "",
+      hp: s.hp, hpMax: s.hpMax, san: s.san, sanMax: s.sanMax, coin: s.coin,
+      trust: s.trust || {}, scenes: Object.keys(s.visited || {}).length,
+      companions: ALL_COMP_IDS.slice(), lastChoice: s.lastChoice || ""
+    }, extra || {});
+  }
+  function aiRemember(c) {
+    if (!st || !c) return;
+    if (!Array.isArray(st.aiActive)) st.aiActive = [];
+    st.aiActive = [c.id].concat(st.aiActive.filter((id) => id !== c.id)).slice(0, 16);
+  }
+  function aiPickGiver() {
+    if (st && st.aiActive && st.aiActive.length) {
+      const e = AI.findEntry(pick(st.aiActive));
+      if (e) return AI.entryToConstellation(e);
+    }
+    const c = AI.pickFromCodex();
+    if (c) return c;
+    const nc = AI.generate(); AI.record(nc, {}); aiRemember(nc); return nc;
+  }
+  function aiChoiceReaction(ch) {
+    if (!AI || !st || !ch) return [];
+    const force = !!ch.aiStar;
+    if (!force && Math.random() > 0.5) return [];
+    let c = null;
+    if (!force && st.aiActive && st.aiActive.length && Math.random() < 0.55) {
+      const e = AI.findEntry(pick(st.aiActive));
+      if (e) c = AI.entryToConstellation(e);
+    }
+    if (!c) { c = AI.generate(); AI.record(c, {}); }
+    aiRemember(c);
+    const tone = AI.toneOf(ch);
+    const text = AI.reactChoice(c, { tone, choice: ch.t });
+    const g = AI.gradeById(c.grade);
+    const coin = g.coin[0] + Math.floor(Math.random() * (g.coin[1] - g.coin[0] + 1));
+    const got = addCoin(coin);
+    const msg = { id: c.id, ai: true, name: c.name, glyph: c.glyph, color: c.color, grade: c.gradeName, gradeColor: g.color, text, coin: got };
+    st.channelLog.unshift(msg);
+    st.channelLog = st.channelLog.slice(0, 60);
+    return [msg];
+  }
+  function aiFeedItem(kind) {
+    if (!AI || !st) return null;
+    let c = null;
+    const r = Math.random();
+    if (st.aiActive && st.aiActive.length && r < 0.45) {
+      const e = AI.findEntry(pick(st.aiActive));
+      if (e) c = AI.entryToConstellation(e);
+    }
+    if (!c && r < 0.7) c = AI.pickFromCodex();
+    if (!c) { c = AI.generate(); AI.record(c, {}); aiRemember(c); }
+    const text = AI.feedLine(c, kind || "choice", {});
+    return { name: c.name, glyph: c.glyph, color: c.color, text };
+  }
+  function pushAiFeed(kind) {
+    if (!AI || !st) return;
+    const inCombat = combat && !combat.over;
+    const box = inCombat ? $("#cb-live-feed") : (activeTab === "story" ? $("#live-feed") : null);
+    if (!box) return;
+    const it = aiFeedItem(kind);
+    if (it) pushFeed(box, it);
+  }
+  function pushFeedText(c, text) {
+    const box = (combat && !combat.over) ? $("#cb-live-feed") : $("#live-feed");
+    if (box) pushFeed(box, { name: c.name, glyph: c.glyph || "✦", color: c.color || "#ffd479", text });
+  }
+  function aiEndingWords() {
+    if (!AI || !st) return [];
+    const out = [];
+    const actives = (st.aiActive || []).map((id) => AI.findEntry(id)).filter(Boolean).slice(0, 2);
+    actives.forEach((e) => {
+      const c = AI.entryToConstellation(e);
+      out.push({ name: c.name, glyph: c.glyph, color: c.color, grade: c.gradeName, gradeColor: AI.gradeById(c.grade).color, text: AI.endingLine(c) });
+    });
+    const nc = AI.generate(); AI.record(nc, {}); aiRemember(nc);
+    out.push({ name: nc.name, glyph: nc.glyph, color: nc.color, grade: nc.gradeName, gradeColor: AI.gradeById(nc.grade).color, text: AI.endingLine(nc) });
+    return out;
+  }
+
+  /* ── v3.0 돌발 미션 ── */
+  function maybeOfferQuest() {
+    if (!AI || !st || st.aiQuest || st.aiOffer) return;
+    if (Math.random() > 0.34) return;
+    const giver = aiPickGiver();
+    const q = AI.makeQuest(giver, aiCtx());
+    q.scene = st.scene;
+    q.at = Date.now();
+    st.aiOffer = q;
+    renderQuestOfferInto($("#star-panel"));
+    sfx("star");
+  }
+  function renderQuestOfferInto(box) {
+    if (!box || !st || !st.aiOffer) return;
+    const q = st.aiOffer;
+    const d = el("div", "star-card quest-offer");
+    d.style.setProperty("--c", q.giver.color || "#ffd479");
+    d.innerHTML = `<div class="star-ico">⚡</div><div class="star-body"><div class="star-name">돌발 미션 제안 — 성좌 ‘${esc(q.giver.name)}’ <span class="quest-coin">+${q.reward} 🪙</span></div><div class="star-msg">${esc(q.desc)}</div><div class="quest-btns"><button class="quest-btn accept" data-ai-quest="accept" type="button">🤝 수락</button><button class="quest-btn decline" data-ai-quest="decline" type="button">거절</button></div></div>`;
+    box.appendChild(d);
+  }
+  function renderActiveQuestInto(box) {
+    if (!box || !st || !st.aiQuest) return;
+    $$(".quest-active", box).forEach((n) => n.remove());
+    const q = st.aiQuest;
+    const prog = q.type === "trustUp" ? ` (${q.progress || 0}/${q.need})` : "";
+    const d = el("div", "star-card quest-active");
+    d.style.setProperty("--c", q.giver.color || "#ffd479");
+    d.innerHTML = `<div class="star-ico">🎯</div><div class="star-body"><div class="star-name">진행 중인 돌발 미션 <span class="quest-coin">+${q.reward} 🪙</span></div><div class="star-msg">${esc(q.label)}${prog} — <span class="quest-giver">성좌 ‘${esc(q.giver.name)}’</span></div></div>`;
+    box.appendChild(d);
+  }
+  function acceptQuestOffer() {
+    if (!st || !st.aiOffer) return;
+    st.aiQuest = st.aiOffer; st.aiOffer = null;
+    sfx("star"); toast(`⚡ 돌발 미션 수락 — ${st.aiQuest.label} (+${st.aiQuest.reward}🪙)`);
+    refreshQuestUi();
+  }
+  function declineQuestOffer() {
+    if (!st || !st.aiOffer) return;
+    const g = st.aiOffer.giver;
+    st.aiOffer = null;
+    toast(`성좌 ‘${g.name}’ — 거절이군. …아쉽네.`);
+    refreshQuestUi();
+  }
+  function refreshQuestUi() {
+    if (!st) return;
+    const sp = $("#star-panel");
+    if (sp) {
+      $$(".quest-offer, .quest-active", sp).forEach((n) => n.remove());
+      if (st.aiOffer) renderQuestOfferInto(sp);
+      if (st.aiQuest) renderActiveQuestInto(sp);
+    }
+    if ($("#modal-channel") && !$("#modal-channel").classList.contains("hidden")) renderChannel(true);
+    updateHud(); saveGame();
+  }
+  function noteTrustForQuest(cid, amount) {
+    if (st && st.aiQuest && st.aiQuest.type === "trustUp") checkQuest("trust", { cid, amount });
+  }
+  function checkQuest(kind, data) {
+    if (!st || !st.aiQuest || !AI) return false;
+    const q = st.aiQuest;
+    let done = false;
+    if (q.type === "winCombat" && kind === "winCombat") done = true;
+    else if (q.type === "useComp" && kind === "useComp") done = true;
+    else if (q.type === "trustUp" && kind === "trust" && data && data.cid === q.cid) {
+      q.progress = (q.progress || 0) + Math.max(0, data.amount || 0);
+      if (q.progress >= q.need) done = true;
+      else { toast(`⚡ 돌발 미션 진행 — ${q.cpName} 신뢰 +${q.progress}/${q.need}`); renderActiveQuestInto($("#star-panel")); saveGame(); return false; }
+    }
+    else if (q.type === "gift" && kind === "gift") done = true;
+    else if (q.type === "talk" && kind === "talk") done = true;
+    else if (q.type === "dare" && kind === "dare" && data && data.dare) done = true;
+    else if (q.type === "summon" && kind === "summon") done = true;
+    if (!done) return false;
+    const g = q.giver;
+    const got = addCoin(q.reward);
+    const c = { id: g.id, name: g.name, glyph: g.glyph, color: g.color, personality: g.personality, grade: g.grade };
+    const text = AI.rewardLine(c, got);
+    st.channelLog.unshift({ id: g.id, ai: true, name: g.name, glyph: g.glyph, color: g.color, grade: g.gradeName, gradeColor: g.gradeColor, text, coin: got });
+    st.channelLog = st.channelLog.slice(0, 60);
+    st.aiQuest = null;
+    sfx("win"); toast(`⚡ 돌발 미션 성공! +${got} 🪙`);
+    pushFeedText(g, text);
+    refreshQuestUi();
+    return true;
+  }
+  function maybeExpireQuest() {
+    if (!st) return;
+    if (st.aiOffer && st.aiOffer.scene !== st.scene) st.aiOffer = null;
+    if (!st.aiQuest || !AI) return;
+    const vis = Object.keys(st.visited || {}).length;
+    if (st.aiQuest.expiresAt && vis > st.aiQuest.expiresAt) {
+      const q = st.aiQuest; st.aiQuest = null;
+      const g = q.giver;
+      const c = { id: g.id, name: g.name, glyph: g.glyph, color: g.color, personality: g.personality, grade: g.grade };
+      const text = AI.failLine(c);
+      st.channelLog.unshift({ id: g.id, ai: true, name: g.name, glyph: g.glyph, color: g.color, grade: g.gradeName, gradeColor: g.gradeColor, text, coin: 0 });
+      st.channelLog = st.channelLog.slice(0, 60);
+      toast("⚡ 돌발 미션 실패 — 시간이 지났습니다.");
+      saveGame();
+    }
+  }
+
+  /* ── v3.0 성좌 소환 · 말 걸기 · 재소환 ── */
+  function aiSummon(n) {
+    if (!AI || !st) return;
+    const count = Math.max(1, Math.min(5, n || 1));
+    const ctx = aiCtx();
+    let newly = 0;
+    for (let i = 0; i < count; i++) {
+      const c = AI.generate();
+      const r = AI.record(c, {});
+      aiRemember(c);
+      if (r.isNew) newly++;
+      const line = AI.enterLine(c, ctx);
+      const g = AI.gradeById(c.grade);
+      let got = 0;
+      if (Math.random() < 0.78) {
+        const coin = g.coin[0] + Math.floor(Math.random() * (g.coin[1] - g.coin[0] + 1));
+        got = addCoin(coin);
+      }
+      st.channelLog.unshift({ id: c.id, ai: true, name: c.name, glyph: c.glyph, color: c.color, grade: c.gradeName, gradeColor: g.color, text: line, coin: got });
+      st.aiSummons = (st.aiSummons || 0) + 1;
+      st.aiLastSummon = c.id;
+    }
+    st.channelLog = st.channelLog.slice(0, 60);
+    sfx("star");
+    toast(`✨ 새 성좌 ${count}명이 채널에 난입했습니다!${newly ? ` (새 발견 ${newly}명)` : ""}`);
+    checkQuest("summon");
+    updateHud(); saveGame();
+    if ($("#modal-channel") && !$("#modal-channel").classList.contains("hidden")) {
+      renderChannel(true);
+      const list = $("#ai-live-list"); if (list) list.scrollTop = 0;
+    }
+  }
+  function aiResummon(id) {
+    if (!AI || !st) return;
+    const e = AI.findEntry(id); if (!e) return;
+    const c = AI.entryToConstellation(e);
+    const line = AI.enterLine(c, aiCtx());
+    const g = AI.gradeById(c.grade);
+    const got = addCoin(g.coin[0]);
+    AI.record(c, {});
+    aiRemember(c);
+    st.channelLog.unshift({ id: c.id, ai: true, name: c.name, glyph: c.glyph, color: c.color, grade: c.gradeName, gradeColor: g.color, text: line, coin: got });
+    st.channelLog = st.channelLog.slice(0, 60);
+    sfx("star"); toast(`📣 성좌 ‘${c.name}’ 재소환!`);
+    updateHud(); saveGame(); renderChannel(true);
+  }
+  function aiTalkSend() {
+    if (!AI || !st) return;
+    const input = $("#ai-talk-input");
+    const text = ((input && input.value) || "").trim();
+    if (!text) { toast("성좌들에게 한마디 적어 주세요."); return; }
+    if (input) input.value = "";
+    const ctx = aiCtx();
+    if (!Array.isArray(st.aiChat)) st.aiChat = [];
+    st.aiChat.push({ who: "me", text, t: Date.now() });
+    let primary = null;
+    if (st.aiActive && st.aiActive.length) {
+      const e = AI.findEntry(pick(st.aiActive));
+      if (e) primary = AI.entryToConstellation(e);
+    }
+    if (!primary) primary = AI.pickFromCodex();
+    if (!primary) { primary = AI.generate(); AI.record(primary, {}); aiRemember(primary); }
+    aiRemember(primary);
+    const pg = AI.gradeById(primary.grade);
+    const reply = AI.talkReply(primary, text, ctx);
+    st.aiChat.push({ who: "star", id: primary.id, name: primary.name, glyph: primary.glyph, color: primary.color, grade: primary.gradeName, gradeColor: pg.color, text: reply, t: Date.now() });
+    st.channelLog.unshift({ id: primary.id, ai: true, name: primary.name, glyph: primary.glyph, color: primary.color, grade: primary.gradeName, gradeColor: pg.color, text: reply, coin: 0 });
+    // 다른 성좌 1명 끼어들기 — 실시간 티키타카
+    let second = null;
+    const others = (st.aiActive || []).map((id) => AI.findEntry(id)).filter((e) => e && e.id !== primary.id);
+    if (others.length && Math.random() < 0.85) second = AI.entryToConstellation(pick(others));
+    else {
+      const fc = AI.pickFromCodex();
+      if (fc && fc.id !== primary.id && Math.random() < 0.65) second = fc;
+    }
+    if (second) {
+      const ftext = AI.followUp(second, primary, text);
+      const sg = AI.gradeById(second.grade);
+      st.aiChat.push({ who: "star", id: second.id, name: second.name, glyph: second.glyph, color: second.color, grade: second.gradeName, gradeColor: sg.color, text: ftext, t: Date.now() });
+      st.channelLog.unshift({ id: second.id, ai: true, name: second.name, glyph: second.glyph, color: second.color, grade: second.gradeName, gradeColor: sg.color, text: ftext, coin: 0 });
+    }
+    // 가끔 소액 후원
+    let tip = 0;
+    if (Math.random() < 0.4) { tip = addCoin(pg.coin[0]); }
+    st.aiChat = st.aiChat.slice(-30);
+    st.channelLog = st.channelLog.slice(0, 60);
+    sfx("star");
+    checkQuest("talk");
+    updateHud(); saveGame();
+    const chatBox = $("#ai-chat"); if (chatBox) { chatBox.innerHTML = aiChatHtml(); chatBox.scrollTop = chatBox.scrollHeight; }
+    const live = $("#ai-live-list"); if (live) live.innerHTML = (st.channelLog || []).slice(0, 12).map(chMsgHtml).join("");
+    if (tip) toast(`성좌 ‘${primary.name}’의 소액 후원 +${tip}🪙`);
+  }
+  function onChannelClick(e) {
+    const t = e.target; if (!t || !t.closest) return;
+    if (t.closest("#ai-summon")) { sfx("click"); aiSummon(1); return; }
+    if (t.closest("#ai-summon-3")) { sfx("click"); aiSummon(3); return; }
+    if (t.closest("#ai-talk-send")) { aiTalkSend(); return; }
+    const qk = t.closest("[data-ai-quick]");
+    if (qk) { const inp = $("#ai-talk-input"); if (inp) inp.value = qk.dataset.aiQuick || ""; aiTalkSend(); return; }
+    const fv = t.closest("[data-ai-fav]");
+    if (fv) { const on = AI.setFavorite(fv.dataset.aiFav); sfx("click"); toast(on ? "⭐ 즐겨찾기에 추가했습니다." : "즐겨찾기를 해제했습니다."); renderChannel(true); return; }
+    const rs = t.closest("[data-ai-resummon]"); if (rs) { aiResummon(rs.dataset.aiResummon); return; }
+    const ft = t.closest("[data-ai-filter]");
+    if (ft) { channelFilter = ft.dataset.aiFilter; sfx("click"); renderChannel(false); return; }
+  }
+
+  /* ── v3.0 인연 스토리 (파티 → 📖 인연 스토리) ── */
+  function bondBubbleHtml(who, text) {
+    const sp = STORY.speakers[who];
+    if (!sp) return `<div class="dlg-narr-quote">${esc(text)}</div>`;
+    const ava = sp.img
+      ? `<div class="dlg-ava"><img src="${sp.img}" alt="${esc(sp.name)}" decoding="sync" /></div>`
+      : `<div class="dlg-ava dlg-ava-glyph"><span>${sp.glyph || "✦"}</span></div>`;
+    return `<div class="dlg-line ${who === "han" ? "is-hero" : ""}" style="--c:${sp.color}">${ava}<div class="dlg-bubble"><div class="dlg-who"><b class="dlg-name">${esc(sp.name)}</b><span class="dlg-role">${esc(sp.role || "")}</span></div><div class="dlg-text">${esc(text)}</div></div></div>`;
+  }
+  function openBond(cid) {
+    if (!st) { toast("이야기를 시작하면 열립니다."); return; }
+    const bs = STORY.bondStories && STORY.bondStories[cid];
+    if (!bs) return;
+    bondState = { cid, stage: 0, phase: "story", resIdx: -1, starMsg: null, aiMsg: null, completed: false, firstDone: false };
+    const m = $("#modal-bond"); if (m) m.classList.remove("hidden");
+    sfx("click");
+    renderBond();
+  }
+  function closeBond() {
+    bondState = null;
+    const m = $("#modal-bond"); if (m) m.classList.add("hidden");
+    if (st) { saveGame(); if (activeTab === "party") renderParty(); }
+  }
+  function renderBond() {
+    if (!bondState || !st) return;
+    const bs = STORY.bondStories[bondState.cid];
+    const cp = STORY.companions[bondState.cid];
+    const stg = bs.stages[bondState.stage];
+    const box = $("#bond-body"); if (!box || !stg) return;
+    const done = !!(st.flags && st.flags["bondstory_" + bondState.cid]);
+    const total = bs.stages.length;
+    let h = `<div class="bond-top" style="--c:${bs.color}">
+      <div class="bond-art" style="background-image:url('${cp.img}')"></div>
+      <div class="bond-meta"><span class="bond-kicker">📖 인연 스토리 ${bondState.stage + 1} / ${total}</span><b>${esc(cp.name)} — ${esc(bs.title)}</b><span class="bond-tag">${esc(bs.tagline)}</span>${done ? `<span class="bond-done-badge">✦ 인연 완료</span>` : ""}</div>
+    </div>
+    <div class="bond-steps">${bs.stages.map((_, i) => `<span class="bond-step ${i <= bondState.stage ? "on" : ""}"></span>`).join("")}</div>
+    <div class="bond-stage-title">${esc(stg.title)}</div>`;
+    h += `<div class="bond-dialog">${stg.dialog.map((d) => bondBubbleHtml(d.who, d.text)).join("")}</div>`;
+    if (bondState.phase === "story") {
+      h += `<div class="bond-choices">` + stg.choices.map((c, i) => `<button class="choice-btn bond-choice" data-bond-choice="${i}" type="button"><span class="choice-ico">${NUMERALS[i] || "▸"}</span><span class="choice-main"><span class="choice-t">${esc(c.t)}</span></span></button>`).join("") + `</div>`;
+    } else {
+      const ch = stg.choices[bondState.resIdx];
+      h += `<div class="bond-result"><div class="bond-result-head">✦ 선택의 결과</div><div class="bond-res-text">${esc(ch.res)}</div>`;
+      if (ch.resDialog && ch.resDialog.length) h += `<div class="bond-dialog">${ch.resDialog.map((d) => bondBubbleHtml(d.who, d.text)).join("")}</div>`;
+      if (bondState.starMsg) h += `<div class="star-card bond-star" style="--c:${bondState.starMsg.color}"><div class="star-ico">${bondState.starMsg.glyph}</div><div class="star-body"><div class="star-name">성좌 ‘${esc(bondState.starMsg.name)}’ <span class="star-coin">+${bondState.starMsg.coin} 🪙</span></div><div class="star-msg">${esc(bondState.starMsg.text)}</div></div></div>`;
+      if (bondState.aiMsg) h += `<div class="star-card ai" style="--c:${bondState.aiMsg.color}"><div class="star-ico">${bondState.aiMsg.glyph}</div><div class="star-body"><div class="star-name">성좌 ‘${esc(bondState.aiMsg.name)}’ <span class="star-grade" style="--gc:${bondState.aiMsg.gradeColor}">${esc(bondState.aiMsg.grade)}</span> <span class="star-coin">+${bondState.aiMsg.coin} 🪙</span></div><div class="star-msg">${esc(bondState.aiMsg.text)}</div></div></div>`;
+      h += `</div>`;
+      if (bondState.completed) {
+        const r = bs.rewardFx || {};
+        h += `<div class="bond-reward" style="--c:${bs.color}"><b>✦ 인연 스토리 완료 — ${esc(cp.name)}</b>` + (bondState.firstDone
+          ? `<span>신뢰 +${(r.trust && r.trust[bondState.cid]) || 0}${r.coin ? ` · 🪙 +${r.coin}` : ""}${r.str ? " · 💪 +" + r.str : ""}${r.agi ? " · 🌀 +" + r.agi : ""}${r.know ? " · 📚 +" + r.know : ""}${r.insight ? " · 👁️ +" + r.insight : ""}${r.sanMax ? " · 🧠 최대 멘탈 +" + r.sanMax : ""}</span><span class="bond-unlock">${esc(bs.unlockLine)}</span>`
+          : `<span>이미 완료한 인연입니다 — 보상은 첫 완료 시 1회 지급됩니다.</span><span class="bond-unlock">${esc(bs.unlockLine)}</span>`) + `</div>`;
+        h += `<div class="bond-actions"><button class="btn primary wide" data-bond-action="close" type="button">파티로 돌아가기</button></div>`;
+      } else {
+        h += `<div class="bond-actions"><button class="btn primary wide" data-bond-action="next" type="button">다음 장 ▸</button></div>`;
+      }
+    }
+    box.innerHTML = h;
+    box.scrollTop = 0;
+  }
+  function onBondChoice(i) {
+    if (!bondState || !st || bondState.phase !== "story") return;
+    const bs = STORY.bondStories[bondState.cid];
+    const stg = bs.stages[bondState.stage];
+    const ch = stg.choices[i]; if (!ch) return;
+    bondState.resIdx = i; bondState.phase = "result"; bondState.starMsg = null; bondState.aiMsg = null; bondState.completed = false; bondState.firstDone = false;
+    applyFx(ch.fx);
+    if (ch.star) {
+      const c = STORY.constellations[ch.star.id];
+      const got = ch.star.coin ? addCoin(ch.star.coin) : 0;
+      if (ch.star.int && c) st.interest[ch.star.id] = clamp((st.interest[ch.star.id] || 0) + ch.star.int, 0, 100);
+      const full = { id: ch.star.id, name: c ? c.name : ch.star.id, glyph: c ? c.glyph : "✦", color: c ? c.color : "#ffd479", text: ch.star.text, coin: got };
+      st.channelLog.unshift(full); st.channelLog = st.channelLog.slice(0, 60);
+      bondState.starMsg = full;
+    }
+    if (AI && Math.random() < 0.7) {
+      const g = aiPickGiver();
+      const tone = AI.toneOf(ch);
+      const text = AI.reactChoice(g, { tone });
+      const gg = AI.gradeById(g.grade);
+      const coin = gg.coin[0];
+      const got = addCoin(coin);
+      const msg = { id: g.id, ai: true, name: g.name, glyph: g.glyph, color: g.color, grade: g.gradeName, gradeColor: gg.color, text, coin: got };
+      st.channelLog.unshift(msg); st.channelLog = st.channelLog.slice(0, 60);
+      bondState.aiMsg = msg;
+    }
+    const last = bondState.stage >= bs.stages.length - 1;
+    if (last) {
+      bondState.completed = true;
+      const flag = "bondstory_" + bondState.cid;
+      if (!st.flags[flag]) {
+        bondState.firstDone = true;
+        st.flags[flag] = true;
+        const r = bs.rewardFx || {};
+        applyFx({ trust: r.trust, coin: r.coin, str: r.str, agi: r.agi, know: r.know, insight: r.insight, sanMax: r.sanMax });
+        archive = loadArchive();
+        archive.bonds = archive.bonds || {};
+        archive.bonds[bondState.cid] = Date.now();
+        saveArchive();
+      }
+    }
+    sfx("star"); updateHud(); saveGame(); renderBond();
+  }
+  function onBondNext() {
+    if (!bondState) return;
+    const bs = STORY.bondStories[bondState.cid];
+    if (bondState.stage < bs.stages.length - 1) {
+      bondState.stage++; bondState.phase = "story"; bondState.resIdx = -1; bondState.starMsg = null; bondState.aiMsg = null;
+      sfx("click"); renderBond();
+    } else {
+      closeBond();
+    }
+  }
   /* ───────────── 상점 ───────────── */
   function priceOf(base) { return Math.ceil(base * (st.sponsor === "scale" ? (1 - STORY.shop.discount) : 1)); }
   function openShop(tab) { shopTab = tab || "stat"; renderShop(); openModal("modal-shop"); }
@@ -617,13 +1117,15 @@
           <div class="hero-pencil" style="--pc:${pg.color}"><span class="hp-ico">✏️</span><div><b>${esc(pg.label)}</b><span class="hp-grade">${esc(pg.grade)}</span><small>각본 파편 ${frags}/3</small></div></div>
         </div>
       </article>
-      <div class="party-hint">💬 대화로 신뢰를 쌓고 · 🎁 선물(20🪙)로 크게 올려 보세요. 신뢰 15 이상이면 전투에서 지원 스킬이 열립니다.</div>`;
+      <div class="party-hint">💬 대화·🎁 선물로 신뢰를 쌓고, 📖 인연 스토리로 각 인물의 사연을 만나 보세요. 신뢰 15 이상이면 전투에서 지원 스킬이 열립니다.</div>`;
     Object.values(STORY.companions).forEach((cp) => {
       const t = st.trust[cp.id] || 0;
       const tier = tierOf(t), nt = nextTierOf(t);
       const locked = t < cp.assist.need;
       const used = st.talk[cp.id] || 0;
       const react = partyReaction && partyReaction.cid === cp.id ? partyReaction : null;
+      const bs = STORY.bondStories && STORY.bondStories[cp.id];
+      const bsDone = !!(st.flags && st.flags["bondstory_" + cp.id]);
       html += `
         <article class="pc-card" style="--c:${cp.color}">
           <div class="pc-art" style="background-image:url('${cp.img}')">
@@ -632,7 +1134,7 @@
             <div class="pc-art-name"><b>${esc(cp.name)}</b><span>${esc(cp.role)}</span></div>
           </div>
           <div class="pc-body">
-            <div class="pc-tags"><span class="pc-pos">${esc(cp.position || "")}</span><span class="pc-tag2">${esc(cp.tag || "")}</span><span class="pc-tier" style="--tc:${tier.color}">${tier.icon} ${esc(tier.name)}</span></div>
+            <div class="pc-tags">${cp.ally ? `<span class="pc-ally-badge">✦ 인연</span>` : ""}<span class="pc-pos">${esc(cp.position || "")}</span><span class="pc-tag2">${esc(cp.tag || "")}</span><span class="pc-tier" style="--tc:${tier.color}">${tier.icon} ${esc(tier.name)}</span></div>
             <p class="pc-bio">${esc(cp.personality || "")}</p>
             <p class="pc-bg">${esc(cp.background || "")}</p>
             <div class="pc-trust">
@@ -650,6 +1152,7 @@
               <button class="pc-btn talk" data-talk="${cp.id}" type="button" ${used >= STORY.party.talkMax ? "disabled" : ""}>💬 대화 <small>${used}/${STORY.party.talkMax} · 신뢰 +${STORY.party.talkTrust}</small></button>
               <button class="pc-btn gift" data-gift="${cp.id}" type="button" ${st.coin < STORY.party.giftCost ? "disabled" : ""}>🎁 선물 <small>${STORY.party.giftCost}🪙 · 신뢰 +${STORY.party.giftTrust}</small></button>
             </div>
+            ${bs ? `<button class="pc-btn bond ${bsDone ? "done" : ""}" data-bond="${cp.id}" type="button">📖 인연 스토리 ${bsDone ? "<small>✦ 완료 · 다시 보기</small>" : `<small>${esc(bs.title)} · ${bs.stages.length}장</small>`}</button>` : ""}
             <p class="pc-likes">🎀 좋아하는 것 · ${esc(cp.likes || "")}</p>
           </div>
         </article>`;
@@ -682,6 +1185,10 @@
     const t0 = tierOf(before), t1 = tierOf(after);
     toast(`${cp.glyph} ${cp.name} 신뢰 +${partyReaction.delta}${t1.name !== t0.name ? ` · “${t1.name}” 승급!` : ""}`);
     if (t1.name !== t0.name) setTimeout(() => toast(`✦ ${cp.name} — 신뢰 단계 상승: ${t1.name}`), 700);
+    if (after > before) noteTrustForQuest(cid, after - before);
+    if (kind === "gift") checkQuest("gift");
+    if (kind === "talk") checkQuest("talk");
+    if (t1.name !== t0.name && AI) setTimeout(() => pushAiFeed("trust"), 500);
     updateHud(); renderParty(); saveGame();
   }
 
@@ -779,12 +1286,16 @@
   }
   function randomFeedItem() {
     const r = Math.random();
-    if (r < 0.55) {
+    if (r < 0.24) {
       const id = pick(Object.keys(STORY.liveFeed.stars));
       const c = STORY.constellations[id];
       return { name: c.name, glyph: c.glyph, color: c.color, text: pick(STORY.liveFeed.stars[id]) };
     }
-    if (r < 0.85) {
+    if (r < 0.72 && AI && st) {
+      const it = aiFeedItem("choice");
+      if (it) return it;
+    }
+    if (r < 0.9) {
       const a = pick(STORY.liveFeed.anon);
       return { name: a.name, glyph: "✦", color: a.color, text: a.text };
     }
@@ -873,6 +1384,7 @@
     if (activeTab === "party") renderParty();
     if (activeTab === "record") renderRecord();
     if (combat && !combat.over) { renderCombatParty(); renderCombatActions(); updateCombatUi(); }
+    if (AI) setTimeout(() => pushAiFeed("gm"), 400);
   }
   function gmWarpTo(id) {
     if (!STORY.scenes[id]) { toast("없는 장면입니다: " + id); return; }
@@ -894,8 +1406,9 @@
   }
   function fullReset() {
     try { localStorage.removeItem(LS_SAVE); localStorage.removeItem(LS_ARCH); localStorage.removeItem(LS_PREFS); } catch (e) {}
+    try { if (AI) AI.resetCodex(); } catch (e) {}
     st = null; archive = { endings: {}, runs: 0, actsSeen: {} }; prefs = { bgm: true, gmPass: false }; hasSave = false;
-    partyReaction = null; activeTab = "story"; recordTab = "inv";
+    partyReaction = null; activeTab = "story"; recordTab = "inv"; bondState = null; channelFilter = "all";
     closeAllModals();
     if (combat) closeCombat();
     goTitle(); updateBgmButtons(); document.body.classList.remove("gm-pass-on");
@@ -1160,7 +1673,22 @@
       combat.atkDownTurns = 2; addCoin(30);
       cbLog("🖋️ 현우의 한 수 앞의 수 — 적 공격 -30%(2턴), 코인 +30", "skill");
       updateCombatUi();
+    } else if (cid === "jaemin") {
+      combat.exposed = Math.max(combat.exposed || 0, 1); addCoin(25);
+      cbLog("🏮 송재민의 정보 거래 — 적 약점 노출(1턴), 코인 +25", "skill");
+      updateCombatUi();
+    } else if (cid === "ian") {
+      const dmg = Math.max(1, Math.round((8 + st.str * 1.6) * (0.9 + Math.random() * 0.2)));
+      combat.stun = Math.max(combat.stun || 0, 1);
+      cbLog(`📐 최이안의 각본 역설 — 방어를 무시하는 ${dmg} 피해, 적 1턴 기절`, "skill");
+      dead = hitEnemy(dmg, false, "각본 역설");
+    } else if (cid === "hayun") {
+      combat.atkDownTurns = Math.max(combat.atkDownTurns || 0, 2);
+      st.san = clamp(st.san + 12, 0, st.sanMax);
+      cbLog("🎥 하윤의 송출 컷 — 적 공격 -30%(2턴), 멘탈 +12", "skill");
+      updateCombatUi();
     }
+    checkQuest("useComp");
     if (!dead) setTimeout(enemyTurn, 650);
   }
 
@@ -1253,6 +1781,7 @@
     st.kills = (st.kills || 0) + 1;
     const rw = c.def.reward || {};
     const got = rw.coin ? addCoin(rw.coin) : 0;
+    checkQuest("winCombat");
     c.ehp = 0;
     cbLog(`🏆 승리! ${c.def.name} 격파!${got ? ` (+${got} 코인)` : ""}`, "win");
     sfx("win");
@@ -1307,7 +1836,9 @@
     const isNew = !prev && !preview;
     const screen = $("#screen-ending");
     const sp = st.sponsor ? STORY.constellations[st.sponsor] : null;
-    const trustLine = Object.keys(STORY.companions).map((c) => `${STORY.companions[c].glyph} ${STORY.companions[c].name} ${st.trust[c]}`).join(" · ");
+    const trustLine = Object.keys(STORY.companions).map((c) => `${STORY.companions[c].glyph} ${STORY.companions[c].name} ${st.trust[c] || 0}`).join(" · ");
+    const endWords = aiEndingWords();
+    const endWordsHtml = endWords.length ? `<div class="ending-stars"><div class="es-title">📡 성좌들의 마지막 한마디</div>${endWords.map((w) => `<div class="ending-star" style="--c:${w.color}"><span class="es-ico">${w.glyph}</span><div><b>${esc(w.name)} ${w.grade ? `<em class="star-grade" style="--gc:${w.gradeColor || "#ffd479"}">${esc(w.grade)}</em>` : ""}</b><p>${esc(w.text)}</p></div></div>`).join("")}</div>` : "";
     screen.innerHTML = `
       <div class="ending-bg" style="background-image:url('${e.img}')"></div>
       <div class="ending-shade"></div>
@@ -1327,6 +1858,7 @@
           <div class="es-row"><span>동료 신뢰</span><b class="es-trust">${trustLine}</b></div>
           <div class="es-row"><span>발견한 엔딩</span><b>${found} / ${TOTAL_ENDINGS}</b></div>
         </div>
+        ${endWordsHtml}
         <div class="ending-btns">
           ${preview ? `<button class="btn primary wide" id="btn-ending-back">← GM 패널로 돌아가기</button>
           <div class="row2">
@@ -1512,8 +2044,9 @@
     // v2.0 하단 RPG 네비게이션바
     $$("#bottom-nav button").forEach((b) => { b.onclick = () => switchTab(b.dataset.nav); });
 
-    // v2.0 파티 탭: 대화 / 선물
+    // v2.0 파티 탭: 대화 / 선물 + v3.0 인연 스토리
     $("#panel-party").addEventListener("click", (e) => {
+      const bd = e.target.closest("[data-bond]"); if (bd) { openBond(bd.dataset.bond); return; }
       const t = e.target.closest("[data-talk]"); if (t) { partyAction("talk", t.dataset.talk); return; }
       const g = e.target.closest("[data-gift]"); if (g) { partyAction("gift", g.dataset.gift); }
     });
@@ -1537,9 +2070,33 @@
 
     // 오버레이 닫기 (배경 클릭 or X)
     $$(".overlay").forEach((ov) => {
-      ov.addEventListener("click", (e) => { if (e.target === ov && ov.id !== "combat-layer") ov.classList.add("hidden"); });
+      ov.addEventListener("click", (e) => {
+        if (e.target !== ov || ov.id === "combat-layer") return;
+        if (ov.id === "modal-bond") { closeBond(); return; }
+        ov.classList.add("hidden");
+      });
     });
     $$("[data-close]").forEach((b) => { b.onclick = () => closeModal(b.dataset.close); });
+    // v3.0 — 성좌 채널(무한 AI 성좌) · 인연 스토리 · 돌발 미션 이벤트
+    if ($("#bond-close")) $("#bond-close").onclick = () => closeBond();
+    const chBody = $("#channel-body");
+    if (chBody) {
+      chBody.addEventListener("click", onChannelClick);
+      chBody.addEventListener("keydown", (e) => {
+        if (e.target && e.target.id === "ai-talk-input" && e.key === "Enter") { e.preventDefault(); aiTalkSend(); }
+      });
+    }
+    const bondBody = $("#bond-body");
+    if (bondBody) bondBody.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-bond-choice]"); if (b) { onBondChoice(+b.dataset.bondChoice); return; }
+      const a = e.target.closest("[data-bond-action]");
+      if (a) { if (a.dataset.bondAction === "next") onBondNext(); else closeBond(); }
+    });
+    document.addEventListener("click", (e) => {
+      const q = e.target && e.target.closest && e.target.closest("[data-ai-quest]");
+      if (!q) return;
+      if (q.dataset.aiQuest === "accept") acceptQuestOffer(); else declineQuestOffer();
+    });
 
     // 상점
     $$("#modal-shop .shop-tabs button").forEach((b) => { b.onclick = () => { shopTab = b.dataset.tab; renderShop(); sfx("click"); }; });
@@ -1587,9 +2144,9 @@
     const m = $("#menu-bgm"); if (m) m.textContent = prefs.bgm ? "🔇 BGM 끄기" : "🎵 BGM 켜기";
   }
 
-  // v2.0.5 — 주인공·동료 초상화 선로딩 (대화 버블·파티·전투에서 즉시 표시)
+  // v3.0 — 주인공·동료 7인 초상화 선로딩 (대화 버블·파티·전투·인연 스토리에서 즉시 표시)
   function preloadArt() {
-    ["assets/hero.jpg", "assets/seoha.jpg", "assets/dojin.jpg", "assets/miso.jpg", "assets/hyunwoo.jpg"].forEach((src) => {
+    ["assets/hero.jpg", "assets/seoha.jpg", "assets/dojin.jpg", "assets/miso.jpg", "assets/hyunwoo.jpg", "assets/jaemin.jpg", "assets/ian.jpg", "assets/hayun.jpg"].forEach((src) => {
       const i = new Image(); i.decoding = "async"; i.src = src;
     });
   }
@@ -1648,7 +2205,39 @@
         }
       });
     });
-    return { scenes: ids.size, reachable: seen.size, endingsReachable: [...endingsReach], errors: errs, dialogueQuotes: qTotal, dialogueMapped: qMapped, dialogueUnmapped: qUnmapped };
+    // v3.0 — 선택지 수 · 인연 스토리 · 성좌 star id · AI 엔진 자체 점검
+    let choiceCount = 0;
+    Object.values(scenes).forEach((sc) => { choiceCount += (sc.choices || []).length; });
+    Object.entries(scenes).forEach(([id, sc]) => {
+      (sc.choices || []).forEach((c, i) => {
+        (c.star || []).forEach((s, k) => { if (!STORY.constellations[s.id]) errs.push(`${id}[${i}].star[${k}] unknown constellation: ${s.id}`); });
+        if (c.fx && c.fx.trust) Object.keys(c.fx.trust).forEach((k) => { if (!STORY.companions[k]) errs.push(`${id}[${i}] trust unknown: ${k}`); });
+      });
+    });
+    const bondStories = STORY.bondStories || {};
+    let bondStages = 0, bondChoices = 0;
+    Object.keys(STORY.companions).forEach((cid) => {
+      const bs = bondStories[cid];
+      if (!bs) { errs.push("bond story missing: " + cid); return; }
+      if (!Array.isArray(bs.stages) || bs.stages.length < 2) errs.push(`bond story <2 stages: ${cid}`);
+      (bs.stages || []).forEach((stg, si) => {
+        bondStages++;
+        if (!stg.choices || !stg.choices.length) errs.push(`bond ${cid}[${si}] no choices`);
+        (stg.choices || []).forEach((ch, ci) => {
+          bondChoices++;
+          if (!ch.res) errs.push(`bond ${cid}[${si}][${ci}] no res`);
+          if (ch.star && !STORY.constellations[ch.star.id]) errs.push(`bond ${cid}[${si}][${ci}] star missing: ${ch.star.id}`);
+          if (ch.fx && ch.fx.trust) Object.keys(ch.fx.trust).forEach((k) => { if (!STORY.companions[k]) errs.push(`bond ${cid}[${si}][${ci}] trust unknown: ${k}`); });
+        });
+      });
+      if (bs.rewardFx && bs.rewardFx.trust) Object.keys(bs.rewardFx.trust).forEach((k) => { if (!STORY.companions[k]) errs.push(`bond ${cid} reward trust unknown: ${k}`); });
+    });
+    Object.keys(bondStories).forEach((cid) => { if (!STORY.companions[cid]) errs.push("bond story for unknown companion: " + cid); });
+    let aiInfo = null;
+    try { aiInfo = AI ? AI.selfTest() : null; if (!aiInfo) errs.push("ConstellationAI missing"); } catch (e) { errs.push("ConstellationAI selfTest error: " + e.message); }
+    const compCount = Object.keys(STORY.companions).length;
+    const allyCount = Object.values(STORY.companions).filter((c) => c.ally).length;
+    return { scenes: ids.size, reachable: seen.size, endingsReachable: [...endingsReach], errors: errs, choices: choiceCount, companions: compCount, allies: allyCount, bondStories: Object.keys(bondStories).length, bondStages, bondChoices, dialogueQuotes: qTotal, dialogueMapped: qMapped, dialogueUnmapped: qUnmapped, ai: aiInfo };
   };
 
   /* ───────────── 부트 ───────────── */

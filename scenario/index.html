@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
   <title>멸망의 각본: 마지막 독자 — 선택형 인터랙티브 RPG</title>
-  <meta name="description" content="서울이 하나의 무대로 바뀐 밤. 선택으로 강해지고, 성좌들의 후원을 받으며, 5막 30여 장면과 7개의 엔딩을 향해 나아가는 오리지널 선택형 인터랙티브 RPG." />
+  <meta name="description" content="서울이 하나의 무대로 바뀐 밤. 무한 AI 성좌가 실시간으로 난입하고, 7인의 인연 스토리와 대폭 확장된 선택지로 5막 · 51개 장면 · 7개의 엔딩을 향해 나아가는 오리지널 선택형 인터랙티브 RPG." />
   <meta name="theme-color" content="#07060F" />
   <meta property="og:title" content="멸망의 각본: 마지막 독자" />
   <meta property="og:description" content="전지적 시점은 없다. 이 세계를 읽을 수 있는 유일한 사람, 당신의 선택이 마지막 문장을 쓴다." />
   <meta property="og:type" content="website" />
-  <link rel="manifest" href="manifest.json?v=2.0.5" />
+  <link rel="manifest" href="manifest.json?v=3.0.0" />
   <link rel="icon" type="image/png" href="assets/app-icon-192.png" />
   <link rel="apple-touch-icon" href="assets/app-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&display=swap" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="style.css?v=2.0.5" />
+  <link rel="stylesheet" href="style.css?v=3.0.0" />
 </head>
 <body>
 <div id="app">
@@ -252,7 +252,7 @@
   <div id="modal-channel" class="overlay hidden">
     <div class="sheet">
       <header class="sheet-head">
-        <h3>📡 성좌 채널</h3>
+        <h3>📡 성좌 채널 — 무한 AI 성좌</h3>
         <button class="close-btn" data-close="modal-channel" type="button">✕</button>
       </header>
       <div id="channel-body" class="sheet-body"></div>
@@ -293,8 +293,12 @@
         <p>일부 선택지는 통찰·신뢰도·각본 파편 같은 조건이 있어야 열립니다. 잠긴 선택지는 버튼에 필요한 조건이 표시됩니다.</p>
         <h4>🪙 코인과 상점</h4>
         <p>선택과 성좌의 후원, 전투 승리로 코인을 얻습니다. 상단 🎒 버튼으로 스탯·스킬·아이템을 언제든 구매할 수 있습니다.</p>
-        <h4>📡 성좌 채널</h4>
-        <p>선택을 할 때마다 성좌들이 반응하고 코인을 후원합니다. 제1막에서 네 성좌 중 하나와 <b>후원 계약</b>을 맺으면 전용 능력이 열립니다.</p>
+        <h4>📡 성좌 채널 — 무한 AI 성좌</h4>
+        <p>선택을 할 때마다 성좌들이 반응하고 코인을 후원합니다. 제1막에서 네 성좌 중 하나와 <b>후원 계약</b>을 맺으면 전용 능력이 열립니다. 하단 <b>성좌</b> 탭에서는 로컬 AI 성좌 엔진으로 <b>무한히 새로운 성좌</b>를 소환하고, 말을 걸어 티키타카를 즐기고, 발견한 성좌를 <b>도감</b>에 영구 저장할 수 있습니다.</p>
+        <h4>⚡ 돌발 미션</h4>
+        <p>선택 직후 가끔 성좌가 코인을 건 미션을 제안합니다. <b>수락</b>해 성공하면 보상을 받고, 시간이 지나면 실패합니다.</p>
+        <h4>📖 인연 스토리</h4>
+        <p>파티 탭에서 동료·인연 인물 7명(윤서하·강도진·한미소·백현우·송재민·최이안·하윤) 각자의 <b>인연 스토리</b>(2장)를 언제든 즐길 수 있습니다. 선택에 따라 신뢰도·능력치·고유 대사가 열립니다.</p>
         <h4>⚔️ 전투</h4>
         <p>보스전은 턴제로 진행됩니다. 기본 공격·스킬·동료 지원(전투당 1회)·아이템을 활용하세요. 적은 3턴마다 필살기를 사용합니다.</p>
         <h4>🏆 엔딩과 회귀</h4>
@@ -317,6 +321,17 @@
     </div>
   </div>
 
+  <!-- ═══════════ 인연 스토리 모달 (v3.0) ═══════════ -->
+  <div id="modal-bond" class="overlay hidden">
+    <div class="sheet bond-sheet">
+      <header class="sheet-head">
+        <h3>📖 인연 스토리</h3>
+        <button id="bond-close" class="close-btn" type="button">✕</button>
+      </header>
+      <div id="bond-body" class="sheet-body bond-body"></div>
+    </div>
+  </div>
+
   <!-- ═══════════ 확인 모달 ═══════════ -->
   <div id="modal-confirm" class="overlay hidden">
     <div class="sheet small-sheet confirm-sheet">
@@ -333,9 +348,11 @@
   <div id="toast-wrap"></div>
 </div>
 
-<script src="story-data.js?v=2.0.5"></script>
-<script src="story-scenes.js?v=2.0.5"></script>
-<script src="story-scenes2.js?v=2.0.5"></script>
-<script src="engine.js?v=2.0.5"></script>
+<script src="story-data.js?v=3.0.0"></script>
+<script src="story-scenes.js?v=3.0.0"></script>
+<script src="story-scenes2.js?v=3.0.0"></script>
+<script src="story-bonds.js?v=3.0.0"></script>
+<script src="constellations-ai.js?v=3.0.0"></script>
+<script src="engine.js?v=3.0.0"></script>
 </body>
 </html>

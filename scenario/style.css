@@ -965,3 +965,143 @@ body.gm-pass-on .tool-btn.gm-tool { background: linear-gradient(135deg, rgba(255
   .quest-bar { gap: 5px; }
   .qb-goal { font-size: 10px; }
 }
+
+/* ═══════════════════════════════════════════
+   v3.0 — 무한 AI 성좌 엔진 · 인연 스토리 · 돌발 미션 UI
+   ═══════════════════════════════════════════ */
+.ai-engine-banner {
+  display: flex; align-items: center; gap: 9px; padding: 9px 11px; margin-bottom: 10px;
+  border-radius: 14px; border: 1px solid rgba(176, 124, 255, 0.42);
+  background: linear-gradient(140deg, rgba(72, 44, 128, 0.55), rgba(20, 15, 42, 0.9));
+}
+.ai-eng-ico { font-size: 20px; flex: none; filter: drop-shadow(0 0 8px #b07cff); }
+.ai-engine-banner b { display: block; font-size: 12.5px; font-weight: 900; color: #efe6ff; letter-spacing: -0.01em; }
+.ai-engine-banner small { display: block; margin-top: 2px; font-size: 9.5px; line-height: 1.45; color: var(--muted); }
+.ai-summon-row { display: grid; grid-template-columns: 1.35fr 1fr; gap: 7px; margin-bottom: 8px; }
+.ai-btn {
+  min-height: 42px; padding: 9px 10px; border-radius: 12px; cursor: pointer;
+  border: 1px solid rgba(160, 140, 255, 0.42); background: rgba(40, 30, 78, 0.85);
+  color: #f2edff; font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em;
+}
+.ai-btn.primary {
+  border: none; color: #1a1024;
+  background: linear-gradient(135deg, #ffd479 0%, #ff9a4d 55%, #ff5a5a 100%);
+  box-shadow: 0 8px 22px -10px rgba(255, 150, 80, 0.7);
+}
+.ai-btn:active { transform: scale(0.97); }
+.ai-counts { display: flex; justify-content: space-between; gap: 6px; font-size: 10px; font-weight: 800; color: var(--muted); margin-bottom: 9px; }
+.ai-counts span { background: rgba(255, 255, 255, 0.04); border-radius: 99px; padding: 3px 8px; white-space: nowrap; }
+
+.ai-grade-badge {
+  display: inline-block; font-style: normal; font-size: 9px; font-weight: 900; line-height: 1.3;
+  padding: 1px 5px; border-radius: 99px; color: var(--gc, #ffd479); border: 1px solid var(--gc, #ffd479);
+  background: rgba(0, 0, 0, 0.28); vertical-align: 1px; white-space: nowrap;
+}
+.ai-tag { display: inline-block; font-size: 8px; font-weight: 900; padding: 1px 4px; border-radius: 4px; background: rgba(176, 124, 255, 0.25); color: #d9c4ff; margin-left: 2px; vertical-align: 1px; }
+.ch-msg.ai { background: linear-gradient(120deg, rgba(120, 80, 200, 0.16), rgba(255, 255, 255, 0.03)); }
+.ai-live-list { display: flex; flex-direction: column; margin-bottom: 6px; }
+
+.ai-quest-card {
+  --c: var(--gold); border: 1px solid var(--c); border-radius: 14px; padding: 9px 11px; margin-bottom: 10px;
+  background: linear-gradient(150deg, rgba(44, 34, 78, 0.85), rgba(16, 12, 32, 0.92));
+  box-shadow: 0 10px 26px -18px var(--c);
+}
+.ai-quest-card.offer { border-style: dashed; animation: hintPulse 2.2s ease-in-out infinite; }
+.aq-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; font-weight: 900; color: var(--c); }
+.aq-top b { color: var(--gold); font-size: 12.5px; }
+.aq-giver { font-size: 10.5px; color: #e6defc; margin: 3px 0 2px; font-weight: 700; }
+.aq-desc { font-size: 12px; line-height: 1.5; color: #f6f1e6; }
+.ai-quest-none { font-size: 10.5px; line-height: 1.5; color: var(--faint); padding: 2px 4px 10px; }
+.quest-btns { display: flex; gap: 6px; margin-top: 8px; }
+.quest-btn { flex: 1; min-height: 38px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06); color: #fff; }
+.quest-btn.accept { border: none; color: #1a1024; background: linear-gradient(135deg, #ffd479, #ff9a4d); }
+.quest-btn:active { transform: scale(0.97); }
+.quest-coin { color: var(--gold); font-size: 11px; font-weight: 900; margin-left: 4px; }
+.quest-giver { color: var(--muted); font-size: 11px; }
+
+.ai-talk-box { margin: 6px 0 12px; padding: 9px 10px 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(160, 140, 255, 0.22); }
+.ai-chat { display: flex; flex-direction: column; gap: 6px; max-height: 230px; overflow-y: auto; margin-bottom: 8px; }
+.ai-chat .ch-empty { padding: 8px 4px; text-align: left; line-height: 1.55; }
+.ai-bubble { font-size: 12px; line-height: 1.55; padding: 7px 9px; border-radius: 12px; max-width: 96%; word-break: break-word; }
+.ai-bubble.me { align-self: flex-end; background: rgba(255, 212, 121, 0.16); border: 1px solid rgba(255, 212, 121, 0.4); color: #fff3d9; border-bottom-right-radius: 4px; }
+.ai-bubble.me .ai-b-name { display: block; font-size: 9.5px; font-weight: 900; color: var(--gold); margin-bottom: 1px; }
+.ai-bubble.star { --c: var(--violet); display: flex; gap: 7px; align-self: flex-start; background: rgba(0, 0, 0, 0.32); border: 1px solid rgba(255, 255, 255, 0.1); border-left: 3px solid var(--c); color: #efeaff; }
+.ai-bubble.star b { display: block; font-size: 10.5px; font-weight: 900; color: var(--c); margin-bottom: 1px; }
+.ai-bubble.star span { font-size: 12px; }
+.ai-b-ico { flex: none; font-size: 15px; }
+.ai-quick-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
+.ai-quick { font-size: 10px; font-weight: 700; padding: 5px 8px; border-radius: 99px; border: 1px solid rgba(160, 140, 255, 0.3); background: rgba(255, 255, 255, 0.04); color: #d9d2f0; cursor: pointer; }
+.ai-quick:active { transform: scale(0.96); }
+.ai-talk-input-row { display: flex; gap: 6px; }
+.ai-talk-input-row input {
+  flex: 1; min-width: 0; height: 42px; padding: 0 11px; border-radius: 12px; font-size: 13px; font-family: inherit;
+  border: 1px solid rgba(160, 140, 255, 0.36); background: rgba(8, 6, 18, 0.7); color: #fff;
+  -webkit-user-select: text; user-select: text;
+}
+.ai-talk-input-row input::placeholder { color: var(--faint); }
+.ai-talk-input-row .ai-btn { flex: none; min-width: 62px; }
+
+.ai-codex-head { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; font-size: 12.5px; font-weight: 900; color: var(--gold); margin: 4px 2px 6px; }
+.ai-codex-head b { font-size: 15px; color: #fff; }
+.ai-codex-head small { width: 100%; font-size: 9.5px; font-weight: 700; color: var(--muted); }
+.ai-codex-tabs { display: flex; gap: 5px; margin-bottom: 7px; }
+.ai-codex-tabs button { flex: 1; padding: 7px 4px; border-radius: 10px; font-size: 11px; font-weight: 800; cursor: pointer; border: 1px solid rgba(160, 140, 255, 0.22); background: rgba(255, 255, 255, 0.04); color: var(--muted); }
+.ai-codex-tabs button.on { color: #fff; background: rgba(176, 124, 255, 0.2); border-color: rgba(176, 124, 255, 0.5); }
+.ai-codex-list { display: flex; flex-direction: column; gap: 6px; }
+.ai-codex-card { --c: var(--violet); border: 1px solid rgba(255, 255, 255, 0.12); border-left: 3px solid var(--c); border-radius: 12px; padding: 7px 9px; background: rgba(255, 255, 255, 0.035); }
+.ai-codex-card.fav { background: linear-gradient(120deg, rgba(255, 212, 121, 0.09), rgba(255, 255, 255, 0.03)); border-color: rgba(255, 212, 121, 0.4); border-left-color: var(--c); }
+.acc-top { display: flex; align-items: center; gap: 7px; }
+.acc-glyph { flex: none; font-size: 18px; width: 22px; text-align: center; }
+.acc-name { flex: 1; min-width: 0; }
+.acc-name b { display: block; font-size: 12px; font-weight: 900; color: var(--c); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-name span { display: block; font-size: 9.5px; color: var(--muted); margin-top: 1px; }
+.acc-fav { flex: none; width: 34px; height: 34px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.05); font-size: 15px; cursor: pointer; }
+.acc-fav.on { border-color: rgba(255, 212, 121, 0.6); background: rgba(255, 212, 121, 0.16); }
+.acc-likes { font-size: 9.5px; color: var(--muted); margin: 3px 0 0 29px; }
+.acc-btns { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 0 29px; }
+.acc-seen { font-size: 9px; color: var(--faint); }
+.acc-summon { font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 8px; cursor: pointer; border: 1px solid var(--c); background: rgba(255, 255, 255, 0.05); color: #fff; }
+
+.star-card.ai { background: linear-gradient(140deg, rgba(60, 40, 110, 0.55), rgba(18, 14, 38, 0.9)); }
+.star-grade { display: inline-block; font-style: normal; font-size: 8.5px; font-weight: 900; padding: 1px 5px; margin-left: 4px; border-radius: 99px; color: var(--gc, #ffd479); border: 1px solid var(--gc, #ffd479); vertical-align: 1px; }
+.star-card.quest-offer, .star-card.quest-active { border-style: dashed; border-color: var(--c); }
+.star-card.quest-offer { background: linear-gradient(140deg, rgba(70, 48, 120, 0.6), rgba(24, 16, 46, 0.95)); }
+
+/* 인연 스토리 */
+.bond-sheet { max-height: 92dvh; }
+.bond-body { display: flex; flex-direction: column; gap: 8px; }
+.bond-top { --c: var(--violet); display: flex; gap: 10px; padding: 9px; border-radius: 16px; border: 1px solid var(--c); background: linear-gradient(150deg, rgba(40, 30, 74, 0.9), rgba(14, 11, 28, 0.95)); }
+.bond-art { flex: none; width: 78px; height: 100px; border-radius: 12px; background-size: cover; background-position: 50% 18%; border: 1px solid rgba(255, 255, 255, 0.18); }
+.bond-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.bond-kicker { font-size: 9.5px; font-weight: 900; letter-spacing: 0.08em; color: var(--c); }
+.bond-meta b { font-family: var(--serif); font-size: 16px; font-weight: 900; line-height: 1.3; }
+.bond-tag { font-size: 10.5px; line-height: 1.45; color: var(--muted); }
+.bond-done-badge { align-self: flex-start; font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 99px; color: #1a1024; background: var(--gold); }
+.bond-steps { display: flex; gap: 5px; }
+.bond-step { flex: 1; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.1); }
+.bond-step.on { background: linear-gradient(90deg, #ffd479, #ff9a4d); }
+.bond-stage-title { font-size: 13px; font-weight: 900; color: var(--gold); margin-top: 2px; }
+.bond-dialog { display: flex; flex-direction: column; }
+.bond-choices { display: flex; flex-direction: column; gap: 7px; }
+.bond-result { display: flex; flex-direction: column; gap: 7px; padding: 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(160, 140, 255, 0.22); }
+.bond-result-head { font-size: 10.5px; font-weight: 900; letter-spacing: 0.1em; color: var(--gold); }
+.bond-res-text { font-size: 13.5px; line-height: 1.7; color: #f8f1de; }
+.bond-reward { --c: var(--gold); display: flex; flex-direction: column; gap: 3px; padding: 9px 10px; border-radius: 14px; border: 1px solid var(--c); background: rgba(255, 212, 121, 0.08); }
+.bond-reward b { font-size: 12px; font-weight: 900; color: var(--c); }
+.bond-reward span { font-size: 11px; color: #efe7ff; line-height: 1.5; }
+.bond-unlock { font-style: italic; color: #ffe6b3 !important; }
+.bond-actions { margin-top: 2px; }
+
+/* 파티 — 인연 배지/버튼 */
+.pc-ally-badge { font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 99px; color: #1a1024; background: linear-gradient(135deg, #ffd479, #ff9a4d); white-space: nowrap; }
+.pc-btn.bond { width: 100%; flex-direction: row; gap: 5px; justify-content: center; padding: 9px 8px; margin-top: 5px; border-color: rgba(255, 212, 121, 0.55); background: linear-gradient(135deg, rgba(176, 124, 255, 0.2), rgba(99, 216, 206, 0.12)); }
+.pc-btn.bond small { font-size: 9px; color: #e7dcff; }
+.pc-btn.bond.done { border-color: rgba(255, 212, 121, 0.8); background: linear-gradient(135deg, rgba(255, 212, 121, 0.24), rgba(255, 154, 77, 0.12)); }
+
+/* 엔딩 성좌 한마디 */
+.ending-stars { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.es-title { font-size: 10.5px; font-weight: 900; letter-spacing: 0.1em; color: var(--gold); }
+.ending-star { --c: var(--violet); display: flex; gap: 7px; padding: 8px 9px; border-radius: 12px; background: rgba(0, 0, 0, 0.32); border-left: 3px solid var(--c); }
+.es-ico { flex: none; font-size: 15px; }
+.ending-star b { display: block; font-size: 10.5px; font-weight: 900; color: var(--c); }
+.ending-star p { margin: 2px 0 0; font-size: 12px; line-height: 1.55; color: #ece6ff; }
