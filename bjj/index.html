@@ -15,7 +15,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23FF4D3D'/%3E%3Ctext x='50' y='72' font-size='60' text-anchor='middle'%3E%F0%9F%A5%8B%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="style.css?v=2.2" />
+  <link rel="stylesheet" href="style.css?v=2.3" />
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -259,60 +259,84 @@
       </div>
     </section>
 
-    <!-- ============ TAB: EVENTS (v2.2) ============ -->
+    <!-- ============ TAB: EVENTS (v2.3 clean layout) ============ -->
     <section class="panel" id="panel-events" role="tabpanel" aria-labelledby="tab-events" hidden>
       <div class="container">
-        <div class="section-head">
+        <div class="section-head ev-head">
           <p class="section-num">05 / COMPETITION CALENDAR</p>
           <h2>주짓수 대회 일정 &amp; 신청</h2>
-          <p class="section-desc">2026년 12월 말 ~ 2027년 국내·해외 주요 주짓수 대회 일정을 <em>달력</em>으로 정리했습니다. 날짜를 누르면 그날 대회만 모아 보고, 카드에서 <em>공식 신청 페이지</em>로 바로 이동하거나 <em>구글 캘린더 · .ics</em>로 내 캘린더에 추가할 수 있어요.</p>
+          <p class="section-desc">국내·해외 <em>23개 대회</em>를 한눈에. 목록으로 빠르게 훑거나 달력에서 날짜별로 찾아 바로 신청하세요.</p>
         </div>
 
-        <div class="rank-notice ev-notice">
-          <span class="rank-notice-ic" aria-hidden="true">ℹ️</span>
-          <p><strong>2026-12-23 조회 기준.</strong> 공식 대회 페이지·주최 측 공지에서 확인된 일정만 담았습니다. 일정·참가비·마감일은 주최 측 사정으로 바뀔 수 있습니다. 신청 전 공식 페이지에서 최종 확인하세요.</p>
+        <div class="ev-topline">
+          <span class="ev-topline-ic" aria-hidden="true">ℹ️</span>
+          <p><strong>2026-12-23 기준</strong> · 신청 전 공식 페이지에서 최종 확인</p>
         </div>
 
-        <div class="ev-platforms" id="evPlatforms" aria-label="공식 대회 플랫폼 바로가기"></div>
-
-        <div class="ev-cal-card" id="evCalendar">
-          <div class="ev-cal-head">
-            <button class="ev-month-btn" id="evPrevMonth" type="button" aria-label="이전 달">‹</button>
-            <div class="ev-month-title">
-              <h3 id="evMonthLabel">2027년 1월</h3>
-              <p id="evMonthSub"></p>
+        <div class="ev-toolbar">
+          <div class="ev-viewseg" id="evViewSeg" role="group" aria-label="대회 보기 방식">
+            <button type="button" class="ev-seg is-active" data-evview="list" aria-pressed="true">목록 보기</button>
+            <button type="button" class="ev-seg" data-evview="cal" aria-pressed="false">달력 보기</button>
+          </div>
+          <details class="ev-sites" id="evSites">
+            <summary class="ev-sites-btn">공식 사이트 바로가기 <span class="ev-sites-arrow" aria-hidden="true">▾</span></summary>
+            <div class="ev-sites-panel">
+              <p class="ev-sites-title">공식 대회 플랫폼 7곳</p>
+              <div class="ev-platforms" id="evPlatforms"></div>
             </div>
-            <button class="ev-month-btn" id="evNextMonth" type="button" aria-label="다음 달">›</button>
-          </div>
-          <div class="ev-weekdays" aria-hidden="true">
-            <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
-          </div>
-          <div class="ev-grid" id="evCalGrid" role="group" aria-label="월별 대회 달력"></div>
-          <div class="ev-legend">
-            <span><i class="ev-dot kr"></i>국내 대회</span>
-            <span><i class="ev-dot intl"></i>해외·메이저</span>
-            <span class="ev-legend-tip">날짜를 누르면 아래 목록이 그날 대회로 좁혀져요</span>
+          </details>
+        </div>
+
+        <div class="ev-chips" id="evFilterChips" role="group" aria-label="대회 필터"></div>
+
+        <!-- 목록 보기 (기본) -->
+        <div class="ev-view" id="evListView">
+          <p class="ev-count" id="evCount" aria-live="polite"></p>
+          <div class="ev-list" id="evList"></div>
+          <div class="empty" id="evEmpty" hidden>
+            <p class="empty-ic" aria-hidden="true">📅</p>
+            <p class="empty-title">조건에 맞는 대회가 없어요.</p>
+            <p class="empty-sub">다른 필터를 골라보거나 전체 일정을 확인해 보세요.</p>
+            <button class="btn btn-ghost" type="button" id="evEmptyReset">전체 일정 보기</button>
           </div>
         </div>
 
-        <div class="filters ev-filters">
-          <div class="filter-row">
-            <span class="filter-label">보기</span>
-            <div class="chips" id="evFilterChips" role="group" aria-label="대회 필터"></div>
+        <!-- 달력 보기 -->
+        <div class="ev-view" id="evCalView" hidden>
+          <div class="ev-cal-card" id="evCalendar">
+            <div class="ev-cal-head">
+              <button class="ev-month-btn" id="evPrevMonth" type="button" aria-label="이전 달">‹</button>
+              <div class="ev-month-title">
+                <h3 id="evMonthLabel">2027년 1월</h3>
+                <p id="evMonthSub"></p>
+              </div>
+              <button class="ev-month-btn" id="evNextMonth" type="button" aria-label="다음 달">›</button>
+            </div>
+            <div class="ev-weekdays" aria-hidden="true">
+              <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+            </div>
+            <div class="ev-grid" id="evCalGrid" role="group" aria-label="월별 대회 달력"></div>
+            <div class="ev-legend">
+              <span><i class="ev-dot kr"></i>국내 대회</span>
+              <span><i class="ev-dot intl"></i>해외·메이저</span>
+              <span class="ev-legend-tip">날짜를 누르면 그날 대회가 달력 바로 아래에 떠요</span>
+            </div>
           </div>
-        </div>
 
-        <div class="result-bar">
-          <p id="evCount" class="result-count" aria-live="polite"></p>
-          <button type="button" class="text-btn" id="evShowAll" hidden>전체 보기</button>
-        </div>
-
-        <div class="ev-list" id="evList"></div>
-        <div class="empty" id="evEmpty" hidden>
-          <p class="empty-ic" aria-hidden="true">📅</p>
-          <p class="empty-title">조건에 맞는 대회가 없어요.</p>
-          <p class="empty-sub">날짜 선택을 해제하거나 다른 필터를 골라보세요.</p>
-          <button class="btn btn-ghost" type="button" id="evEmptyReset">전체 일정 보기</button>
+          <div class="ev-daypanel" id="evDayPanel">
+            <div class="ev-daypanel-head">
+              <div class="ev-daypanel-title-wrap">
+                <h4 class="ev-daypanel-title" id="evDayTitle"></h4>
+                <p class="ev-daypanel-hint" id="evDayHint"></p>
+              </div>
+              <button type="button" class="ev-daypanel-reset" id="evShowAll" hidden>이 달 전체</button>
+            </div>
+            <div class="ev-daylist" id="evDayList"></div>
+            <div class="empty ev-mini-empty" id="evDayEmpty" hidden>
+              <p class="empty-title">이 날은 대회가 없어요.</p>
+              <p class="empty-sub">다른 날짜를 눌러보세요.</p>
+            </div>
+          </div>
         </div>
 
         <p class="ev-footnote">일정·참가비·마감일은 주최 측 사정으로 바뀔 수 있습니다. 신청 전 공식 페이지에서 최종 확인하세요.<br />기준일 2026-12-23 · 출처: 각 대회 공식 페이지(FlowComp · 스트릿 주짓수 · IBJJF · AJP Tour · ADCC · ASJJF · Heroes of Sports) 및 일정 확인 보조(유술가들).</p>
@@ -547,7 +571,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="data.js?v=2.2"></script>
-  <script src="app.js?v=2.2"></script>
+  <script src="data.js?v=2.3"></script>
+  <script src="app.js?v=2.3"></script>
 </body>
 </html>

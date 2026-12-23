@@ -63,6 +63,7 @@
     rankSource: 'p4p',
     rankCat: 'all',
     evFilter: 'all',
+    evView: 'list',
     evDate: null,
     evMonth: null,
     eventFavs: new Set(loadJSON(LS_EVENT_FAVS, []))
@@ -1241,17 +1242,17 @@
     });
   }
 
-  /* ---------------- Competition calendar (v2.2) ---------------- */
+  /* ---------------- Competition calendar (v2.3) ---------------- */
   const EV = DATA.events || { updated: '2026-12-23', platforms: [], list: [] };
   const EVENTS = (EV.list || []).slice().sort((a, b) => (a.start + a.id).localeCompare(b.start + b.id));
   const EV_UPDATED = EV.updated || '2026-12-23';
   const EV_FILTERS = [
     { v: 'all', label: '전체' },
-    { v: 'kr', label: '국내(한국)' },
-    { v: 'intl', label: '해외·메이저' },
+    { v: 'kr', label: '국내' },
+    { v: 'intl', label: '해외' },
     { v: 'gi', label: '기(Gi)' },
     { v: 'nogi', label: '노기(No-Gi)' },
-    { v: 'fav', label: '★ 관심 대회' }
+    { v: 'fav', label: '★ 관심' }
   ];
   const EV_WD = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -1276,12 +1277,18 @@
     const d = evParse(s);
     return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0') + ' (' + EV_WD[d.getDay()] + ')';
   }
-  function evRange(ev) {
-    if (!ev.end || ev.end === ev.start) return evKoDate(ev.start);
-    const s = evParse(ev.start), e = evParse(ev.end);
-    const left = evKoDate(ev.start);
-    const right = (s.getFullYear() === e.getFullYear() ? '' : e.getFullYear() + '.') + String(e.getMonth() + 1).padStart(2, '0') + '.' + String(e.getDate()).padStart(2, '0') + ' (' + EV_WD[e.getDay()] + ')';
-    return left + ' ~ ' + right;
+  function evShortDate(s) {
+    const d = evParse(s);
+    return (d.getMonth() + 1) + '/' + d.getDate();
+  }
+  function evShortCity(city) {
+    return String(city || '').replace(/\s*\(.*?\)\s*/g, '').trim();
+  }
+  function evStyleText(ev) {
+    return (ev.style || []).map(s => (s === 'gi' ? 'Gi' : 'No-Gi')).join('/');
+  }
+  function evDeadlineClosed(ev) {
+    return !!ev.deadline && evDays(evToday(), ev.deadline) < 0;
   }
   function evDday(ev) {
     const t = evToday();
@@ -1332,69 +1339,24 @@
     state.evMonth = { y: Math.floor(key / 12), m: (key % 12) + 1 };
     state.evDate = null;
     renderEvCalendar();
-    renderEvList();
+    renderEvDay();
   }
 
-  function renderEvCalendar() {
-    evInitMonth();
-    const y = state.evMonth.y, m = state.evMonth.m;
-    const first = new Date(y, m - 1, 1);
-    const last = new Date(y, m, 0);
-    const daysInMonth = last.getDate();
-    const startDow = first.getDay();
-    const today = evToday();
-    const todayStr = evYmd(today);
-    const firstStr = evYmd(first), lastStr = evYmd(last);
-    const monthEvents = EVENTS.filter(e => e.start <= lastStr && (e.end || e.start) >= firstStr);
-    const krN = monthEvents.filter(e => e.region === 'kr').length;
-    const intlN = monthEvents.filter(e => e.region === 'intl').length;
-    $('#evMonthLabel').textContent = y + '년 ' + m + '월';
-    $('#evMonthSub').textContent = monthEvents.length
-      ? '이 달 대회 ' + monthEvents.length + '개 · 국내 ' + krN + ' · 해외 ' + intlN
-      : '이 달에는 등록된 대회가 없어요';
-
-    let html = '';
-    for (let i = 0; i < startDow; i++) html += '<div class="ev-cell ev-cell-empty" aria-hidden="true"></div>';
-    for (let d = 1; d <= daysInMonth; d++) {
-      const dayDate = new Date(y, m - 1, d);
-      const ds = evYmd(dayDate);
-      const dayEvents = evOnDate(ds);
-      const dots = dayEvents.slice(0, 3).map(e => '<i class="ev-dot ' + (e.region === 'intl' ? 'intl' : 'kr') + '"></i>').join('') +
-        (dayEvents.length > 3 ? '<i class="ev-dot more">+' + (dayEvents.length - 3) + '</i>' : '');
-      const cls = ['ev-day'];
-      if (dayEvents.length) cls.push('has-ev');
-      if (ds === todayStr) cls.push('is-today');
-      if (state.evDate === ds) cls.push('is-selected');
-      html += '<div class="ev-cell">' +
-        '<button type="button" class="' + cls.join(' ') + '" data-evday="' + ds + '" aria-pressed="' + (state.evDate === ds ? 'true' : 'false') + '" aria-label="' + m + '월 ' + d + '일 ' + EV_WD[dayDate.getDay()] + '요일' + (dayEvents.length ? ', 대회 ' + dayEvents.length + '개' : '') + '">' +
-          '<span class="ev-day-num">' + d + '</span>' +
-          '<span class="ev-dots">' + dots + '</span>' +
-        '</button>' +
-      '</div>';
+  function evMatchFilter(e) {
+    switch (state.evFilter) {
+      case 'kr': return e.region === 'kr';
+      case 'intl': return e.region === 'intl';
+      case 'gi': return (e.style || []).indexOf('gi') !== -1;
+      case 'nogi': return (e.style || []).indexOf('nogi') !== -1;
+      case 'fav': return state.eventFavs.has(e.id);
+      default: return true;
     }
-    const totalCells = startDow + daysInMonth;
-    const tail = (7 - (totalCells % 7)) % 7;
-    for (let i = 0; i < tail; i++) html += '<div class="ev-cell ev-cell-empty" aria-hidden="true"></div>';
-    $('#evCalGrid').innerHTML = html;
-
-    const b = evMonthBounds();
-    const curKey = y * 12 + (m - 1);
-    $('#evPrevMonth').disabled = b.mn === null || curKey <= b.mn;
-    $('#evNextMonth').disabled = b.mx === null || curKey >= b.mx;
   }
 
   function evFiltered() {
     return EVENTS.filter(e => {
       if (state.evDate && !(e.start <= state.evDate && (e.end || e.start) >= state.evDate)) return false;
-      switch (state.evFilter) {
-        case 'kr': if (e.region !== 'kr') return false; break;
-        case 'intl': if (e.region !== 'intl') return false; break;
-        case 'gi': if ((e.style || []).indexOf('gi') === -1) return false; break;
-        case 'nogi': if ((e.style || []).indexOf('nogi') === -1) return false; break;
-        case 'fav': if (!state.eventFavs.has(e.id)) return false; break;
-        default: break;
-      }
-      return true;
+      return evMatchFilter(e);
     });
   }
 
@@ -1471,58 +1433,241 @@
     }
   }
 
+  /* --- v2.3 clean card pieces --- */
+  function evDateBadgeHTML(ev) {
+    const d = evParse(ev.start);
+    const dd = evDday(ev);
+    const multi = ev.end && ev.end !== ev.start;
+    return '<div class="ev-date" aria-hidden="true">' +
+      '<span class="ev-date-md">' + (d.getMonth() + 1) + '/' + d.getDate() + '</span>' +
+      (multi ? '<span class="ev-date-range">~' + evShortDate(ev.end) + '</span>' : '') +
+      '<span class="ev-date-dow">' + EV_WD[d.getDay()] + '</span>' +
+      '<span class="ev-date-dd ' + dd.cls + '">' + dd.label + '</span>' +
+    '</div>';
+  }
+
+  function evMetaLineHTML(ev, withDate) {
+    const items = [];
+    if (withDate) {
+      const d = evParse(ev.start);
+      items.push('<span class="ev-meta-date">' + (d.getMonth() + 1) + '/' + d.getDate() + ' (' + EV_WD[d.getDay()] + ')</span>');
+    }
+    items.push('<span class="ev-meta-region">' + (ev.region === 'intl' ? '해외' : '국내') + '</span>');
+    items.push('<span class="ev-meta-city">' + esc(evShortCity(ev.city)) + '</span>');
+    items.push('<span class="ev-meta-style">' + esc(evStyleText(ev)) + '</span>');
+    if (ev.deadline) {
+      const closed = evDeadlineClosed(ev);
+      items.push('<span class="ev-meta-dl' + (closed ? ' is-closed' : '') + '">~' + evShortDate(ev.deadline) + (closed ? ' 마감' : '') + '</span>');
+    }
+    return '<p class="ev-line">' + items.join('<span class="ev-sep" aria-hidden="true">·</span>') + '</p>';
+  }
+
+  function evAddCalHTML(ev) {
+    return '<details class="ev-addcal">' +
+      '<summary class="ev-addcal-btn" aria-label="' + esc(ev.name) + ' 캘린더에 추가">+달력</summary>' +
+      '<div class="ev-addcal-menu">' +
+        '<a class="ev-addcal-item" href="' + esc(evGcalUrl(ev)) + '" target="_blank" rel="noopener noreferrer">Google 캘린더</a>' +
+        '<button type="button" class="ev-addcal-item" data-evics="' + ev.id + '">.ics 다운로드</button>' +
+      '</div>' +
+    '</details>';
+  }
+
   function evCardHTML(ev) {
     const dd = evDday(ev);
     const fav = state.eventFavs.has(ev.id);
-    const regionLabel = ev.region === 'intl' ? '🌍 해외·메이저' : '🇰🇷 국내';
-    const styles = (ev.style || []).map(s =>
-      '<span class="ev-style ' + s + '">' + (s === 'gi' ? '기(Gi)' : '노기(No-Gi)') + '</span>'
-    ).join('');
     const deadlineText = ev.deadline ? evKoDate(ev.deadline) + evDeadlineBadge(ev) : '공식 페이지 확인';
     const feeText = ev.fee ? esc(ev.fee) : '공식 페이지 확인';
+    const extraId = 'ev-extra-' + ev.id;
     return (
       '<article class="ev-card is-' + ev.region + (dd.cls === 'ended' ? ' is-ended' : '') + '" id="ev-' + ev.id + '" data-ev="' + ev.id + '">' +
-        '<div class="ev-card-top">' +
-          '<span class="ev-dday ' + dd.cls + '">' + dd.label + '</span>' +
-          '<span class="ev-region ' + ev.region + '">' + regionLabel + '</span>' +
-          '<span class="ev-host">' + esc(ev.host) + '</span>' +
-        '</div>' +
-        '<button type="button" class="ev-fav" data-evfav="' + ev.id + '" aria-pressed="' + (fav ? 'true' : 'false') + '" aria-label="' + esc(ev.name) + ' 관심 대회 등록">★</button>' +
-        '<h3 class="ev-name">' + esc(ev.name) + '</h3>' +
-        '<p class="ev-when">📅 ' + esc(evRange(ev)) + ' ' + styles + '</p>' +
-        '<p class="ev-where">📍 ' + esc(ev.city) + ' · ' + esc(ev.venue) + '</p>' +
-        '<dl class="ev-meta">' +
-          '<div><dt>접수 마감</dt><dd>' + deadlineText + '</dd></div>' +
-          '<div><dt>참가비</dt><dd>' + feeText + '</dd></div>' +
-        '</dl>' +
-        (ev.note ? '<p class="ev-note">※ ' + esc(ev.note) + '</p>' : '') +
-        '<div class="ev-actions">' +
-          '<a class="btn btn-primary ev-apply" href="' + esc(ev.url) + '" target="_blank" rel="noopener noreferrer">신청·공식 페이지 <span aria-hidden="true">↗</span></a>' +
-          '<div class="ev-cal">' +
-            '<span class="ev-cal-label">캘린더 추가</span>' +
-            '<a class="ev-cal-btn gcal" href="' + esc(evGcalUrl(ev)) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(ev.name) + ' 구글 캘린더에 추가">Google</a>' +
-            '<button type="button" class="ev-cal-btn ics" data-evics="' + ev.id + '" aria-label="' + esc(ev.name) + ' .ics 파일 다운로드">.ics ⬇</button>' +
+        '<div class="ev-card-main">' +
+          evDateBadgeHTML(ev) +
+          '<div class="ev-info">' +
+            '<h4 class="ev-name">' + esc(ev.name) + '</h4>' +
+            evMetaLineHTML(ev, false) +
           '</div>' +
+        '</div>' +
+        '<div class="ev-card-foot">' +
+          '<button type="button" class="ev-more" data-evmore="' + ev.id + '" aria-expanded="false" aria-controls="' + extraId + '">자세히 <span class="ev-caret" aria-hidden="true">▾</span></button>' +
+          '<div class="ev-foot-right">' +
+            evAddCalHTML(ev) +
+            '<button type="button" class="ev-fav" data-evfav="' + ev.id + '" aria-pressed="' + (fav ? 'true' : 'false') + '" aria-label="' + esc(ev.name) + ' 관심 대회 등록">★</button>' +
+            '<a class="ev-apply" href="' + esc(ev.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(ev.name) + ' 신청·공식 페이지">신청 <span aria-hidden="true">↗</span></a>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ev-extra" id="' + extraId + '" hidden>' +
+          '<dl class="ev-extra-grid">' +
+            '<div><dt>장소</dt><dd>' + esc(ev.city) + ' · ' + esc(ev.venue) + '</dd></div>' +
+            '<div><dt>주최</dt><dd>' + esc(ev.host) + '</dd></div>' +
+            '<div><dt>접수 마감</dt><dd>' + deadlineText + '</dd></div>' +
+            '<div><dt>참가비</dt><dd>' + feeText + '</dd></div>' +
+          '</dl>' +
+          (ev.note ? '<p class="ev-note">※ ' + esc(ev.note) + '</p>' : '') +
         '</div>' +
       '</article>'
     );
   }
 
+  function evMiniCardHTML(ev, withDate) {
+    const dd = evDday(ev);
+    const fav = state.eventFavs.has(ev.id);
+    return (
+      '<article class="ev-mini is-' + ev.region + (dd.cls === 'ended' ? ' is-ended' : '') + '" data-ev="' + ev.id + '">' +
+        '<div class="ev-mini-info">' +
+          '<h5 class="ev-mini-name">' + esc(ev.name) + '</h5>' +
+          evMetaLineHTML(ev, withDate) +
+        '</div>' +
+        '<div class="ev-mini-actions">' +
+          '<button type="button" class="ev-fav ev-fav-sm" data-evfav="' + ev.id + '" aria-pressed="' + (fav ? 'true' : 'false') + '" aria-label="' + esc(ev.name) + ' 관심 대회 등록">★</button>' +
+          '<a class="ev-apply ev-apply-sm" href="' + esc(ev.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(ev.name) + ' 신청·공식 페이지">신청 <span aria-hidden="true">↗</span></a>' +
+        '</div>' +
+      '</article>'
+    );
+  }
+
+  function evMonthTitleText(ym) {
+    const p = ym.split('-').map(Number);
+    return p[0] + '년 ' + p[1] + '월';
+  }
+
   function renderEvList() {
-    const list = evFiltered();
-    $('#evList').innerHTML = list.map(evCardHTML).join('');
+    const list = EVENTS.filter(evMatchFilter);
+    const wrap = $('#evList');
+    if (list.length) {
+      const groups = [];
+      let cur = null;
+      list.forEach(ev => {
+        const key = ev.start.slice(0, 7);
+        if (!cur || cur.key !== key) { cur = { key: key, items: [] }; groups.push(cur); }
+        cur.items.push(ev);
+      });
+      wrap.innerHTML = groups.map(g =>
+        '<section class="ev-monthgroup">' +
+          '<h3 class="ev-monthhead">' + evMonthTitleText(g.key) + ' <span class="ev-monthhead-n">(' + g.items.length + ')</span></h3>' +
+          '<div class="ev-grid-list">' + g.items.map(evCardHTML).join('') + '</div>' +
+        '</section>'
+      ).join('');
+    } else {
+      wrap.innerHTML = '';
+    }
     $('#evEmpty').hidden = list.length !== 0;
     const count = $('#evCount');
     const filterLabel = (EV_FILTERS.find(f => f.v === state.evFilter) || EV_FILTERS[0]).label;
-    if (state.evDate) {
-      count.innerHTML = evKoDate(state.evDate) + ' · <strong>' + list.length + '</strong>개 대회' + (state.evFilter !== 'all' ? ' · ' + esc(filterLabel) : '');
-    } else if (state.evFilter !== 'all') {
+    if (state.evFilter !== 'all') {
       count.innerHTML = esc(filterLabel) + ' · <strong>' + list.length + '</strong>개 대회';
     } else {
       const krN = EVENTS.filter(e => e.region === 'kr').length;
-      count.innerHTML = '전체 <strong>' + EVENTS.length + '</strong>개 대회 · 국내 ' + krN + ' · 해외·메이저 ' + (EVENTS.length - krN) + ' · 기준일 ' + EV_UPDATED;
+      count.innerHTML = '전체 <strong>' + EVENTS.length + '</strong>개 대회 · 국내 ' + krN + ' · 해외 ' + (EVENTS.length - krN);
     }
-    $('#evShowAll').hidden = !state.evDate;
+  }
+
+  function renderEvCalendar() {
+    evInitMonth();
+    const y = state.evMonth.y, m = state.evMonth.m;
+    const first = new Date(y, m - 1, 1);
+    const last = new Date(y, m, 0);
+    const daysInMonth = last.getDate();
+    const startDow = first.getDay();
+    const today = evToday();
+    const todayStr = evYmd(today);
+    const firstStr = evYmd(first), lastStr = evYmd(last);
+    const monthEvents = EVENTS.filter(e => e.start <= lastStr && (e.end || e.start) >= firstStr);
+    const krN = monthEvents.filter(e => e.region === 'kr').length;
+    const intlN = monthEvents.filter(e => e.region === 'intl').length;
+    $('#evMonthLabel').textContent = y + '년 ' + m + '월';
+    $('#evMonthSub').textContent = monthEvents.length
+      ? '이 달 대회 ' + monthEvents.length + '개 · 국내 ' + krN + ' · 해외 ' + intlN
+      : '이 달에는 등록된 대회가 없어요';
+
+    let html = '';
+    for (let i = 0; i < startDow; i++) html += '<div class="ev-cell ev-cell-empty" aria-hidden="true"></div>';
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dayDate = new Date(y, m - 1, d);
+      const ds = evYmd(dayDate);
+      const dayEvents = evOnDate(ds);
+      const dots = dayEvents.slice(0, 3).map(e => '<i class="ev-dot ' + (e.region === 'intl' ? 'intl' : 'kr') + '"></i>').join('') +
+        (dayEvents.length > 3 ? '<i class="ev-dot more">+' + (dayEvents.length - 3) + '</i>' : '');
+      const cls = ['ev-day'];
+      if (dayEvents.length) cls.push('has-ev');
+      if (ds === todayStr) cls.push('is-today');
+      if (state.evDate === ds) cls.push('is-selected');
+      html += '<div class="ev-cell">' +
+        '<button type="button" class="' + cls.join(' ') + '" data-evday="' + ds + '" aria-pressed="' + (state.evDate === ds ? 'true' : 'false') + '" aria-label="' + m + '월 ' + d + '일 ' + EV_WD[dayDate.getDay()] + '요일' + (dayEvents.length ? ', 대회 ' + dayEvents.length + '개' : '') + '">' +
+          '<span class="ev-day-num">' + d + '</span>' +
+          '<span class="ev-dots">' + dots + '</span>' +
+        '</button>' +
+      '</div>';
+    }
+    const totalCells = startDow + daysInMonth;
+    const tail = (7 - (totalCells % 7)) % 7;
+    for (let i = 0; i < tail; i++) html += '<div class="ev-cell ev-cell-empty" aria-hidden="true"></div>';
+    $('#evCalGrid').innerHTML = html;
+
+    const b = evMonthBounds();
+    const curKey = y * 12 + (m - 1);
+    $('#evPrevMonth').disabled = b.mn === null || curKey <= b.mn;
+    $('#evNextMonth').disabled = b.mx === null || curKey >= b.mx;
+  }
+
+  /* 달력 바로 아래 인라인 미리보기 — 날짜를 누르면 그날 대회, 아니면 이 달 대회 */
+  function renderEvDay() {
+    evInitMonth();
+    const y = state.evMonth.y, m = state.evMonth.m;
+    const title = $('#evDayTitle'), hint = $('#evDayHint'), listEl = $('#evDayList'), emptyEl = $('#evDayEmpty'), reset = $('#evShowAll');
+    let list, withDate = false;
+    if (state.evDate) {
+      list = evFiltered();
+      const d = evParse(state.evDate);
+      title.innerHTML = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + EV_WD[d.getDay()] + ') <span class="ev-daypanel-n">' + list.length + '개 대회</span>';
+      hint.textContent = '선택한 날짜의 대회만 보여주고 있어요.';
+      reset.hidden = false;
+    } else {
+      const firstStr = evYmd(new Date(y, m - 1, 1)), lastStr = evYmd(new Date(y, m, 0));
+      list = EVENTS.filter(e => e.start <= lastStr && (e.end || e.start) >= firstStr && evMatchFilter(e));
+      title.innerHTML = y + '년 ' + m + '월 <span class="ev-daypanel-n">' + list.length + '개 대회</span>';
+      hint.textContent = '날짜를 누르면 그날 대회만 이곳에 표시돼요.';
+      reset.hidden = true;
+      withDate = true;
+    }
+    listEl.innerHTML = list.map(e => evMiniCardHTML(e, withDate)).join('');
+    emptyEl.hidden = list.length !== 0;
+    emptyEl.querySelector('.empty-title').textContent = state.evDate ? '이 날은 조건에 맞는 대회가 없어요.' : '이 달에는 조건에 맞는 대회가 없어요.';
+  }
+
+  function renderEvView() {
+    const isCal = state.evView === 'cal';
+    $('#evListView').hidden = isCal;
+    $('#evCalView').hidden = !isCal;
+    $$('#evViewSeg .ev-seg').forEach(b => {
+      const on = b.dataset.evview === state.evView;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (isCal) { renderEvCalendar(); renderEvDay(); }
+    else renderEvList();
+  }
+
+  function scrollBelowSticky(el) {
+    if (!el) return;
+    const stickyBottom = $('.tabbar').getBoundingClientRect().bottom;
+    const jump = () => {
+      const pTop = el.getBoundingClientRect().top + window.scrollY;
+      const y = Math.max(0, pTop - stickyBottom - 8);
+      try { window.scrollTo({ top: y, behavior: 'instant' }); }
+      catch (e) { window.scrollTo(0, y); }
+    };
+    jump();
+    requestAnimationFrame(jump);
+    setTimeout(jump, 90);
+  }
+
+  function evSetView(view) {
+    if (view !== 'list' && view !== 'cal') view = 'list';
+    if (state.evView === view) return;
+    state.evView = view;
+    state.evDate = null;
+    renderEvView();
+    scrollBelowSticky($(view === 'cal' ? '#evCalView' : '#evListView'));
   }
 
   function refreshEvChips() {
@@ -1540,7 +1685,24 @@
     const on = state.eventFavs.has(id);
     $$('[data-evfav="' + id + '"]').forEach(b => b.setAttribute('aria-pressed', on ? 'true' : 'false'));
     toast(on ? '★ 관심 대회로 등록했어요' : '관심 대회에서 해제했어요');
-    if (state.evFilter === 'fav') renderEvList();
+    if (state.evFilter === 'fav') {
+      if (state.evView === 'cal') renderEvDay();
+      else renderEvList();
+    }
+  }
+
+  function toggleEventMore(id, btn) {
+    const extra = document.getElementById('ev-extra-' + id);
+    if (!extra) return;
+    const open = extra.hidden;
+    extra.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.innerHTML = open ? '접기 <span class="ev-caret" aria-hidden="true">▴</span>' : '자세히 <span class="ev-caret" aria-hidden="true">▾</span>';
+  }
+
+  function evRefresh() {
+    if (state.evView === 'cal') { renderEvCalendar(); renderEvDay(); }
+    else renderEvList();
   }
 
   function initEvents() {
@@ -1558,11 +1720,14 @@
     buildChips($('#evFilterChips'), EV_FILTERS, state.evFilter, v => {
       state.evFilter = v;
       refreshEvChips();
-      renderEvList();
+      evRefresh();
     });
     refreshEvChips();
-    renderEvCalendar();
-    renderEvList();
+    renderEvView();
+
+    $$('#evViewSeg .ev-seg').forEach(btn => {
+      btn.addEventListener('click', () => evSetView(btn.dataset.evview));
+    });
 
     $('#evPrevMonth').addEventListener('click', () => evShiftMonth(-1));
     $('#evNextMonth').addEventListener('click', () => evShiftMonth(1));
@@ -1573,29 +1738,44 @@
       const ds = btn.dataset.evday;
       state.evDate = state.evDate === ds ? null : ds;
       renderEvCalendar();
-      renderEvList();
+      renderEvDay();
     });
 
-    $('#evList').addEventListener('click', (e) => {
+    $('#panel-events').addEventListener('click', (e) => {
       const favBtn = e.target.closest('[data-evfav]');
       if (favBtn) { toggleEventFav(favBtn.dataset.evfav); return; }
       const icsBtn = e.target.closest('[data-evics]');
       if (icsBtn) {
         const ev = EVENTS.find(x => x.id === icsBtn.dataset.evics);
         if (ev) evDownloadIcs(ev);
+        const host = icsBtn.closest('.ev-addcal');
+        if (host) host.removeAttribute('open');
+        return;
       }
+      const moreBtn = e.target.closest('[data-evmore]');
+      if (moreBtn) { toggleEventMore(moreBtn.dataset.evmore, moreBtn); return; }
+      const gcalLink = e.target.closest('.ev-addcal-menu a');
+      if (gcalLink) {
+        const host = gcalLink.closest('.ev-addcal');
+        if (host) host.removeAttribute('open');
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const inside = e.target.closest('.ev-addcal');
+      $$('.ev-addcal[open]').forEach(d => { if (d !== inside) d.removeAttribute('open'); });
+      const sites = e.target.closest('.ev-sites');
+      $$('.ev-sites[open]').forEach(d => { if (d !== sites) d.removeAttribute('open'); });
     });
 
     $('#evShowAll').addEventListener('click', () => {
       state.evDate = null;
       renderEvCalendar();
-      renderEvList();
+      renderEvDay();
     });
     $('#evEmptyReset').addEventListener('click', () => {
-      state.evDate = null;
       state.evFilter = 'all';
       refreshEvChips();
-      renderEvCalendar();
       renderEvList();
     });
   }
