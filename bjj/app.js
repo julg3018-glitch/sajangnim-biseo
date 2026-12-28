@@ -1996,6 +1996,8 @@
     }
     $('#evEmpty').hidden = list.length !== 0;
     const count = $('#evCount');
+    const heroCount = $('#evHeroCount');
+    if (heroCount) heroCount.textContent = EVENTS.length + '개 대회';
     const filterLabel = (EV_FILTERS.find(f => f.v === state.evFilter) || EV_FILTERS[0]).label;
     if (state.evFilter !== 'all') {
       count.innerHTML = esc(filterLabel) + ' · <strong>' + list.length + '</strong>개 대회';
@@ -2903,7 +2905,7 @@
     const key = geminiGetKey();
     return '<div class="coach-intro coach-answer">' +
       '<p class="coach-hello">🥋 안녕하세요! <b>BJJ 도감 AI 주짓수 코치</b>예요.</p>' +
-      '<p class="coach-a-p">도감에 수록된 <b>88종 기술</b> · 흐름 트리 34노드 · 쉬운 룰 · 2027 대회 23개 · 선수 랭킹 · 용어 37개(+보충 용어)를 바로 찾아 답해요.</p>' +
+      '<p class="coach-a-p">도감에 수록된 <b>88종 기술</b> · 흐름 트리 34노드 · 쉬운 룰 · 2027 대회 ' + EVENTS.length + '개 · 선수 랭킹 · 용어 37개(+보충 용어)를 바로 찾아 답해요.</p>' +
       '<ul class="coach-eg">' +
         '<li><b>기술</b> — “기무라”, “트라이앵글 초크”</li>' +
         '<li><b>탈출법</b> — “기무라 걸렸을 때 탈출법”</li>' +
