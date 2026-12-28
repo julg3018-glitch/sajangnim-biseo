@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>사장님 견적서 비서 — 무료 견적서·거래명세서 PDF 생성기</title>
-  <meta name="description" content="가입 없이 브라우저에서 1분 만에 작성하는 A4 견적서·거래명세서 생성기. 공급가액·부가세 10% 자동 계산 및 인쇄/PDF 저장 지원." />
+  <meta name="description" content="가입 없이 브라우저에서 1분 만에 작성하는 A4 견적서·거래명세서 생성기. 공급가액·부가세 10% 자동 계산, 대표자 직인 표시, 자동 임시저장·복원, 인쇄/PDF 저장 지원." />
   <meta property="og:title" content="사장님 견적서 비서 — 간편 견적서·거래명세서 PDF 생성기" />
   <meta property="og:description" content="품목·수량·단가만 넣으면 A4 양식 자동 완성! 바로 PDF로 저장해 거래처에 보내세요." />
   <meta property="og:type" content="website" />
@@ -148,7 +148,15 @@
       background: #F1F5F9; padding: 7px 12px; font-size: 12px; font-weight: 800;
       border-bottom: 1px solid #CBD5E1;
     }
-    .party-body { padding: 10px 12px; font-size: 12.5px; line-height: 1.65; }
+    .party-body { padding: 10px 12px; font-size: 12.5px; line-height: 1.65; position: relative; }
+    .stamp {
+      position: absolute; right: 8px; bottom: 8px; width: 62px; height: 62px;
+      border: 2.5px solid rgba(220, 38, 38, 0.82); border-radius: 50%;
+      color: rgba(220, 38, 38, 0.9); display: flex; align-items: center; justify-content: center;
+      text-align: center; font-size: 8.5px; font-weight: 800; line-height: 1.2;
+      transform: rotate(-8deg); padding: 6px; word-break: break-all; letter-spacing: -0.02em;
+    }
+    .save-hint { font-size: 11.5px; color: var(--muted); background: var(--fill); border-radius: 9px; padding: 7px 10px; margin: -6px 0 12px; }
     .party-body strong { display: inline-block; width: 70px; color: #475569; }
 
     .total-banner {
@@ -207,7 +215,7 @@
     "@type": "WebApplication",
     "name": "사장님 견적서 비서 — 무료 견적서·거래명세서 PDF 생성기",
     "url": "https://julg3018-glitch.github.io/sajangnim-biseo/invoice/",
-    "description": "가입 없이 브라우저에서 1분 만에 작성하는 A4 견적서·거래명세서 생성기. 공급가액·부가세 10% 자동 계산 및 인쇄/PDF 저장 지원.",
+    "description": "가입 없이 브라우저에서 1분 만에 작성하는 A4 견적서·거래명세서 생성기. 공급가액·부가세 10% 자동 계산, 대표자 직인 표시, 자동 임시저장·복원, 인쇄/PDF 저장 지원.",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Web",
     "inLanguage": "ko-KR",
@@ -262,6 +270,7 @@
           <button id="modeEst" class="active" type="button">견적서</button>
           <button id="modeStmt" type="button">거래명세서</button>
         </div>
+        <div class="save-hint" id="saveState">💾 입력값은 이 브라우저에 자동 임시저장되고, 새로고침·재방문 시 그대로 복원돼요.</div>
 
         <div class="grid2">
           <div class="field"><label>문서 번호</label><input id="docNo" value="EST-2026-001" /></div>
@@ -287,6 +296,7 @@
           <div class="field"><label>연락처</label><input id="sTel" placeholder="010-0000-0000" /></div>
         </div>
         <div class="field"><label>주소</label><input id="sAddr" placeholder="서울특별시 ..." /></div>
+        <div class="field"><label for="stampText">직인 문구 (선택 — 비우면 도장이 표시되지 않아요)</label><input id="stampText" placeholder="예: 온기스튜디오 대표이사" maxlength="20" /></div>
 
         <div class="divider"></div>
         <h2>수신자 (거래처)</h2>
@@ -333,6 +343,7 @@
                 <div><strong>사업자번호</strong><span id="pSBiz">-</span></div>
                 <div><strong>연락처</strong><span id="pSTel">-</span></div>
                 <div><strong>주소</strong><span id="pSAddr">-</span></div>
+                <span class="stamp" id="pStamp" hidden></span>
               </div>
             </div>
           </div>
@@ -390,10 +401,12 @@
       { name: "모바일 반응형 퍼블리싱", spec: "1식", qty: 1, price: 400000 }
     ]);
 
+    const SNAP_KEYS = ["sName","sOwner","sBiz","sTel","sAddr","cName","cContact","docMemo","docNo","docDate","vatMode","stampText"];
     const savedSup = load("inv_supplier", {});
-    ["sName","sOwner","sBiz","sTel","sAddr","cName","cContact","docMemo"].forEach(id => {
-      if (savedSup[id]) document.getElementById(id).value = savedSup[id];
+    SNAP_KEYS.forEach(id => {
+      if (savedSup[id] !== undefined && savedSup[id] !== null && savedSup[id] !== "") document.getElementById(id).value = savedSup[id];
     });
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(document.getElementById("docDate").value)) document.getElementById("docDate").value = dStr;
     if (!document.getElementById("docMemo").value) {
       document.getElementById("docMemo").value = "※ 본 견적서는 작성일로부터 7일간 유효합니다.\n※ 작업 범위 변경 시 별도 협의 후 조정됩니다.";
     }
@@ -432,6 +445,16 @@
       });
     }
 
+    const saveHintDefault = "💾 입력값은 이 브라우저에 자동 임시저장되고, 새로고침·재방문 시 그대로 복원돼요.";
+    let saveHintTimer = null;
+    function markSaved() {
+      const el = document.getElementById("saveState");
+      if (!el) return;
+      el.textContent = "✅ 자동 임시저장됨 — 새로고침해도 그대로 복원돼요.";
+      clearTimeout(saveHintTimer);
+      saveHintTimer = setTimeout(() => { el.textContent = saveHintDefault; }, 1600);
+    }
+
     function renderPreview() {
       const mode = document.getElementById("vatMode").value;
       document.getElementById("pTitle").textContent = docMode === "est" ? "견 적 서" : "거 래 명 세 서";
@@ -445,6 +468,12 @@
       document.getElementById("pSTel").textContent = document.getElementById("sTel").value || "-";
       document.getElementById("pSAddr").textContent = document.getElementById("sAddr").value || "-";
       document.getElementById("pMemo").textContent = document.getElementById("docMemo").value || "";
+      const stampEl = document.getElementById("pStamp");
+      const stampTxt = document.getElementById("stampText").value.trim();
+      if (stampEl) {
+        if (stampTxt) { stampEl.hidden = false; stampEl.textContent = stampTxt; }
+        else { stampEl.hidden = true; stampEl.textContent = ""; }
+      }
 
       const tbody = document.getElementById("pRows");
       tbody.innerHTML = "";
@@ -475,18 +504,28 @@
       document.getElementById("pGrand").textContent = fmt(grand) + "원";
     }
 
-    function escapeAttr(s) { return String(s || "").replace(/"/g, "&quot;"); }
+    function escapeAttr(s) { return String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+    function persistAll() {
+      const snap = {};
+      SNAP_KEYS.forEach(k => { const el = document.getElementById(k); if (el) snap[k] = el.value; });
+      snap.docMode = docMode;
+      save("inv_supplier", snap);
+      markSaved();
+    }
 
     document.getElementById("modeEst").addEventListener("click", () => {
       docMode = "est";
       modeEst.classList.add("active"); modeStmt.classList.remove("active");
       document.getElementById("docNo").value = document.getElementById("docNo").value.replace("STM-", "EST-");
+      persistAll();
       renderPreview();
     });
     document.getElementById("modeStmt").addEventListener("click", () => {
       docMode = "stmt";
       modeStmt.classList.add("active"); modeEst.classList.remove("active");
       document.getElementById("docNo").value = document.getElementById("docNo").value.replace("EST-", "STM-");
+      persistAll();
       renderPreview();
     });
     document.getElementById("addItemBtn").addEventListener("click", () => {
@@ -494,14 +533,16 @@
       save("inv_items", items);
       renderEditor(); renderPreview();
     });
-    ["docNo","docDate","vatMode","sName","sOwner","sBiz","sTel","sAddr","cName","cContact","docMemo"].forEach(id => {
-      document.getElementById(id).addEventListener("input", () => {
-        const snap = {};
-        ["sName","sOwner","sBiz","sTel","sAddr","cName","cContact","docMemo"].forEach(k => snap[k] = document.getElementById(k).value);
-        save("inv_supplier", snap);
-        renderPreview();
-      });
+    SNAP_KEYS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("input", () => { persistAll(); renderPreview(); });
     });
+    // 저장된 문서 모드(견적서/거래명세서) 복원
+    if (savedSup.docMode === "stmt") {
+      docMode = "stmt";
+      document.getElementById("modeStmt").classList.add("active");
+      document.getElementById("modeEst").classList.remove("active");
+    }
 
     renderEditor();
     renderPreview();

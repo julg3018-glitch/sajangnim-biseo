@@ -1,4 +1,4 @@
-const CACHE = 'shadow-hunter-pwa-v10';
+const CACHE = 'shadow-hunter-pwa-v13.1';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {

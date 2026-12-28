@@ -560,18 +560,34 @@
     { id: 'commercial', label: '승합·화물', rate: 0.05, cap: 0 },
     { id: 'eco', label: '친환경(전기·수소)', rate: 0.07, cap: 1400000 }
   ];
+  /* 취득 시기 — 전기차 취득세 감면 한도 (2026-12-28 확인)
+     · 2026년: 현행 140만원 한도 (지방세특례제한법 제66조 제4항, 2026.12.31 취득분까지)
+     · 2027년: 개정안 90만원 한도 (2026.12.21 행안위·법사위 통과, 12.29 본회의·12.31 공포 전) */
+  var calcYears = [
+    { id: 'y2026', label: '2026년 취득', ecoCap: 1400000, status: '현행 확정' },
+    { id: 'y2027', label: '2027년 취득', ecoCap: 900000, status: '개정안 · 공포 전' }
+  ];
+  var calcYearDefault = (new Date() >= new Date(2027, 0, 1)) ? 'y2027' : 'y2026';
   var calcRegions = [
     { id: 'seoul', label: '서울', rate: 0.06 },
     { id: 'metro', label: '경기·부산', rate: 0.04 },
     { id: 'daegu', label: '대구', rate: 0 }
   ];
-  var calc = { price: 2000, type: 'general', region: 'seoul', under1600: true, dealer: false, inspect: false, plate: false };
+  var calc = { price: 2000, type: 'general', region: 'seoul', year: calcYearDefault, under1600: true, dealer: false, inspect: false, plate: false };
 
   function renderCalcControls() {
     var tEl = $('#calcTypes');
     if (tEl) tEl.innerHTML = calcTypes.map(function (t) {
       return '<button type="button" class="chip' + (calc.type === t.id ? ' is-on' : '') + '" data-ctype="' + t.id + '" aria-pressed="' + (calc.type === t.id ? 'true' : 'false') + '">' + esc(t.label) + '</button>';
     }).join('');
+    var yEl = $('#calcYears');
+    if (yEl) yEl.innerHTML = calcYears.map(function (y) {
+      return '<button type="button" class="chip' + (calc.year === y.id ? ' is-on' : '') + '" data-cyear="' + y.id + '" aria-pressed="' + (calc.year === y.id ? 'true' : 'false') + '">' + esc(y.label) + ' <small>(' + esc(y.status) + ')</small></button>';
+    }).join('');
+    var yh = $('#calcYearHelp');
+    if (yh) yh.innerHTML = calc.year === 'y2027'
+      ? '2027년 전기차 감면 한도는 국회 본회의(12.29 예정)·공포(12.31) 전인 <b>개정안 90만원</b> 기준입니다. 불발되면 2027.1.1 취득분부터 감면 0원. 수소차는 2027년에도 140만원 한도가 유지됩니다.'
+      : '2026.12.31까지 취득분은 산출 취득세 <b>140만원</b> 한도 감면이 확정돼 있습니다(수소차는 2027.12.31까지). 2027년 개정안은 90만원 한도(공포 전)입니다.';
     var rEl = $('#calcRegions');
     if (rEl) rEl.innerHTML = calcRegions.map(function (r) {
       return '<button type="button" class="chip' + (calc.region === r.id ? ' is-on' : '') + '" data-cregion="' + r.id + '" aria-pressed="' + (calc.region === r.id ? 'true' : 'false') + '">' + esc(r.label) + (r.rate ? ' ' + Math.round(r.rate * 100) + '%' : ' 면제') + '</button>';
@@ -586,8 +602,10 @@
     var priceMan = Math.max(0, Math.min(100000, Number(calc.price) || 0));
     var P = Math.round(priceMan * 10000);
     var t = calcTypes.filter(function (x) { return x.id === calc.type; })[0] || calcTypes[0];
+    var yr = calcYears.filter(function (x) { return x.id === calc.year; })[0] || calcYears[0];
     var rawTax = P <= 500000 ? 0 : Math.round(P * t.rate);
-    var discount = t.cap ? Math.min(rawTax, t.cap) : 0;
+    var cap = t.id === 'eco' ? yr.ecoCap : t.cap;
+    var discount = cap ? Math.min(rawTax, cap) : 0;
     var tax = rawTax - discount;
 
     var reg = calcRegions.filter(function (x) { return x.id === calc.region; })[0] || calcRegions[0];
@@ -605,7 +623,7 @@
     var cashNeeded = P + tax + bond + fee + dealer + inspect + plate;
 
     return {
-      priceMan: priceMan, P: P, t: t, rawTax: rawTax, discount: discount, tax: tax,
+      priceMan: priceMan, P: P, t: t, yr: yr, rawTax: rawTax, discount: discount, tax: tax,
       reg: reg, bondExempt: bondExempt, bondRate: bondRate, bond: bond, bondLoss: bondLoss,
       fee: fee, dealer: dealer, inspect: inspect, plate: plate,
       actualTotal: actualTotal, cashNeeded: cashNeeded
@@ -619,6 +637,7 @@
     if (c.t.id === 'general') taxNote = '일반 승용 7%' + (c.P <= 500000 ? ' · 취득가액 50만원 이하 비과세' : '');
     else if (c.t.id === 'light') taxNote = '경차 4% · 산출 ' + won(c.rawTax) + ' − 감면 ' + won(c.discount) + ' (75만원 한도)';
     else if (c.t.id === 'commercial') taxNote = '비영업용 승합·화물 5% (경차 승합·화물은 전액 면제)';
+    else if (c.yr.id === 'y2027') taxNote = '전기 7% · 산출 ' + won(c.rawTax) + ' − 감면 ' + won(c.discount) + ' (2027년 개정안 90만원 한도 · 12.29 본회의·12.31 공포 전, 불발 시 0원)';
     else taxNote = '전기·수소 7% · 산출 ' + won(c.rawTax) + ' − 감면 ' + won(c.discount) + ' (140만원 한도, 전기차는 2026.12.31 취득분까지)';
 
     var bondNote;
@@ -653,7 +672,12 @@
       '<div class="result-extra">' +
         '<p><span>등록 당일 통장 필요액 <small>(공채 매입액 포함)</small></span><b>' + won(c.cashNeeded) + '</b></p>' +
         '<p class="micro-note">공채 매입액 ' + won(c.bond) + '은 즉시 되팔면 대부분 돌아오지만, 할인율(5~15%)만큼은 실제 비용이 됩니다.</p>' +
-      '</div>';
+      '</div>' +
+      (c.t.id === 'eco' ? (
+        c.yr.id === 'y2027'
+          ? '<p class="micro-note" style="margin-top:10px;">※ 2027년 전기차 감면은 2026.12.21 행안위·법사위를 통과한 개정안(2027년 90만원 · 2028~2029년 70만원, 2029.12.31까지 연장) 기준 계산입니다. 12.28 현재 본회의 표결 전이며, 불발 시 2027.1.1 취득분부터 감면이 0원이 되어 취득세가 ' + won(c.rawTax) + '이 됩니다. 수소전기차는 2027.12.31까지 140만원 한도가 유지됩니다.</p>'
+          : '<p class="micro-note" style="margin-top:10px;">※ 취득세 감면 기준일은 계약일이 아니라 <b>취득일(인도일과 잔금지급일 중 빠른 날)</b>입니다. 2027년 전기차 감면은 개정안(90만원 한도)이 12.29 본회의·12.31 공포를 거쳐야 시행됩니다.</p>'
+      ) : '');
     $('#calcResult').innerHTML = html;
   }
 
@@ -760,6 +784,7 @@
 
     if ((el = t.closest('[data-ctype]'))) { calc.type = el.getAttribute('data-ctype'); renderCalc(); return; }
     if ((el = t.closest('[data-cregion]'))) { calc.region = el.getAttribute('data-cregion'); renderCalc(); return; }
+    if ((el = t.closest('[data-cyear]'))) { calc.year = el.getAttribute('data-cyear'); renderCalc(); return; }
     if ((el = t.closest('[data-price]'))) {
       calc.price = Number(el.getAttribute('data-price'));
       var pi = $('#calcPrice'); if (pi) pi.value = calc.price;

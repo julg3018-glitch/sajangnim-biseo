@@ -1,7 +1,7 @@
 {
   "name": "그림자 각성 — E급에서 창세신까지",
   "short_name": "그림자 각성",
-  "description": "오프닝 인트로·10등급 가챠·케미 시너지·26장 스토리·AI 헌터 마을 방치형 RPG",
+  "description": "오프닝 인트로·10등급 가챠·케미 시너지·26장 스토리·일일/주간 퀘스트·AI 헌터 마을 방치형 RPG",
   "start_url": "./?v=app",
   "scope": "./",
   "display": "standalone",

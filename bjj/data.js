@@ -1,6 +1,6 @@
 /* =========================================================
    BJJ 도감 데이터 — 기술 88선 · 흐름 트리(타고타고) · 용어 · IBJJF 퀴즈 · 스타일 테스트
-   기준: IBJJF 룰북 v6.1 (2024.6) / 성인부, 2027년 룰 변경 예고 반영
+   기준: IBJJF 룰북 v6.1 (2024.6) + 2027-01-01 시행 IBJJF 룰 변경 13항목(2026.11.13 발표) / 성인부
    ※ 일반 정보용. 공식 규정은 주최 기관 최신 룰북을 확인하세요.
    ========================================================= */
 window.BJJ_DATA = {
@@ -1780,7 +1780,10 @@ window.BJJ_DATA = {
     { q: '하위(바닥)에서 다리로 상대를 막으며 공격하는 자세를 뜻하는 용어는?', options: ['패스', '가드', '스윕', '탭'], a: 1, exp: '가드는 하위에서 다리로 상대를 막고 공격하는 포지션의 총칭입니다.' },
     { q: '상대가 항복을 표시하는 행동은?', options: ['스프롤', '탭', '드릴', '롤'], a: 1, exp: '탭은 항복 신호입니다. 탭이 오면 즉시 기술을 풀어줘야 합니다.' },
     { q: '터틀 자세에서 상대가 가장 노리기 쉬운 초크는?', options: ['다스·아나콘다 초크', '아메리카나', '힐훅', '토홀드'], a: 0, exp: '터틀에서 목과 팔이 노출되면 다스·아나콘다 초크에 걸리기 쉽습니다.' },
-    { q: 'IBJJF 기 경기에서 리핑(무릎 비틀기)은?', options: ['허용', '블랙벨트만 허용', '금지', '노기에서만 허용'], a: 2, exp: '기 경기에서는 모든 벨트에서 금지입니다. 노기에서도 성인 갈색·검정벨트만 허용됩니다.' }
+    { q: 'IBJJF 기 경기에서 리핑(무릎 비틀기)은?', options: ['허용', '블랙벨트만 허용', '금지', '노기에서만 허용'], a: 2, exp: '기 경기에서는 모든 벨트에서 금지입니다. 노기에서도 성인 갈색·검정벨트만 허용됩니다.' },
+    { q: '2027년 1월 1일부터 IBJJF에서 화이트벨트와 15세 이하 부문이 점핑 가드(플라잉 트라이앵글·플라잉 암바 포함)를 하면?', options: ['경고 후 서서 재개', '상대에게 2점만', '즉시 실격', '정상 기술'], a: 2, exp: 'IBJJF 2027 룰 6.2.3 M: 15세 이하 전 벨트와 모든 화이트벨트의 점핑 가드는 중대 반칙으로 즉시 실격(7.1)입니다.' },
+    { q: '2027년 IBJJF 룰에서 블루·퍼플 벨트에게 새로 허용되는 스트레이트 풋락 동작은?', options: ['공격받지 않는 발 방향으로 돌기', '점핑 가드', '힐훅', '니바'], a: 0, exp: '스트레이트 풋락에서 공격받지 않는 발 방향으로 도는 것이 블루·퍼플(성인~마스터 8)에서 허용됩니다. 단, 풋락 자체가 금지된 선수는 여전히 쓸 수 없습니다.' },
+    { q: '2027년 IBJJF 룰에서 새로 신설되는 연령부는?', options: ['마스터 8 (66세 이상, 경기 4분)', '마스터 9 (70세 이상)', '청소년 15세부', '그랜드 마스터 (60세 이상)'], a: 0, exp: 'IBJJF 2027 룰: 마스터 8(66세 이상, 경기 4분)이 신설되고 마스터 7은 61~65세가 됩니다.' }
   ],
 
   styleQuestions: [
@@ -2396,7 +2399,7 @@ window.BJJ_DATA = {
   },
 
   rankings: {
-    "asOf": "2026-12-23",
+    "asOf": "2026-12-28",
     "disclaimer": "랭킹은 공식 발표 기준 참고용이며 수시로 변동될 수 있습니다.",
     "p4pNote": "FloGrappling P4P는 편집팀이 Gi·No-Gi 대회 결과를 바탕으로 매월 갱신하는 파운드포파운드 랭킹입니다.",
     "ibjjfNote": "IBJJF 공식 포인트 랭킹은 성인 블랙벨트의 최근 3개 시즌 대회 성적을 포인트로 환산한 순위입니다.",
@@ -3373,9 +3376,9 @@ window.BJJ_DATA = {
       { id: 'tap', text: '아프기 전에 미리 탭 치기', tip: '참으면 다쳐요. 탭은 패배가 아니라 안전장치!' }
     ]
   },
-  /* ---------- v2.2 주짓수 대회 일정 캘린더 (2026-12-23 조회 기준) ---------- */
+  /* ---------- v2.2 주짓수 대회 일정 캘린더 (2026-12-28 조회 기준) ---------- */
   events: {
-    updated: '2026-12-23',
+    updated: '2026-12-28',
     platforms: [
       { name: 'FlowComp', desc: '국내 대회 접수·대진', url: 'https://www.flowcomp.co.kr/' },
       { name: '스트릿 주짓수', desc: '전국 오픈 시리즈 일정', url: 'https://www.street-jiujitsu.com/' },
@@ -3422,14 +3425,15 @@ window.BJJ_DATA = {
         city: '서울 창동', venue: '창동문화체육센터', host: 'KBJJF', style: ['gi', 'nogi'],
         deadline: '2027-01-16', fee: '1부문 50,000원(얼리 ~1/2) / 정규 60,000원 · 최대 4부문 110,000~150,000원',
         url: 'https://www.flowcomp.co.kr/championship/140',
-        note: '기·노기 체급/오픈클래스 가운데 최대 4부문까지 출전할 수 있어요.'
+        note: '기·노기 체급/오픈클래스 가운데 최대 4부문까지 출전할 수 있어요. · 8강 이상 부문 우승자 20명(기 10·노기 10)에게 3월 IBJJF 서울 오픈 참가비 지원 · 퍼플벨트 이하 점핑 가드(점핑 기술)는 즉시 실격'
       },
       {
         id: 'cos-8-incheon', name: 'THE 8th COS BJJ KOREA CUP (인천)',
         start: '2027-01-23', end: '2027-01-23', region: 'kr',
         city: '인천 송도', venue: '인천글로벌캠퍼스', host: 'COS', style: ['gi'],
-        deadline: '2027-01-18', fee: '1종목 50,000원(얼리 ~12/27) / 정규 60,000원 · 추가·앱솔 각 30,000원',
-        url: 'https://www.flowcomp.co.kr/championship/127'
+        deadline: '2027-01-18', fee: '1종목 50,000원(얼리 ~12/27) / 정규 60,000원(12/28~1/18) · 추가·앱솔 각 30,000원',
+        url: 'https://www.flowcomp.co.kr/championship/127',
+        note: '신청과 입금이 모두 끝난 시점으로 요금 구간이 정해져요 · 어덜트 블루벨트 이상만 점핑 가드 허용'
       },
       {
         id: 'street-198-gwangju', name: '스트릿 주짓수 198 광주 오픈',
@@ -3492,7 +3496,7 @@ window.BJJ_DATA = {
         city: '경기 수원', venue: '아주대학교 체육관', host: 'IBJJF', style: ['gi', 'nogi'],
         deadline: '2027-03-19', fee: '1종목 $114(~1/1) → $121(~2/26) → $127(~3/19) · 기+노기 콤보 $194~',
         url: 'https://ibjjf.com/events/seoul-international-open-ibjjf-jiu-jitsu-championship-2027',
-        note: '이름은 서울 오픈이지만 경기장은 수원 아주대학교 체육관 · IBJJF 회원·체육관 등록은 3/4까지 권장'
+        note: '이름은 서울 오픈이지만 경기장은 수원 아주대학교 체육관 · IBJJF 회원·체육관 등록은 3/4까지 권장 · 2026-12-17 접수 시작'
       },
       {
         id: 'zelo-daegu-2027', name: '젤로 주짓수 챔피언십 2027 대구 그랜드슬램',
@@ -3517,7 +3521,7 @@ window.BJJ_DATA = {
         city: '포르투갈 오디벨라스(리스본)', venue: 'Pavilhão Multiusos de Odivelas', host: 'IBJJF', style: ['gi'],
         deadline: '2027-01-03', fee: '$186(~1/3) · 관중 무료',
         url: 'https://ibjjf.com/events/european-ibjjf-jiu-jitsu-championship-2027',
-        note: '1/13은 정원 초과 시에만 사용 · 성인 블랙벨트는 IBJJF 랭킹 포인트 40점 이상 필요'
+        note: '1/13은 정원 초과 시에만 사용 · 접수 마감 2027-01-03 23:59(리스본 시간) · 선수 정정 1/4 · 대진표 1/12 공개 · 성인 블랙벨트는 IBJJF 랭킹 포인트 40점 이상 필요'
       },
       {
         id: 'ajp-abu-dhabi-intl-2027', name: 'AJP TOUR 아부다비 인터내셔널 2027',
@@ -3540,7 +3544,7 @@ window.BJJ_DATA = {
         city: '미국 플로리다 키시미', venue: 'Silver Spurs Arena (Osceola Heritage Park)', host: 'IBJJF', style: ['gi'],
         deadline: '2027-03-07', fee: '$179(~2/5) → $189(~3/7) · 주차 $20',
         url: 'https://ibjjf.com/events/pan-ibjjf-jiu-jitsu-championship-2027',
-        note: '3/16은 정원 초과 시에만 사용 · USADA 도핑 검사 시행'
+        note: '3/16은 정원 초과 시에만 사용 · 도장 등록(affiliation) 권장 마감 2027-02-09 · 성인 블랙벨트 랭킹 포인트 40점 이상 · USADA 도핑 검사 시행'
       },
       {
         id: 'adcc-singapore-open-2027', name: 'ADCC SINGAPORE OPEN 2027',
@@ -3565,6 +3569,34 @@ window.BJJ_DATA = {
         deadline: '2027-11-11', fee: null,
         url: 'https://asjjf.org/main/eventInfo/2273',
         note: '접수 시작 2027-05-01 · 아시아 최대 규모 주짓수 챔피언십 중 하나'
+      },
+      {
+        id: 'ibjjf-rio-summer-2027', name: 'IBJJF 리우 서머 인터내셔널 오픈 2027', start: '2027-01-08', end: '2027-01-09', region: 'intl',
+        city: '브라질 리우데자네이루', venue: 'IBJJF 공식 대회 페이지 확인', host: 'IBJJF', style: ['gi', 'nogi'],
+        deadline: null, fee: null,
+        url: 'https://ibjjf.com/events/calendar',
+        note: '2027 시즌 첫 인터내셔널 오픈(노기 1/8) · IBJJF 공식 일정 2026-12-19 기준'
+      },
+      {
+        id: 'ibjjf-la-winter-2027', name: 'IBJJF LA 윈터 인터내셔널 오픈 2027', start: '2027-01-30', end: '2027-01-31', region: 'intl',
+        city: '미국 로스앤젤레스', venue: 'Los Angeles Convention Center, Hall H', host: 'IBJJF', style: ['gi', 'nogi'],
+        deadline: '2027-01-22', fee: '$143(~1/1) → $174(~1/22) · 기+노기 콤보 $245→$295 · 관중 무료',
+        url: 'https://ibjjf.com/events/calendar',
+        note: 'IBJJF 공식 일정 2026-12-19 기준 · 정원 초과 시 조기 마감될 수 있어요'
+      },
+      {
+        id: 'ibjjf-london-open-2027', name: 'IBJJF 런던 인터내셔널 오픈 2027 (Gi & No-Gi)', start: '2027-02-13', end: '2027-02-14', region: 'intl',
+        city: '영국 런던', venue: 'SportsDock, University of East London', host: 'IBJJF', style: ['gi', 'nogi'],
+        deadline: null, fee: null,
+        url: 'https://ibjjf.com/events/calendar',
+        note: '2026-11-20 IBJJF 공식 등록 오픈 · 마감일·참가비는 IBJJF 대회 페이지에서 확인'
+      },
+      {
+        id: 'ibjjf-master-intl-europe-2027', name: 'IBJJF 마스터 인터내셔널 유럽 2027', start: '2027-04-22', end: '2027-04-25', region: 'intl',
+        city: '스페인 바르셀로나', venue: 'IBJJF 공식 대회 페이지 확인', host: 'IBJJF', style: ['gi'],
+        deadline: null, fee: null,
+        url: 'https://ibjjf.com/events/calendar',
+        note: '마스터 연령부 전용 대회(현재 gi만 편성) · IBJJF 공식 일정 2026-12-19 기준'
       }
     ]
   },

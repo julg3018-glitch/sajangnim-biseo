@@ -1390,3 +1390,28 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; a
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+
+/* ---------------- v1.3 출석 목표 진행률 · FAQ ---------------- */
+.goal-card { margin-bottom: 12px; }
+.goal-list { display: grid; gap: 12px; }
+.goal-row { display: grid; gap: 6px; }
+.goal-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 800; }
+.goal-name { color: var(--text); }
+.goal-count { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.goal-row.is-done .goal-count { color: var(--green); }
+.goal-bar { position: relative; height: 10px; border-radius: 999px; background: var(--fill); overflow: hidden; border: 1px solid var(--line); }
+.goal-fill { display: block; height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--green-deep), var(--grass-2)); transition: width .35s ease; }
+.goal-row.is-done .goal-fill { background: linear-gradient(90deg, var(--green), var(--gold)); }
+.goal-edit { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--faint); font-weight: 700; }
+.goal-edit select { border: 1px solid var(--line); background: var(--fill); color: var(--text); border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 700; }
+
+.faq-card { margin-top: 12px; }
+.faq-list { display: grid; gap: 8px; }
+.faq-item { background: var(--fill); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.faq-item summary { cursor: pointer; font-size: 13px; font-weight: 800; list-style: none; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: "+"; color: var(--faint); font-weight: 800; flex: none; }
+.faq-item[open] summary::after { content: "−"; }
+.faq-item p { margin-top: 8px; font-size: 12.5px; color: var(--muted); line-height: 1.65; }
+.faq-item a { color: var(--sky); text-decoration: underline; }

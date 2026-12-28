@@ -10,10 +10,10 @@
   <meta name="theme-color" content="#05070E" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/app-icon.png" />
-  <title>그림자 각성 v13.0 — 방치형 헌터 RPG · AI 일러스트 12종 · 외형진화 · 일일퀘스트</title>
-  <meta name="description" content="에픽 BGM, 주인공 vs 보스 실시간 공방, 7등급 21종 도감 뽑기, 확률표, 길드, 랭킹, 상점 데모, 6장 스토리까지 갖춘 방치형 헌터 RPG!" />
+  <title>그림자 각성 v13.1 — 방치형 헌터 RPG · AI 일러스트 12종 · 외형진화 · 일일·주간 퀘스트</title>
+  <meta name="description" content="에픽 BGM, 주인공 vs 보스 실시간 공방, 7등급 21종 도감 뽑기, 확률표, 길드, 랭킹, 일일·주간 퀘스트, 상점 데모, 6장 스토리까지 갖춘 방치형 헌터 RPG!" />
   <meta property="og:title" content="그림자 각성 — 방치형 헌터 RPG" />
-  <meta property="og:description" content="에픽 BGM, 주인공 vs 보스 실시간 공방, 7등급 21종 도감 뽑기, 확률표, 길드, 랭킹, 6장 스토리까지! 가입 없이 무료로 즐기는 방치형 헌터 RPG." />
+  <meta property="og:description" content="에픽 BGM, 주인공 vs 보스 실시간 공방, 7등급 21종 도감 뽑기, 확률표, 길드, 랭킹, 일일·주간 퀘스트, 6장 스토리까지! 가입 없이 무료로 즐기는 방치형 헌터 RPG." />
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -225,7 +225,7 @@
     ],
     "name": "그림자 각성 — 방치형 헌터 RPG",
     "url": "https://julg3018-glitch.github.io/sajangnim-biseo/hunter/",
-    "description": "에픽 BGM, 주인공 vs 보스 실시간 공방, 7등급 21종 도감 뽑기, 확률표, 길드, 랭킹, 상점 데모, 6장 스토리까지 갖춘 방치형 헌터 RPG!",
+    "description": "에픽 BGM, 주인공 vs 보스 실시간 공방, 7등급 21종 도감 뽑기, 확률표, 길드, 랭킹, 일일·주간 퀘스트, 상점 데모, 6장 스토리까지 갖춘 방치형 헌터 RPG!",
     "applicationCategory": "GameApplication",
     "operatingSystem": "Web",
     "inLanguage": "ko-KR",
@@ -586,7 +586,8 @@
       str:1, vit:1, agi:1, luk:1, weapon:0, wAwaken:0, prestige:0, lastRank:"E급",
       gmInf:false, unlockedStory:1, autoBattle:false, guild:null, customGuild:null, guildClaimed:false,
       pity:{weapon:0,acc:0,comp:0}, summonLv:1, summonExp:0, owned:{}, eq:{weapon:null,acc:null,comp:null},
-      shadows:{wolf:0,knight:0,mage:0,dragon:0}
+      shadows:{wolf:0,knight:0,mage:0,dragon:0},
+      bossKills:0, weekKey:"", w1:false, w2:false, w3:false
     };
     let rankTab = "solo";
     let lastUserChat = "";
@@ -594,6 +595,10 @@
     s.pity=Object.assign({},DEF.pity,s.pity||{}); s.eq=Object.assign({},DEF.eq,s.eq||{});
     s.owned=s.owned||{}; s.shadows=Object.assign({},DEF.shadows,s.shadows||{});
     const save = () => localStorage.setItem(KEY, JSON.stringify(s));
+    // v13.1 — 주간 퀘스트: 매주 월요일 새 주가 시작되면 수령 상태 초기화 (세이브 키 shadow_hunter_v12 그대로 호환)
+    const weekKeyOf = (d) => { const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); const wd=(x.getDay()+6)%7; x.setDate(x.getDate()-wd); return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0"); };
+    function ensureWeek(){ const k=weekKeyOf(new Date()); if(s.weekKey!==k){ s.weekKey=k; s.w1=false; s.w2=false; s.w3=false; save(); return true; } return false; }
+    ensureWeek();
 
     let curBanner="weapon", bossMode=false, bossTimeLeft=0, skCd=[0,0,0], skMax=[4,9,16], buffTimer=0, curStoryIdx=0;
     const getWB=()=>s.eq.weapon?s.eq.weapon.bonus:0, getAB=()=>s.eq.acc?s.eq.acc.bonus:0, getCB=()=>s.eq.comp?s.eq.comp.bonus:0;
@@ -666,7 +671,7 @@
     }
     function onKill(){
       s.kills++; const gMult=1+getAB();
-      if(bossMode){const g=Math.floor(180*Math.pow(1.32,s.stage-1)*gMult),gm=20+s.stage;s.gold+=g;s.gems+=gm;bossMode=false;s.stage++;s.maxStage=Math.max(s.maxStage,s.stage);beep(660,0.18);toast(`👑 보스 격파! +${g.toLocaleString()}G · +${gm}💎`);}
+      if(bossMode){const g=Math.floor(180*Math.pow(1.32,s.stage-1)*gMult),gm=20+s.stage;s.gold+=g;s.gems+=gm;s.bossKills=(s.bossKills||0)+1;bossMode=false;s.stage++;s.maxStage=Math.max(s.maxStage,s.stage);beep(660,0.18);toast(`👑 보스 격파! +${g.toLocaleString()}G · +${gm}💎`);}
       else{s.gold+=Math.floor(24*Math.pow(1.28,s.stage-1)*gMult);s.xp+=Math.floor(26*Math.pow(1.24,s.stage-1));if(s.kills%5===0){s.gems+=10;toast("💎 마석 +10 드롭!");}if(s.kills%3===0){s.stage++;s.maxStage=Math.max(s.maxStage,s.stage);}}
       while(s.xp>=maxXp()){s.xp-=maxXp();s.lv++;s.sp+=3;curHeroHp=heroMaxHp();beep(880,0.2);toast(`⚡ Lv.${s.lv} (+3 SP · 회복!)`);checkRankUp();}
       STORY.forEach((ch,i)=>{if(s.maxStage>=ch.req&&i+1>s.unlockedStory){s.unlockedStory=i+1;setTimeout(()=>openStory(i),250);}});
@@ -819,6 +824,7 @@
     }
 
     function renderPanels(){
+      ensureWeek();
       // Equip
       const slot=(k,lbl,img)=>{const eq=s.eq[k];return `<div class="slot-card ${eq?'b-'+eq.grade:''}" onclick="goTab('gacha','${k}')"><img src="${img}" alt="${lbl}"/><b class="${eq?'g-'+eq.grade:''}">${eq?eq.name:'미장착'}</b><small>${lbl} ${eq?'+'+Math.round(eq.bonus*100)+'%':'뽑으러 가기'}</small></div>`;};
       const syn=getSynergies();
@@ -894,6 +900,12 @@
           <div class="row" style="margin-top:4px;font-size:11px;"><span>⚔️ 일격 15회 (${Math.min(15,s.clicks)}/15)</span><button class="mini-btn" ${s.clicks>=15&&!s.q1?"":"disabled"} onclick="claimQ('q1',50)">${s.q1?'완료':'+50💎'}</button></div>
           <div class="row" style="margin-top:4px;font-size:11px;"><span>🤝 친구 1명 추가 (${(s.friends||[]).length}/1)</span><button class="mini-btn" ${(s.friends||[]).length>=1&&!s.q2?"":"disabled"} onclick="claimQ('q2',80)">${s.q2?'완료':'+80💎'}</button></div>
           <div class="row" style="margin-top:4px;font-size:11px;"><span>🔥 스테이지 3 도달 (${Math.min(3,s.maxStage)}/3)</span><button class="mini-btn" ${s.maxStage>=3&&!s.q3?"":"disabled"} onclick="claimQ('q3',120)">${s.q3?'완료':'+120💎'}</button></div>
+        </div>
+        <div style="background:rgba(56,189,248,0.1);border:1px solid var(--blue);border-radius:10px;padding:7px 9px;margin-bottom:8px;">
+          <div style="font-size:11.5px;font-weight:800;color:var(--blue);">🗓️ 주간 퀘스트 <span style="font-weight:600;color:var(--muted);">(매주 월요일 초기화)</span></div>
+          <div class="row" style="margin-top:4px;font-size:11px;"><span>⚔️ 누적 일격 300회 (${Math.min(300,s.clicks||0)}/300)</span><button class="mini-btn" ${(s.clicks||0)>=300&&!s.w1?"":"disabled"} onclick="claimQ('w1',150)">${s.w1?'완료':'+150💎'}</button></div>
+          <div class="row" style="margin-top:4px;font-size:11px;"><span>👑 보스 5회 격파 (${Math.min(5,s.bossKills||0)}/5)</span><button class="mini-btn" ${(s.bossKills||0)>=5&&!s.w2?"":"disabled"} onclick="claimQ('w2',250)">${s.w2?'완료':'+250💎'}</button></div>
+          <div class="row" style="margin-top:4px;font-size:11px;"><span>🏆 스테이지 15 도달 (${Math.min(15,s.maxStage)}/15)</span><button class="mini-btn" ${s.maxStage>=15&&!s.w3?"":"disabled"} onclick="claimQ('w3',300)">${s.w3?'완료':'+300💎'}</button></div>
         </div>
         <div class="banner-tabs" style="margin-top:6px;">
           <button class="b-tab ${rankTab==='solo'?'active':''}" onclick="rankTab='solo';renderPanels()">🏆 개인 랭킹</button>

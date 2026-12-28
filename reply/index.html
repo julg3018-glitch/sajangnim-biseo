@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>사장님 답글 비서 — 고객 응대·리뷰 답글 원클릭 생성기</title>
-  <meta name="description" content="배민·쿠팡이츠 별점 리뷰, 환불·배송지연, 진상 문의, 견적 안내까지 3가지 톤으로 3초 만에 복사하는 소상공인·셀러 고객 응대 도구." />
+  <meta name="description" content="배민·쿠팡이츠 리뷰, 스마트스토어 상품 문의·리뷰, 당근마켓·네이버 예약 예약 확정·리마인드, 환불·배송지연, 견적 안내까지 8가지 상황 × 3가지 톤 답글 템플릿을 3초 만에 복사하는 소상공인·셀러 고객 응대 도구. 즐겨찾기 저장 지원." />
   <meta property="og:title" content="사장님 답글 비서 — 고객 응대·리뷰 답글 생성기" />
-  <meta property="og:description" content="별점 1점부터 무리한 요구까지 감정 소모 없이 깔끔하게 답변하세요." />
+  <meta property="og:description" content="별점 1점 리뷰부터 스마트스토어 문의·당근마켓·네이버 예약까지 감정 소모 없이 깔끔하게 답변하세요." />
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -151,6 +151,12 @@
     .copy-btn:active { transform: scale(0.98); }
     .copy-btn.copied { background: var(--dark); }
 
+    .fav-row { margin-top: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .fav-btn { border: 0; background: transparent; font-size: 19px; line-height: 1; cursor: pointer; color: var(--faint); padding: 2px 4px; border-radius: 8px; }
+    .fav-btn:hover { background: var(--fill); }
+    .fav-btn.on { color: #F59E0B; }
+    .tpl-head-right { display: flex; align-items: center; gap: 4px; }
+
     .promo-row {
       background: linear-gradient(120deg, #0F172A, #1E3A8A);
       color: #fff;
@@ -204,7 +210,7 @@
     "@type": "WebApplication",
     "name": "사장님 답글 비서 — 고객 응대·리뷰 답글 생성기",
     "url": "https://julg3018-glitch.github.io/sajangnim-biseo/reply/",
-    "description": "배민·쿠팡이츠 별점 리뷰, 환불·배송지연, 진상 문의, 견적 안내까지 3가지 톤으로 3초 만에 복사하는 소상공인·셀러 고객 응대 도구.",
+    "description": "배민·쿠팡이츠 리뷰, 스마트스토어 상품 문의·리뷰, 당근마켓·네이버 예약 예약 확정·리마인드, 환불·배송지연, 견적 안내까지 8가지 상황 × 3가지 톤 답글 템플릿을 3초 만에 복사하는 소상공인·셀러 고객 응대 도구. 즐겨찾기 저장 지원.",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Web",
     "inLanguage": "ko-KR",
@@ -246,9 +252,9 @@
 
   <main class="container">
     <section class="hero">
-      <span class="pill">💬 무료 베타 · 가입 없이 3초 복사</span>
+      <span class="pill">💬 무료 · 8가지 상황 × 3가지 톤 · 가입 없이 3초 복사</span>
       <h1>감정 소모 없는 고객 응대,<br />상황만 누르면 답글 완성</h1>
-      <p>배민·쿠팡이츠 별점 리뷰, 배송 지연, 환불 요청, 무리한 요구까지<br />정중·친근·단호 3가지 톤으로 바로 복사해서 붙여넣으세요.</p>
+      <p>배민·쿠팡이츠 리뷰, 스마트스토어 문의, 당근마켓·네이버 예약, 배송 지연, 환불 요청까지<br />정중·친근·단호 3가지 톤으로 바로 복사해서 붙여넣으세요.</p>
     </section>
 
     <section class="app-card">
@@ -279,6 +285,8 @@
         <button class="chip" data-cat="refund">환불 · 교환 응대</button>
         <button class="chip" data-cat="rude">무리한 요구 · 방어</button>
         <button class="chip" data-cat="quote">견적 · 예약 안내</button>
+        <button class="chip" data-cat="smartstore">스마트스토어 리뷰 · 문의</button>
+        <button class="chip" data-cat="reserve">당근마켓 · 네이버 예약</button>
       </div>
 
       <div class="bar-label">2. 말투(톤) 선택</div>
@@ -286,6 +294,11 @@
         <button class="chip tone active" data-tone="polite">정중 · 공식 (CS 표준)</button>
         <button class="chip tone" data-tone="warm">따뜻 · 친근 (단골용)</button>
         <button class="chip tone" data-tone="firm">단호 · 원칙 (법적 방어)</button>
+      </div>
+
+      <div class="fav-row">
+        <button class="chip" id="favOnlyChip" type="button" aria-pressed="false">⭐ 즐겨찾기한 문구만 보기</button>
+        <span id="favCount" style="font-size:12.5px;color:var(--muted);font-weight:700;"></span>
       </div>
 
       <div class="results" id="results"></div>
@@ -401,8 +414,48 @@
           { t: "유효기간·조건 명시 견적", b: (s,c,i,a) => `${s}에서 ${i} 견적 안내드립니다.\n본 견적은 발송일로부터 7일간 유효하며, 범위 변경 시 추가 비용이 발생할 수 있습니다.\n진행 확정 및 계약금 입금 확인 후 ${a} 착수합니다.` },
           { t: "노쇼·취소 규정 포함 예약 확정", b: (s,c,i,a) => `${c}의 ${i} 예약이 확정되었습니다.\n일정 변경 및 취소는 이용일 24시간 전까지만 가능하며, 이후 변경 시 사전 안내된 위약 규정이 적용됩니다.` }
         ]
+      },
+      smartstore: {
+        polite: [
+          { t: "리뷰 감사 + 문의 안내", b: (s,c,i,a) => `안녕하세요, ${s}입니다.\n${i} 구매 후 소중한 후기를 남겨주셔서 감사합니다.\n포장·배송 과정에서 아쉬운 점이 있으셨다면 ${a} 도와드리겠습니다.\n스토어 문의하기 또는 고객센터로 편하게 연락 주세요. 감사합니다.` },
+          { t: "상품 문의 답변 (옵션·출고)", b: (s,c,i,a) => `${c}, 안녕하세요. ${s}입니다.\n문의하신 ${i} 관련하여 안내드립니다.\n옵션·재고·출고 일정을 확인한 뒤 ${a} 처리해 드리고 있습니다.\n추가로 궁금한 점은 문의하기에 남겨 주시면 순차적으로 답변드리겠습니다.` }
+        ],
+        warm: [
+          { t: "단골 각인 감사형", b: (s,c,i,a) => `${c}, ${s}에서 ${i}를 찾아 주셔서 정말 감사해요 😊\n남겨주신 리뷰 하나하나 읽고 있어요. 다음 주문 때도 기분 좋게 받아보실 수 있게 챙길게요!\n원하시는 게 있으면 편하게 말씀 주세요.` },
+          { t: "배송·포장 친근 안내", b: (s,c,i,a) => `${c}, 주문해 주신 ${i} 잘 받으셨나요?\n배송이 조금 늦어져도 너무 걱정 마시고, ${a} 바로 도와드릴게요! 문의 남겨 주시면 확인 후 답장드릴게요 💌` }
+        ],
+        firm: [
+          { t: "교환·환불 규정 안내", b: (s,c,i,a) => `안녕하세요, ${s}입니다.\n${i} 관련 요청은 전자상거래법 및 스토어에 사전 고지한 교환·환불 규정에 따라 처리됩니다.\n상품 수령 후 7일 이내, 사용 흔적이 없는 경우에 한해 ${a} 가능하며 단순 변심 시 왕복 배송비가 발생합니다.` },
+          { t: "리뷰 사실관계 확인", b: (s,c,i,a) => `${c}께 안내드립니다.\n남겨주신 ${i} 후기 내용은 주문·배송 기록과 대조하여 확인하고 있습니다.\n당사는 모든 주문 내역을 보관하고 있으며, 확인된 하자에 대해서는 규정에 따라 ${a} 처리합니다.\n사실과 다른 내용은 수정을 정중히 요청드립니다.` }
+        ]
+      },
+      reserve: {
+        polite: [
+          { t: "예약 확정 안내", b: (s,c,i,a) => `${c}, 안녕하세요. ${s}입니다.\n요청하신 ${i} 예약이 정상 접수·확정되었습니다.\n방문 전 변경·취소가 필요하시면 미리 연락 주시고, ${a} 준비해 두겠습니다. 감사합니다.` },
+          { t: "예약 문의 답변 (가능 시간)", b: (s,c,i,a) => `${c}, 문의 주셔서 감사합니다.\n${i} 관련하여 예약 가능한 시간대를 확인해 안내드립니다.\n원하시는 날짜·시간대를 회신해 주시면 ${a} 맞춰 두겠습니다.` }
+        ],
+        warm: [
+          { t: "당근 이웃 친근 확정", b: (s,c,i,a) => `안녕하세요 ${c}! ${s} 입니다 😊\n${i} 예약해 주셔서 감사해요. 오실 때 ${a} 준비해 둘게요!\n찾아오시는 길도 헷갈리지 않게 보내드릴게요. 편하게 오세요!` },
+          { t: "방문 전 리마인드", b: (s,c,i,a) => `${c}, 예약 잊지 않으셨죠? 🙂\n${i} 잘 준비해 두고 있을게요. 시간 변경이 필요하시면 편하게 말씀 주세요!` }
+        ],
+        firm: [
+          { t: "노쇼·당일 취소 규정", b: (s,c,i,a) => `${c}, ${s}입니다.\n${i} 예약은 예약 시간 24시간 전까지 변경·취소가 가능하며, 이후 당일 취소·노쇼가 반복될 경우 사전 안내한 규정에 따라 예약이 제한될 수 있음을 안내드립니다.` },
+          { t: "도착 시간·홀드 기준", b: (s,c,i,a) => `안녕하세요, ${s}입니다.\n${i} 예약은 예약 시각부터 10분까지 자리를 홀드하며, 이후 도착하실 경우 대기 상황에 따라 ${a} 안내드릴 수 있으니 참고 부탁드립니다.` }
+        ]
       }
     };
+
+    const CAT_LABEL = {
+      review_bad: "별점 1~2점 리뷰", review_good: "별점 5점 감사", delay: "배송 지연 · 품절", refund: "환불 · 교환",
+      rude: "무리한 요구 · 방어", quote: "견적 · 예약 안내", smartstore: "스마트스토어 리뷰 · 문의", reserve: "당근마켓 · 네이버 예약"
+    };
+    const TONE_LABEL = { polite: "정중", warm: "친근", firm: "단호" };
+    const FAV_KEY = "sb_reply_favs_v1";
+    let favs = [];
+    try { const v = JSON.parse(localStorage.getItem(FAV_KEY)); if (Array.isArray(v)) favs = v.filter(x => typeof x === "string"); } catch (e) {}
+    const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); } catch (e) {} };
+    const favKey = (cat, tone, idx) => cat + "|" + tone + "|" + idx;
+    let favOnly = false;
 
     let activeCat = "review_bad";
     let activeTone = "polite";
@@ -416,26 +469,67 @@
       ];
     }
 
+    function updateFavCount() {
+      const c = document.getElementById("favCount");
+      const chip = document.getElementById("favOnlyChip");
+      if (c) c.textContent = favs.length ? "저장한 문구 " + favs.length + "개" : "카드의 ☆를 눌러 자주 쓰는 답글을 저장해 보세요";
+      if (chip) { chip.classList.toggle("active", favOnly); chip.setAttribute("aria-pressed", favOnly ? "true" : "false"); }
+    }
+
     function render() {
       const [s, c, i, a] = vals();
-      const items = DB[activeCat][activeTone];
       const box = document.getElementById("results");
       box.innerHTML = "";
-      items.forEach(item => {
+      let list = [];
+      if (favOnly) {
+        Object.keys(DB).forEach(cat => Object.keys(DB[cat]).forEach(tone => (DB[cat][tone] || []).forEach((item, idx) => {
+          if (favs.includes(favKey(cat, tone, idx))) list.push({ cat, tone, idx, item });
+        })));
+      } else {
+        list = (DB[activeCat][activeTone] || []).map((item, idx) => ({ cat: activeCat, tone: activeTone, idx, item }));
+      }
+      if (!list.length) {
+        const empty = document.createElement("div");
+        empty.className = "tpl-card";
+        empty.innerHTML = `<div class="tpl-body">${favOnly ? "아직 즐겨찾기한 문구가 없어요. 상황·톤을 고른 뒤 카드의 ☆를 눌러 자주 쓰는 답글을 저장해 보세요." : "표시할 문구가 없습니다."}</div>`;
+        box.appendChild(empty);
+        updateFavCount();
+        return;
+      }
+      list.forEach(({ cat, tone, idx, item }) => {
         const text = item.b(s, c, i, a);
+        const k = favKey(cat, tone, idx);
+        const on = favs.includes(k);
+        const badge = favOnly ? (CAT_LABEL[cat] || cat) + " · " + TONE_LABEL[tone] : TONE_LABEL[tone];
         const card = document.createElement("div");
         card.className = "tpl-card";
         card.innerHTML = `
           <div>
             <div class="tpl-head">
               <h3 class="tpl-title">${item.t}</h3>
-              <span class="tpl-badge">${activeTone === "polite" ? "정중" : activeTone === "warm" ? "친근" : "단호"}</span>
+              <span class="tpl-head-right">
+                <span class="tpl-badge">${badge}</span>
+                <button class="fav-btn${on ? " on" : ""}" type="button" aria-label="${on ? "즐겨찾기 해제" : "즐겨찾기 저장"}" aria-pressed="${on ? "true" : "false"}" title="${on ? "즐겨찾기 해제" : "즐겨찾기 저장"}">${on ? "★" : "☆"}</button>
+              </span>
             </div>
             <div class="tpl-body" style="margin-top:12px;"></div>
           </div>
           <button class="copy-btn" type="button">문구 복사하기</button>
         `;
         card.querySelector(".tpl-body").textContent = text;
+        const favBtn = card.querySelector(".fav-btn");
+        favBtn.addEventListener("click", () => {
+          if (favs.includes(k)) favs = favs.filter(x => x !== k);
+          else favs.push(k);
+          saveFavs();
+          if (favOnly && !favs.includes(k)) render();
+          else {
+            favBtn.classList.toggle("on", favs.includes(k));
+            favBtn.textContent = favs.includes(k) ? "★" : "☆";
+            favBtn.setAttribute("aria-pressed", favs.includes(k) ? "true" : "false");
+            updateFavCount();
+          }
+        });
         const btn = card.querySelector(".copy-btn");
         btn.addEventListener("click", async () => {
           try { await navigator.clipboard.writeText(text); } catch {
@@ -449,11 +543,13 @@
         });
         box.appendChild(card);
       });
+      updateFavCount();
     }
 
     document.querySelectorAll("#catChips .chip").forEach(ch => {
       ch.addEventListener("click", () => {
         activeCat = ch.dataset.cat;
+        favOnly = false;
         document.querySelectorAll("#catChips .chip").forEach(x => x.classList.toggle("active", x === ch));
         render();
       });
@@ -464,6 +560,10 @@
         document.querySelectorAll("#toneChips .chip").forEach(x => x.classList.toggle("active", x === ch));
         render();
       });
+    });
+    document.getElementById("favOnlyChip").addEventListener("click", () => {
+      favOnly = !favOnly;
+      render();
     });
     ["shopName","custName","itemName","actionText"].forEach(id => {
       document.getElementById(id).addEventListener("input", render);

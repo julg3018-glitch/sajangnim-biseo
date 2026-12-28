@@ -91,6 +91,7 @@
       records: [],
       mastery: {},
       belt: { color: 'white', stripes: 0, promotedAt: '', startedAt: '' },
+      goals: { week: 3, month: 12 },
       updatedAt: null
     };
   }
@@ -115,6 +116,11 @@
       out.belt.promotedAt = isValidDateStr(b.promotedAt) ? b.promotedAt : '';
       out.belt.startedAt = isValidDateStr(b.startedAt) ? b.startedAt : '';
     }
+    const g = src.goals && typeof src.goals === 'object' ? src.goals : {};
+    out.goals = {
+      week: Math.min(7, Math.max(1, parseInt(g.week, 10) || 3)),
+      month: Math.min(31, Math.max(1, parseInt(g.month, 10) || 12))
+    };
     out.updatedAt = src.updatedAt || null;
     return out;
   }
@@ -440,6 +446,10 @@
     $('#statMonthDays').textContent = String(monthDays);
     $('#statMonthSub').textContent = monthRecs.length + '회 · ' + fmtDuration(monthMin);
 
+    const weekMonday = toDateStr(mondayOf(now));
+    const weekDays = new Set(recs.filter((r) => r.date >= weekMonday && r.date <= today).map((r) => r.date)).size;
+    renderGoals(weekDays, monthDays);
+
     const st = computeStreaks(counts);
     $('#statStreakDays').textContent = String(st.daily);
     $('#statStreakSub').textContent = '연속 ' + st.weekly + '주 · 최장 ' + st.longest + '일';
@@ -460,6 +470,54 @@
     renderHeatmap();
     renderTimeline();
     updateUndoUI();
+  }
+
+  function renderGoals(weekDays, monthDays) {
+    const goals = (state.goals && state.goals.week >= 1) ? state.goals : { week: 3, month: 12 };
+    const cfg = [
+      { key: 'week', days: weekDays, goal: goals.week, row: '#goalWeekRow', text: '#goalWeekText', bar: '#goalWeekBar', fill: '#goalWeekFill', unit: '일', label: '이번 주' },
+      { key: 'month', days: monthDays, goal: goals.month, row: '#goalMonthRow', text: '#goalMonthText', bar: '#goalMonthBar', fill: '#goalMonthFill', unit: '일', label: '이번 달' }
+    ];
+    cfg.forEach((c) => {
+      const row = $(c.row), txt = $(c.text), bar = $(c.bar), fill = $(c.fill);
+      if (!row || !txt || !bar || !fill) return;
+      const pct = Math.min(100, Math.round(c.days / c.goal * 100));
+      const done = c.days >= c.goal;
+      row.classList.toggle('is-done', done);
+      txt.textContent = c.days + ' / ' + c.goal + c.unit + ' (' + pct + '%)' + (done ? ' 🎉 목표 달성!' : '');
+      fill.style.width = pct + '%';
+      bar.setAttribute('aria-valuemax', String(c.goal));
+      bar.setAttribute('aria-valuenow', String(Math.min(c.days, c.goal)));
+      const sel = $(c.key === 'week' ? '#goalWeekSel' : '#goalMonthSel');
+      if (sel && Number(sel.value) !== c.goal) sel.value = String(c.goal);
+    });
+    const pill = $('#goalPill');
+    if (pill) pill.textContent = '주 ' + goals.week + '일 · 월 ' + goals.month + '일';
+  }
+
+  function initGoalSelects() {
+    const wSel = $('#goalWeekSel');
+    const mSel = $('#goalMonthSel');
+    if (wSel && !wSel.options.length) {
+      for (let i = 1; i <= 7; i++) {
+        const o = document.createElement('option');
+        o.value = String(i); o.textContent = '주 ' + i + '일';
+        wSel.appendChild(o);
+      }
+    }
+    if (mSel && !mSel.options.length) {
+      [4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30].forEach((n) => {
+        const o = document.createElement('option');
+        o.value = String(n); o.textContent = '월 ' + n + '일';
+        mSel.appendChild(o);
+      });
+      const cur = (state.goals && state.goals.month) || 12;
+      if (!Array.from(mSel.options).some((o) => Number(o.value) === cur)) {
+        const o = document.createElement('option');
+        o.value = String(cur); o.textContent = '월 ' + cur + '일';
+        mSel.appendChild(o);
+      }
+    }
   }
 
   function renderHeatmap() {
@@ -1563,6 +1621,21 @@
       updateUndoUI();
     });
 
+    // Goals (v1.3)
+    const onGoalChange = (kind, sel) => {
+      const v = Math.min(kind === 'week' ? 7 : 31, Math.max(1, parseInt(sel.value, 10) || (kind === 'week' ? 3 : 12)));
+      if (!state.goals) state.goals = { week: 3, month: 12 };
+      if (state.goals[kind] === v) return;
+      pushUndo(kind === 'week' ? '주간 목표 변경' : '월간 목표 변경');
+      state.goals[kind] = v;
+      saveState();
+      renderToday();
+      updateUndoUI();
+      showToast((kind === 'week' ? '주간' : '월간') + ' 출석 목표를 ' + v + '일로 설정했어요', { timeout: UNDO_TOAST_MS, actions: [undoAction()] });
+    };
+    if ($('#goalWeekSel')) $('#goalWeekSel').addEventListener('change', (e) => onGoalChange('week', e.target));
+    if ($('#goalMonthSel')) $('#goalMonthSel').addEventListener('change', (e) => onGoalChange('month', e.target));
+
     // Data tools
     $('#backupBtn').addEventListener('click', backupData);
     $('#restoreBtn').addEventListener('click', () => { const inp = $('#restoreInput'); inp.value = ''; inp.click(); });
@@ -1582,6 +1655,7 @@
 
   /* ---------------- Init ---------------- */
   function init() {
+    initGoalSelects();
     bindEvents();
     resetForm();
     syncBeltInputs();

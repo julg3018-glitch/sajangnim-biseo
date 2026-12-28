@@ -1393,8 +1393,8 @@
       const kicker = isIb ? 'IBJJF OFFICIAL · POINTS' : 'FLOGRAPPLING · POUND FOR POUND · ' + mode.en.toUpperCase();
       const title = mode.label + ' ' + gLabel + (isIb ? ' 공식 포인트 랭킹' : ' P4P 랭킹');
       const src = isIb
-        ? 'IBJJF 공식 포인트 · 2025-2026 시즌 · ' + esc(RANK.ibjjfUpdated || '2026-12-21') + ' 갱신 · 최근 3시즌 합산 · 2026-12-23 조회'
-        : 'FloGrappling 공식 ' + mode.en + ' P4P · ' + esc(b.updated || RANK.p4pUpdated || '') + ' 갱신 · 2026-12-23 조회';
+        ? 'IBJJF 공식 포인트 · 2025-2026 시즌 · ' + esc(RANK.ibjjfUpdated || '2026-12-21') + ' 갱신 · 최근 3시즌 합산 · 2026-12-28 조회'
+        : 'FloGrappling 공식 ' + mode.en + ' P4P · ' + esc(b.updated || RANK.p4pUpdated || '') + ' 갱신 · 2026-12-28 조회';
       const body = isIb ? buildIbBoard(b, mode) : buildPodium(list, mode, false) + buildRankRows(list, mode);
       html +=
         '<section class="rank-board" aria-label="' + esc(mode.label) + ' ' + gLabel + ' ' + (isIb ? 'IBJJF 공식 포인트' : 'P4P') + ' 랭킹">' +
@@ -1687,9 +1687,9 @@
   }
 
   /* ---------------- Competition calendar (v2.3) ---------------- */
-  const EV = DATA.events || { updated: '2026-12-23', platforms: [], list: [] };
+  const EV = DATA.events || { updated: '2026-12-28', platforms: [], list: [] };
   const EVENTS = (EV.list || []).slice().sort((a, b) => (a.start + a.id).localeCompare(b.start + b.id));
-  const EV_UPDATED = EV.updated || '2026-12-23';
+  const EV_UPDATED = EV.updated || '2026-12-28';
   const EV_FILTERS = [
     { v: 'all', label: '전체' },
     { v: 'kr', label: '국내' },
@@ -3005,7 +3005,7 @@
         '<p class="coach-ci" style="margin:5px 0 0">손가락·발가락 꺾기, 목·등 꺾기(크랭크), 손목 꺾기(리스트락 · 화이트 금지), 슬램은 즉시 실격이에요.</p>' +
       '</div>' +
       '<div class="coach-box coach-box-gold"><b>✅ ' + esc(belt) + '벨트 기준</b>' + beltLine + '</div>' +
-      '<div class="coach-box coach-box-sky"><b>⚠️ 2027-01-01 룰 변경 예고</b>성인 화이트벨트·청소년(16~17세)의 <b>스트레이트 앤클락이 금지</b>돼요. (현재 v6.1은 성인 화이트 허용)</div>' +
+      '<div class="coach-box coach-box-sky"><b>⚠️ 2027-01-01 시행 룰 변경</b>성인 화이트벨트·청소년(16~17세)의 <b>스트레이트 앤클락이 금지</b>되고, 15세 이하 전 벨트·모든 화이트벨트의 <b>점핑 가드(플라잉 트라이앵글·암바 포함)는 즉시 실격</b>이에요. (현재 v6.1은 성인 화이트 허용)</div>' +
       (foulPicks.length ? '<div class="coach-box"><b>🚨 반칙 · 부상 주의</b><ul class="coach-eg">' + foulPicks.map(f => '<li><b>' + esc(f.title) + '</b> — ' + esc(f.why) + '</li>').join('') + '</ul></div>' : '') +
       (beg.foulNote ? '<p class="coach-a-note">' + esc(beg.foulNote) + '</p>' : '') +
       coachFollowHTML(['스트레이트 앤클락 2027년 룰 변경', '화이트벨트 경기 시간은?', '페널티 몇 번이면 실격?'], q) +
@@ -3045,7 +3045,7 @@
     else if (wantPenalty) title = '페널티 누적 규칙 (IBJJF v6.1)';
     else if (wantTime) title = '벨트별 경기 시간 (성인)';
     else if (wantAdv) title = '어드밴티지 (ADV)';
-    else if (wantChange) title = '2027-01-01 룰 변경 예고';
+    else if (wantChange) title = '2027-01-01 시행 룰 변경';
 
     const blocks = [];
     if (found.length) {
@@ -3057,7 +3057,7 @@
     if (wantPenalty) blocks.push('<div class="coach-box"><b>⚠️ 페널티 누적 (v6.1)</b>1차 기록만 → 2차 상대에게 어드밴티지 1개 → 3차 상대에게 2점 → 4차 실격(DQ). 고의 슬램·금지 기술은 즉시 실격(severe foul)이에요.</div>');
     if (wantTime) blocks.push('<div class="coach-box"><b>⏱️ 성인 경기 시간</b><table class="coach-tbl"><tr><td>화이트</td><td>5분</td></tr><tr><td>블루</td><td>6분</td></tr><tr><td>퍼플</td><td>7분</td></tr><tr><td>브라운</td><td>8분</td></tr><tr><td>블랙</td><td>10분</td></tr></table></div>');
     if (wantAdv) blocks.push('<div class="coach-box"><b>➕ 어드밴티지 (ADV)</b>점수 포지션에 거의 도달했거나 서브미션으로 위협했을 때 주는 보조 점수. 동점이면 어드밴티지가 많은 선수가 이기고, 그것도 같으면 심판 판정이에요.</div>');
-    if (wantChange) blocks.push('<div class="coach-box coach-box-gold"><b>⚠️ 2027-01-01 룰 변경 예고</b>성인 화이트벨트·청소년(16~17세)의 <b>스트레이트 앤클락이 금지</b>돼요. 블루·퍼플은 스트레이트 풋락에서 공격받지 않는 발 방향으로 도는 것이 허용됩니다. (현재 v6.1은 성인 화이트 허용)</div>');
+    if (wantChange) blocks.push('<div class="coach-box coach-box-gold"><b>⚠️ 2027-01-01 시행 룰 변경</b>성인 화이트벨트·청소년(16~17세)의 <b>스트레이트 앤클락이 금지</b>되고, 15세 이하 전 벨트·모든 화이트벨트의 <b>점핑 가드는 즉시 실격</b>이에요. 블루·퍼플은 스트레이트 풋락에서 공격받지 않는 발 방향으로 도는 것이 허용되고, 마스터 8(66세 이상·4분)이 신설됩니다. (현재 v6.1은 성인 화이트 허용)</div>');
     if (wantGeneric) {
       if (!found.length) {
         blocks.push('<div class="coach-box"><b>📊 IBJJF 점수표 (성인 · v6.1)</b><table class="coach-tbl">' +
@@ -3134,7 +3134,7 @@
     const updated = isIb ? (RANK.ibjjfUpdated || '2026-12-21') : (RANK.p4pUpdated || '2026-12-15');
     const title = '2026 ' + modeLabel + genderLabel + ' ' + (isIb ? 'IBJJF 공식 포인트' : 'FloGrappling P4P') + ' 랭킹';
     return '<div class="coach-answer">' +
-      '<p class="coach-a-kicker">🏆 선수 랭킹 · 2026-12-23 조회</p>' +
+      '<p class="coach-a-kicker">🏆 선수 랭킹 · 2026-12-28 조회</p>' +
       '<h3 class="coach-a-title">' + esc(title) + '</h3>' +
       (rows || '<p class="coach-a-p">해당 랭킹 보드를 찾지 못했어요.</p>') +
       '<p class="coach-a-note">※ ' + esc(updated) + ' 갱신 기준 · 공식 발표 참고용(수시 변동). 자세한 순위·체급·타이틀은 랭킹 탭에서 확인하세요.</p>' +
@@ -3192,7 +3192,7 @@
       '</li>';
     }).join('');
     return '<div class="coach-answer">' +
-      '<p class="coach-a-kicker">📅 대회 일정 · ' + esc(EV.updated || '2026-12-23') + ' 기준</p>' +
+      '<p class="coach-a-kicker">📅 대회 일정 · ' + esc(EV.updated || '2026-12-28') + ' 기준</p>' +
       '<h3 class="coach-a-title">' + esc(scope) + ' — 다가오는 순</h3>' +
       (items ? '<ol class="coach-ev-list">' + items + '</ol>' : '<p class="coach-a-p">조건에 맞는 대회를 찾지 못했어요.</p>') +
       '<p class="coach-a-note">※ ' + total + '개 중 ' + list.length + '개 표시 · 일정·참가비·마감은 바뀔 수 있으니 신청 전 공식 페이지에서 최종 확인하세요.</p>' +
@@ -3378,7 +3378,7 @@
   function coachContextText() {
     if (coachCtxCache) return coachCtxCache;
     const lines = [];
-    lines.push('[기준일 2026-12-23 · IBJJF 룰북 v6.1 (2024.6) · 성인 기준]');
+    lines.push('[기준일 2026-12-28 · IBJJF 룰북 v6.1 (2024.6) + 2027-01-01 시행 룰 변경 13항목 · 성인 기준]');
     lines.push('■ 기술 도감 88종 (id | 한글명 | 영문명 | 분류 | 난이도 | 복장 | 요약)');
     TECHS.forEach(t => lines.push(t.id + ' | ' + t.ko + ' | ' + t.en + ' | ' + t.cat + ' | ' + t.level + ' | ' + MODE_LABEL[t.mode] + ' | ' + t.summary));
     lines.push('■ 흐름 트리 34노드 (id (한글명): 목표 / 다음 분기)');
@@ -3395,17 +3395,17 @@
     lines.push('■ 어드밴티지: 동점이면 어드밴티지 많은 쪽 승리, 같으면 심판 판정. ■ 페널티: 1차 기록만, 2차 상대 ADV 1, 3차 상대 2점, 4차 실격.');
     lines.push('■ 반칙·부상 주의: ' + (beg.fouls || []).map(f => f.title + ' — ' + f.why).join(' / '));
     lines.push('■ 금지 기술: ' + ((beg.foulNote) || ''));
-    lines.push('■ 2027-01-01 룰 변경 예고: 성인 화이트벨트·청소년(16~17세) 스트레이트 앤클락 금지. (현재 v6.1은 성인 화이트 허용)');
+    lines.push('■ 2027-01-01 시행 룰 변경(IBJJF 2026-11-13 발표, 13항목): 성인 화이트벨트·청소년(16~17세) 스트레이트 앤클락 금지 · 15세 이하 전 벨트·모든 화이트벨트 점핑 가드 즉시 실격 · 블루·퍼플 풋락 반대발 회전 허용 · 더블 가드 풀 20초/옷깃+다리 감기 20초 소극적 경기 페널티 · 마스터 8(66세 이상·4분) 신설 · 노기 화이트벨트 상의 색상 규정 등. (현재 v6.1은 성인 화이트 허용)');
     lines.push('■ 경기 시간(성인): 화이트 5분 · 블루 6분 · 퍼플 7분 · 브라운 8분 · 블랙 10분');
     lines.push('■ 용어 사전: ' + coachGlossaryList().map(g => g.term + ': ' + g.def).join(' / '));
-    lines.push('■ 랭킹 (P4P ' + (RANK.p4pUpdated || '2026-12-15') + ' 갱신 · IBJJF 공식 포인트 ' + (RANK.ibjjfUpdated || '2026-12-21') + ' 갱신 · 2026-12-23 조회)');
+    lines.push('■ 랭킹 (P4P ' + (RANK.p4pUpdated || '2026-12-15') + ' 갱신 · IBJJF 공식 포인트 ' + (RANK.ibjjfUpdated || '2026-12-21') + ' 갱신 · 2026-12-28 조회)');
     ['gi-m', 'gi-w', 'nogi-m', 'nogi-w'].forEach(k => {
       const b = (RANK.boards || {})[k];
       if (b) lines.push('  ' + (b.label || k) + ' P4P Top3: ' + (b.fighters || []).slice(0, 3).map(f => f.rank + '위 ' + (f.ko || f.name) + '(' + f.name + ', ' + (f.team || '') + ')').join(', '));
       const ib = (RANK.ibjjf || {})[k];
       if (ib) lines.push('  ' + (ib.label || k) + ' IBJJF 포인트 Top3: ' + (ib.rows || []).slice(0, 3).map(r => r.rank + '위 ' + r.name + '(' + (r.team || '') + ', ' + r.pts + '점)').join(', '));
     });
-    lines.push('■ 다가오는 대회 (기준 2026-12-23 · 전체 ' + EV.list.length + '개): ' + EVENTS.filter(e => evDays(evToday(), e.end || e.start) >= 0).slice(0, 12).map(e => e.start + (e.end && e.end !== e.start ? '~' + e.end : '') + ' ' + e.name + ' (' + e.region + ', ' + evShortCity(e.city || '') + ', ' + evStyleText(e) + ', 마감 ' + (e.deadline || '공식 확인') + ')').join(' / '));
+    lines.push('■ 다가오는 대회 (기준 2026-12-28 · 전체 ' + EV.list.length + '개): ' + EVENTS.filter(e => evDays(evToday(), e.end || e.start) >= 0).slice(0, 12).map(e => e.start + (e.end && e.end !== e.start ? '~' + e.end : '') + ' ' + e.name + ' (' + e.region + ', ' + evShortCity(e.city || '') + ', ' + evStyleText(e) + ', 마감 ' + (e.deadline || '공식 확인') + ')').join(' / '));
     coachCtxCache = lines.join('\n');
     return coachCtxCache;
   }

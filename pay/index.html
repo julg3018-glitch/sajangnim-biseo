@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2026 월급 실수령액·주휴수당·퇴직금·3.3% 계산기</title>
-  <meta name="description" content="2026년 최신 최저임금(10,320원)과 4대보험 요율(국민연금 4.75%, 건강보험 3.595%, 장기요양 13.14%, 고용보험 0.9%)을 반영한 실수령액·주휴수당·퇴직금·3.3% 무료 계산기." />
-  <meta property="og:title" content="2026 월급 실수령액·알바 주휴수당·퇴직금 계산기" />
-  <meta property="og:description" content="2026년 공식 4대보험 요율 & 최저시급 10,320원 완벽 반영! 1초 만에 내 실수령액 확인하기." />
+  <title>2026·2027 월급 실수령액·주휴수당·퇴직금·3.3% 계산기</title>
+  <meta name="description" content="2026·2027년 최저임금(2026년 10,320원 → 2027년 10,700원)과 연도별 4대보험 요율(2027년 국민연금 5.0%, 건강보험 3.595%, 장기요양 13.90%, 고용보험 0.9%)을 반영한 실수령액·주휴수당·퇴직금·3.3% 무료 계산기. 2026년/2027년 토글로 2027년 급여명세서를 미리 계산해 보세요." />
+  <meta property="og:title" content="2026·2027 월급 실수령액·알바 주휴수당·퇴직금 계산기" />
+  <meta property="og:description" content="2026년·2027년 공식 최저시급(10,320원→10,700원)과 연도별 4대보험 요율 반영! 1초 만에 내 실수령액 확인하기." />
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -129,6 +129,29 @@
     .rate-box span { display: block; font-size: 12px; color: var(--muted); }
     .rate-box strong { display: block; font-size: 18px; margin-top: 3px; color: var(--primary); }
 
+    .year-bar {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+      padding: 9px 12px; margin: 0 0 14px;
+    }
+    .year-tabs { display: flex; gap: 4px; background: var(--fill); border-radius: 11px; padding: 4px; }
+    .year-tab {
+      border: 0; background: transparent; color: var(--muted); font-family: inherit;
+      font-size: 13.5px; font-weight: 800; padding: 8px 16px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+    }
+    .year-tab.active { background: var(--text); color: #fff; }
+    .year-desc { flex: 1; min-width: 220px; margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+    .draft-toggle {
+      display: flex; align-items: flex-start; gap: 8px; margin: 0 0 12px;
+      font-size: 12.5px; font-weight: 600; color: var(--amber); background: var(--amber-soft);
+      border-radius: 12px; padding: 10px 12px; cursor: pointer; line-height: 1.45;
+    }
+    .draft-toggle input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--amber); flex: none; }
+    .rate-status { display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+    .st-ok { background: var(--green-soft); color: var(--green); }
+    .st-pend { background: var(--amber-soft); color: var(--amber); }
+    .source-line { margin-top: 8px; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+
     .cross-links {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 22px;
     }
@@ -161,9 +184,9 @@
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "2026 월급 실수령액·주휴수당·퇴직금·3.3% 계산기",
+    "name": "2026·2027 월급 실수령액·주휴수당·퇴직금·3.3% 계산기",
     "url": "https://julg3018-glitch.github.io/sajangnim-biseo/pay/",
-    "description": "2026년 최신 최저임금(10,320원)과 4대보험 요율(국민연금 4.75%, 건강보험 3.595%, 장기요양 13.14%, 고용보험 0.9%)을 반영한 실수령액·주휴수당·퇴직금·3.3% 무료 계산기.",
+    "description": "2026·2027년 최저임금(2026년 10,320원 → 2027년 10,700원)과 연도별 4대보험 요율(2027년 국민연금 5.0%, 건강보험 3.595%, 장기요양 13.90%, 고용보험 0.9%)을 반영한 실수령액·주휴수당·퇴직금·3.3% 무료 계산기. 2026년/2027년 토글로 2027년 급여명세서를 미리 계산해 보세요.",
     "applicationCategory": "FinanceApplication",
     "operatingSystem": "Web",
     "inLanguage": "ko-KR",
@@ -193,7 +216,7 @@
     <div class="container nav">
       <a href="#" class="logo">
         <span class="logo-badge">₩</span>
-        <span>2026 급여·수당 계산기</span>
+        <span>2026·2027 급여·수당 계산기</span>
       </a>
       <div class="nav-right">
         <a class="nav-link" href="../">사장님 비서</a>
@@ -205,10 +228,18 @@
 
   <main class="container">
     <section class="hero">
-      <span class="pill">✅ 2026 공식 최저시급 10,320원 · 4대보험 최신 요율 반영</span>
+      <span class="pill">✅ 2026 최저시급 10,320원 · 2027 최저시급 10,700원 확정 반영</span>
       <h1>내 진짜 실수령액,<br />1초 만에 계산하세요</h1>
       <p>연봉·월급 실수령액부터 알바 주휴수당, 퇴직금, 프리랜서 3.3% 역산까지 가입 없이 바로 확인!</p>
     </section>
+
+    <div class="year-bar" role="group" aria-label="적용 연도 선택">
+      <div class="year-tabs">
+        <button type="button" class="year-tab active" data-year="2026" aria-pressed="true">2026년</button>
+        <button type="button" class="year-tab" data-year="2027" aria-pressed="false">2027년</button>
+      </div>
+      <p class="year-desc" id="yearDesc"></p>
+    </div>
 
     <div class="tabs">
       <button class="tab active" data-tab="sal">연봉·월급 실수령</button>
@@ -220,7 +251,7 @@
     <!-- 1. Salary -->
     <section class="card panel active" id="panel-sal">
       <div class="quick-row">
-        <button class="qbtn" data-sal="25882560">최저월급(215.6만)</button>
+        <button class="qbtn" id="qbtnMinSal" data-sal="25882560">최저월급(215.7만)</button>
         <button class="qbtn" data-sal="30000000">연봉 3,000만</button>
         <button class="qbtn" data-sal="36000000">연봉 3,600만</button>
         <button class="qbtn" data-sal="40000000">연봉 4,000만</button>
@@ -237,6 +268,10 @@
           <input id="salTaxFree" type="number" inputmode="numeric" value="200000" />
         </div>
       </div>
+      <label class="draft-toggle" id="empDraftWrap" hidden>
+        <input type="checkbox" id="empDraft" />
+        <span>고용보험 실업급여 <b>2.0%(근로자 1.0%)</b> 개정안 반영 — 시행령 공포 전이라 현재 효력 있는 요율은 <b>1.8%(0.9%)</b>입니다.</span>
+      </label>
       <div class="result-hero">
         <div>
           <span>예상 월 실수령액 (세후)</span>
@@ -248,10 +283,10 @@
         </div>
       </div>
       <table class="bk">
-        <tr><td>국민연금 (근로자 4.75% · 상한 659만/하한 41만)</td><td id="dPen">0원</td></tr>
-        <tr><td>건강보험 (근로자 3.595%)</td><td id="dHealth">0원</td></tr>
-        <tr><td>장기요양보험 (건강보험료의 13.14%)</td><td id="dCare">0원</td></tr>
-        <tr><td>고용보험 (근로자 0.9%)</td><td id="dEmp">0원</td></tr>
+        <tr><td id="lblPen">국민연금 (근로자 4.75% · 상한 659만/하한 41만)</td><td id="dPen">0원</td></tr>
+        <tr><td id="lblHealth">건강보험 (근로자 3.595%)</td><td id="dHealth">0원</td></tr>
+        <tr><td id="lblCare">장기요양보험 (건강보험료의 13.14%)</td><td id="dCare">0원</td></tr>
+        <tr><td id="lblEmp">고용보험 (근로자 0.9%)</td><td id="dEmp">0원</td></tr>
         <tr><td>소득세 + 지방소득세 (1인 가구 간이추정)</td><td id="dTax">0원</td></tr>
         <tr class="total"><td>예상 월 실수령액</td><td id="dNet">0원</td></tr>
       </table>
@@ -262,7 +297,7 @@
     <section class="card panel" id="panel-juhu">
       <div class="grid2">
         <div class="field">
-          <label>시급 (2026 최저시급: 10,320원)</label>
+          <label id="jhWageLabel">시급 (2026 최저시급: 10,320원)</label>
           <input id="jhWage" type="number" inputmode="numeric" value="10320" />
         </div>
         <div class="field">
@@ -352,14 +387,10 @@
     </section>
 
     <section class="card">
-      <h2 style="margin:0 0 6px;font-size:16px;">2026년 4대보험 근로자 부담 요율 요약</h2>
-      <div style="font-size:12.5px;color:var(--muted);">국민연금공단·4대사회보험 정보연계센터(2026.01 기준)</div>
-      <div class="rate-grid">
-        <div class="rate-box"><span>국민연금 (전체 9.5%)</span><strong>4.75%</strong></div>
-        <div class="rate-box"><span>건강보험 (전체 7.19%)</span><strong>3.595%</strong></div>
-        <div class="rate-box"><span>장기요양 (건보료 대비)</span><strong>13.14%</strong></div>
-        <div class="rate-box"><span>고용보험 (실업급여)</span><strong>0.9%</strong></div>
-      </div>
+      <h2 style="margin:0 0 6px;font-size:16px;" id="rateTitle">2026년 4대보험 근로자 부담 요율 요약</h2>
+      <div style="font-size:12.5px;color:var(--muted);" id="rateSource">국민연금공단·4대사회보험 정보연계센터(2026.01 기준)</div>
+      <div class="rate-grid" id="rateGrid"></div>
+      <p class="source-line" id="rateSourceLine"></p>
     </section>
 
     <div class="cross-links">
@@ -369,15 +400,90 @@
     </div>
 
     <section class="legal">
-      <strong>면책 및 개인정보 안내</strong> — 입력하신 모든 급여·근무시간 정보는 <strong>방문자 브라우저 내에서만 계산</strong>되며 외부 서버로 전송되지 않습니다. 본 결과는 참고용 모의계산이며 실제 급여·세금·퇴직금은 회사 급여규정, 4대사회보험 공단 고지서, 국세청 홈택스 및 고용노동부(1350) 기준을 우선합니다. 문의: <a href="mailto:julg489@naver.com?subject=%5B2026%20급여계산기%5D%20문의" style="color:var(--primary);font-weight:700;text-decoration:underline;">julg489@naver.com</a>
+      <strong>면책 및 개인정보 안내</strong> — 입력하신 모든 급여·근무시간 정보는 <strong>방문자 브라우저 내에서만 계산</strong>되며 외부 서버로 전송되지 않습니다. 본 결과는 참고용 모의계산이며 실제 급여·세금·퇴직금은 회사 급여규정, 4대사회보험 공단 고지서, 국세청 홈택스 및 고용노동부(1350) 기준을 우선합니다.<br />2027년 최저임금: 고용노동부 고시 제2026-60호(2026.8.5, 시간급 10,700원·월 환산 2,236,300원) · 2027년 요율: 국민연금 10%(근로자 5.0%)·건강보험 7.19% 동결 확정, 장기요양 0.9994%(건보료의 13.90%) 2026.12.22 국무회의 의결(공포 전), 고용보험 실업급여 1.8% 현행 유효(2.0% 개정안 시행령 공포 전) — 2026-12-28 확인.<br />문의: <a href="mailto:julg489@naver.com?subject=%5B%EA%B8%89%EC%97%AC%EA%B3%84%EC%82%B0%EA%B8%B0%5D%20%EB%AC%B8%EC%9D%98" style="color:var(--primary);font-weight:700;text-decoration:underline;">julg489@naver.com</a>
     </section>
   </main>
 
-  <footer>© 2026 2026 급여·수당 계산기 · 문의: julg489@naver.com</footer>
+  <footer>© 2026–2027 급여·수당 계산기 · 문의: julg489@naver.com</footer>
 
   <script>
     const floor10 = n => Math.floor(Math.max(0, n) / 10) * 10;
     const KRW = n => Math.round(n || 0).toLocaleString("ko-KR") + "원";
+
+    // 연도별 공식 요율 (2026-12-28 확인)
+    const RATES = {
+      2026: {
+        minWage: 10320, minMonthly: 2156880,
+        pen: 0.0475, health: 0.03595, care: 0.1314, emp: 0.009, empDraft: null,
+        desc: "2026년 현행 요율 — 최저시급 10,320원(월 209시간 2,156,880원). 국민연금 4.75% · 건강보험 3.595% · 장기요양 13.14% · 고용보험 0.9%.",
+        rates: [
+          { name: "국민연금 (전체 9.5%)", v: "4.75%", st: "ok", stTxt: "확정 · 2026년 요율" },
+          { name: "건강보험 (전체 7.19%)", v: "3.595%", st: "ok", stTxt: "확정 · 2026년 요율" },
+          { name: "장기요양 (건보료 대비)", v: "13.14%", st: "ok", stTxt: "확정 · 소득 대비 0.9448%" },
+          { name: "고용보험 (실업급여)", v: "0.9%", st: "ok", stTxt: "확정 · 전체 1.8%" }
+        ],
+        source: "국민연금공단·4대사회보험 정보연계센터(2026.01 기준)",
+        sourceLine: "기준소득월액 상한 659만원·하한 41만원은 2026.7~2027.6 적용(보건복지부고시 제2026-31호)."
+      },
+      2027: {
+        minWage: 10700, minMonthly: 2236300,
+        pen: 0.05, health: 0.03595, care: 0.1390, emp: 0.009, empDraft: 0.01,
+        desc: "2027년 요율(2027.1.1 시행) — 최저시급 10,700원(월 209시간 2,236,300원). 국민연금 5.0%·건강보험 3.595%는 확정, 장기요양 13.90%는 국무회의 의결(공포 전), 고용보험 2.0% 개정안은 시행령 공포 전이에요.",
+        rates: [
+          { name: "국민연금 (전체 10.0%)", v: "5.0%", st: "ok", stTxt: "확정 · 국민연금법 부칙" },
+          { name: "건강보험 (전체 7.19%)", v: "3.595%", st: "ok", stTxt: "확정 · 동결(건정심 2026.9.8)" },
+          { name: "장기요양 (건보료 대비)", v: "13.90%", st: "pend", stTxt: "의결·공포 전 · 소득 대비 0.9994%" },
+          { name: "고용보험 (실업급여)", v: "0.9%", st: "pend", stTxt: "현행 1.8% 유효 · 2.0% 개정안 공포 전" }
+        ],
+        source: "2027년 요율 (2026-12-28 확인 · 공포·고시 전 항목은 '공포 전' 표시)",
+        sourceLine: "국민연금 10.0%(근로자 5.0%) 확정 · 건강보험 7.19% 동결 확정 · 장기요양 0.9994%(건보료의 13.90%) 2026.12.22 국무회의 의결 후 관보 공포 전(2027.1.1 시행 예정) · 고용보험 실업급여 1.8%(근로자 0.9%) 현행 유효, 2.0%(각 1.0%) 시행령 개정안은 공포 전 · 산재보험은 전액 사업주 부담(2027 요율 고시 전)."
+      }
+    };
+    const YEAR_KEY = "sb_pay_year";
+    let curYear = 2026;
+    try {
+      const saved = Number(localStorage.getItem(YEAR_KEY));
+      if (saved === 2026 || saved === 2027) curYear = saved;
+      else if (new Date() >= new Date(2027, 0, 1)) curYear = 2027;
+    } catch (e) {
+      if (new Date() >= new Date(2027, 0, 1)) curYear = 2027;
+    }
+
+    function applyYearUI() {
+      const r = RATES[curYear];
+      document.querySelectorAll(".year-tab").forEach(b => {
+        const on = Number(b.dataset.year) === curYear;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      document.getElementById("yearDesc").textContent = r.desc;
+      document.getElementById("qbtnMinSal").dataset.sal = String(r.minMonthly * 12);
+      document.getElementById("qbtnMinSal").textContent = "최저월급(" + (r.minMonthly / 10000).toFixed(1) + "만)";
+      document.getElementById("jhWageLabel").textContent = "시급 (" + curYear + " 최저시급: " + r.minWage.toLocaleString("ko-KR") + "원)";
+      document.getElementById("empDraftWrap").hidden = curYear !== 2027;
+      document.getElementById("lblPen").textContent = "국민연금 (근로자 " + (r.pen * 100).toFixed(2).replace(/0$/, "") + "% · 상한 659만/하한 41만)";
+      document.getElementById("lblHealth").textContent = "건강보험 (근로자 " + (r.health * 100).toFixed(3) + "%)";
+      document.getElementById("lblCare").textContent = "장기요양보험 (건강보험료의 " + (r.care * 100).toFixed(2) + "%)";
+      document.getElementById("rateTitle").textContent = curYear + "년 4대보험 근로자 부담 요율 요약";
+      document.getElementById("rateSource").textContent = r.source;
+      document.getElementById("rateSourceLine").textContent = r.sourceLine;
+      document.getElementById("rateGrid").innerHTML = r.rates.map(x =>
+        `<div class="rate-box"><span>${x.name}</span><strong>${x.v}</strong><span class="rate-status st-${x.st}">${x.stTxt}</span></div>`
+      ).join("");
+    }
+
+    function setYear(y) {
+      if (!RATES[y] || y === curYear) return;
+      const prev = RATES[curYear], next = RATES[y];
+      const jh = document.getElementById("jhWage");
+      if (Number(jh.value) === prev.minWage || !jh.value) jh.value = next.minWage;
+      curYear = y;
+      try { localStorage.setItem(YEAR_KEY, String(y)); } catch (e) {}
+      applyYearUI();
+      calcSalary(); calcJuhu();
+    }
+    document.querySelectorAll(".year-tab").forEach(b => b.addEventListener("click", () => setYear(Number(b.dataset.year))));
+    document.getElementById("empDraft").addEventListener("change", calcSalary);
 
     // Tabs
     document.querySelectorAll(".tab").forEach(t => {
@@ -403,17 +509,20 @@
     }
 
     function calcSalary() {
+      const r = RATES[curYear];
       const annual = Number(document.getElementById("salAnnual").value || 0);
       const taxFree = Math.max(0, Number(document.getElementById("salTaxFree").value || 0));
       const grossM = Math.round(annual / 12);
       const taxableM = Math.max(0, grossM - taxFree);
 
-      // 2026 NPS base clamp (410,000 ~ 6,590,000), truncate under 1,000
+      // NPS base clamp (410,000 ~ 6,590,000, gosi 2026-31: applies 2026.7-2027.6), truncate under 1,000
       const npsBase = Math.min(6590000, Math.max(410000, Math.floor(taxableM / 1000) * 1000));
-      const pen = taxableM > 0 ? floor10(npsBase * 0.0475) : 0;
-      const health = floor10(taxableM * 0.03595);
-      const care = floor10(health * 0.1314);
-      const emp = floor10(taxableM * 0.009);
+      const pen = taxableM > 0 ? floor10(npsBase * r.pen) : 0;
+      const health = floor10(taxableM * r.health);
+      const care = floor10(health * r.care);
+      const empRate = (curYear === 2027 && document.getElementById("empDraft").checked && r.empDraft) ? r.empDraft : r.emp;
+      const emp = floor10(taxableM * empRate);
+      document.getElementById("lblEmp").textContent = "고용보험 (근로자 " + (empRate * 100).toFixed(1) + "%" + (empRate === r.empDraft && r.empDraft ? " · 개정안 가정" : "") + ")";
       const incTax = estIncomeTax(taxableM * 12);
       const locTax = floor10(incTax * 0.1);
       const totDed = pen + health + care + emp + incTax + locTax;
@@ -437,6 +546,7 @@
 
     // Weekly holiday allowance
     function calcJuhu() {
+      const r = RATES[curYear];
       const w = Number(document.getElementById("jhWage").value || 0);
       const h = Number(document.getElementById("jhHours").value || 0);
       const tax = document.getElementById("jhTax").value;
@@ -452,9 +562,12 @@
       document.getElementById("jhWeek").textContent = KRW(bonus);
       document.getElementById("jhWeekTot").textContent = KRW(weekTot);
       document.getElementById("jhMonth").textContent = KRW(monthTot);
-      document.getElementById("jhStatus").innerHTML = eligible
+      const minNote = w > 0 && w < r.minWage
+        ? `<div class="note-box">⚠️ ${curYear}년 최저시급(${r.minWage.toLocaleString("ko-KR")}원)보다 낮아요. 최저임금법 위반 소지가 있으니 확인해 보세요.</div>`
+        : "";
+      document.getElementById("jhStatus").innerHTML = (eligible
         ? `<div class="ok-box">✅ 주 15시간 이상 근무 — 개근 시 주휴수당 발생 대상이에요!</div>`
-        : `<div class="note-box">⚠️ 주 15시간 미만 근무 — 주휴수당 의무 지급 대상이 아니에요.</div>`;
+        : `<div class="note-box">⚠️ 주 15시간 미만 근무 — 주휴수당 의무 지급 대상이 아니에요.</div>`) + minNote;
     }
     ["jhWage","jhHours","jhTax"].forEach(id => document.getElementById(id).addEventListener("input", calcJuhu));
 
@@ -497,6 +610,8 @@
     }
     ["frMode","frAmt"].forEach(id => document.getElementById(id).addEventListener("input", calcFree));
 
+    applyYearUI();
+    document.getElementById("jhWage").value = curYear === 2027 ? RATES[2027].minWage : 10320;
     calcSalary(); calcJuhu(); calcSev(); calcFree();
   </script>
 </body>

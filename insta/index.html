@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>인스타 올인원 툴 — 영문 폰트 변환·줄바꿈·릴스 훅·해시태그 생성기</title>
-  <meta name="description" content="인스타그램 프로필 예쁜 영문 폰트 변환, 줄바꿈 투명공백 자동 변환, 글자수·해시태그(30개) 카운터, 조회수 터지는 릴스 첫 3초 훅 제목까지 1초 복사!" />
+  <meta name="description" content="인스타그램 프로필 예쁜 영문 폰트 변환, 줄바꿈 투명공백 자동 변환, 글자수·해시태그(30개) 카운터, 조회수 터지는 릴스 첫 3초 훅 제목, 2027 시즌 해시태그 프리셋·릴스 체크리스트까지 1초 복사!" />
   <meta property="og:title" content="인스타 올인원 툴 — 폰트 변환·줄바꿈·릴스 훅·해시태그" />
   <meta property="og:description" content="인스타 바이오 꾸미기부터 릴스 떡상 첫 문장까지, 가입 없이 3초 만에 복사하세요!" />
   <meta property="og:type" content="website" />
@@ -63,9 +63,16 @@
     .hero p { color: var(--muted); margin: 0 auto; max-width: 580px; font-size: 15px; }
 
     .tabs {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
       background: var(--surface); border: 1px solid var(--line); padding: 5px; border-radius: 14px; margin: 16px 0;
     }
+    .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 11px 4px; border-bottom: 1px solid var(--fill); font-size: 14px; font-weight: 600; cursor: pointer; }
+    .check-item:last-child { border-bottom: 0; }
+    .check-item input { width: 19px; height: 19px; margin-top: 1px; accent-color: var(--accent); flex: none; }
+    .check-item.done span { text-decoration: line-through; color: var(--muted); }
+    .season-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 13px; padding: 11px 13px; margin-top: 8px; }
+    .season-row .season-q { font-size: 12.5px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+    .season-row .season-kw { flex: 1; font-size: 13px; color: var(--muted); word-break: break-word; }
     .tab {
       border: 0; background: transparent; color: var(--muted);
       font-family: inherit; font-size: 13.5px; font-weight: 700;
@@ -160,7 +167,7 @@
     "@type": "WebApplication",
     "name": "인스타 올인원 툴 — 폰트 변환·줄바꿈·릴스 훅·해시태그",
     "url": "https://julg3018-glitch.github.io/sajangnim-biseo/insta/",
-    "description": "인스타그램 프로필 예쁜 영문 폰트 변환, 줄바꿈 투명공백 자동 변환, 글자수·해시태그(30개) 카운터, 조회수 터지는 릴스 첫 3초 훅 제목까지 1초 복사!",
+    "description": "인스타그램 프로필 예쁜 영문 폰트 변환, 줄바꿈 투명공백 자동 변환, 글자수·해시태그(30개) 카운터, 조회수 터지는 릴스 첫 3초 훅 제목, 2027 시즌 해시태그 프리셋·릴스 체크리스트까지 1초 복사!",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Web",
     "inLanguage": "ko-KR",
@@ -204,13 +211,14 @@
     <section class="hero">
       <span class="pill">✨ 가입 없이 무료 · 북마크해 두고 매일 쓰기</span>
       <h1>인스타 바이오 꾸미기부터<br />릴스 첫 3초 훅까지 1초 복사</h1>
-      <p>예쁜 영문 폰트 변환, 줄바꿈 안 깨지게 투명공백 넣기, 해시태그 30개 조합까지 한 곳에서 끝내세요.</p>
+      <p>예쁜 영문 폰트 변환, 줄바꿈 안 깨지게 투명공백 넣기, 해시태그 30개 조합, 2027 시즌 해시태그·릴스 체크리스트까지 한 곳에서 끝내세요.</p>
     </section>
 
     <div class="tabs">
       <button class="tab active" data-tab="font">영문 폰트 변환기</button>
       <button class="tab" data-tab="break">줄바꿈 · 글자수</button>
       <button class="tab" data-tab="hook">릴스 훅 · 해시태그</button>
+      <button class="tab" data-tab="check">2027 체크리스트</button>
     </div>
 
     <!-- 1. Font Converter -->
@@ -245,6 +253,9 @@
         <button class="chip" data-t="shop">쇼핑몰 · 공구</button>
         <button class="chip" data-t="daily">일상 · 브이로그</button>
         <button class="chip" data-t="beauty">뷰티 · 패션</button>
+        <button class="chip" data-t="newyear">신년 · 목표</button>
+        <button class="chip" data-t="travel">여행 · 나들이</button>
+        <button class="chip" data-t="fitness">운동 · 피트니스</button>
       </div>
       <div style="font-size:13px;font-weight:800;margin-top:12px;">🔥 릴스 첫 3초 훅 문장 (클릭해서 복사)</div>
       <div id="hookList"></div>
@@ -254,6 +265,18 @@
         <button class="copy-btn" id="copyTagsBtn" type="button">태그 전체 복사</button>
       </div>
       <div class="tag-box" id="tagBox"></div>
+    </section>
+
+    <!-- 4. 2027 Checklist & seasonal hashtags -->
+    <section class="card panel" id="panel-check">
+      <div style="font-size:13.5px;font-weight:800;margin-bottom:4px;">✅ 2027 시즌 릴스·피드 체크리스트</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">업로드 전 8가지 — 체크 상태는 이 브라우저에만 저장돼요.</div>
+      <div id="checkList"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:8px;">
+        <div style="font-size:13.5px;font-weight:800;">🗓️ 2027 분기별 시즌 해시태그 프리셋</div>
+        <button class="copy-btn" id="resetCheckBtn" type="button">체크 초기화</button>
+      </div>
+      <div id="seasonList"></div>
     </section>
 
     <div class="cross-links">
@@ -400,6 +423,33 @@
           "피부과 가기 전에 매일 3분만 해본 현실 후기"
         ],
         tags: "#뷰티꿀팁 #올리브영추천 #메이크업 #스킨케어 #데일리메이크업 #패션코디 #코디추천 #뷰티스타그램 #웜톤추천 #쿨톤추천 #꾸안꾸 #오오티디 #쇼핑하울 #인생뷰티"
+      },
+      newyear: {
+        hooks: [
+          "2027년 1월 1일, 딱 하나만 바꾸면 한 해가 달라집니다",
+          "새해 목표 작심삼일로 끝내는 사람들의 공통점",
+          "작년에 이거 하나만 했어도 지금 달라졌을 겁니다",
+          "1월에 안 하면 12월까지 후회하는 목표 세우기 3단계"
+        ],
+        tags: "#2027신년 #새해목표 #신년계획 #작심삼일 #목표달성 #자기계발 #갓생루틴 #2027운세 #새해다짐 #루틴만들기 #2027키워드 #올해의목표 #신년운세 #현생탈출"
+      },
+      travel: {
+        hooks: [
+          "2027년 꼭 가봐야 할 국내여행지, 딱 3곳만 골랐습니다",
+          "주말 1박2일, 10만원으로 다녀오는 숨은 코스",
+          "현지인이 절대 알려주지 않는 여행 가성비 꿀팁",
+          "예약 전에 꼭 봐야 할 성수기·비수기 가격 차이"
+        ],
+        tags: "#국내여행 #여행추천 #주말여행 #당일치기 #여행코스 #가성비여행 #숨은명소 #커플여행 #가족여행 #여행기록 #국내여행지 #여행팁 #드라이브코스 #캠핑"
+      },
+      fitness: {
+        hooks: [
+          "매일 10분만 해도 체형이 바뀌는 진짜 이유",
+          "운동 처음 시작하는 사람들이 가장 많이 하는 실수",
+          "주짓수·러닝·헬스, 2027년에 뭐부터 시작할까요?",
+          "꾸준히 운동하는 사람들의 비밀은 동기부여가 아니었습니다"
+        ],
+        tags: "#운동루틴 #홈트레이닝 #헬스스타그램 #러닝스타그램 #주짓수 #운동기록 #체력관리 #건강루틴 #오운완 #피트니스 #2027목표 #운동동기부여 #다이어트 #스트레칭"
       }
     };
 
@@ -429,6 +479,67 @@
       copyText(HOOK_DB[curTopic].tags, this, "복사 완료!");
     });
     renderTopic();
+
+    // 4. 2027 Checklist & seasonal hashtags
+    const CHECK_KEY = "sb_insta_2027_check_v1";
+    const CHECKS = [
+      "첫 3초 훅 문장이 영상 첫 화면 자막에 그대로 나온다",
+      "캡션 첫 줄에 핵심 키워드(예: 성수 카페)가 들어간다",
+      "해시태그는 3~10개, 전체 30개를 넘기지 않는다",
+      "릴스 길이는 15~30초, 핵심은 앞 5초 안에 배치했다",
+      "저장·공유를 부르는 한 줄(예: 저장해 두고 가세요)이 있다",
+      "자동 자막·대체 텍스트로 무음 시청자도 이해할 수 있다",
+      "업로드 전 커버 이미지와 제목(첫 줄)을 직접 골랐다",
+      "업로드 시간대(평일 저녁 7~10시 / 주말 오전)를 맞췄다"
+    ];
+    const SEASONS = [
+      { q: "1분기 (1~3월)", kw: "#2027신년 #새해목표 #신년계획 #설날 #졸업 #입학 #신학기 #겨울여행" },
+      { q: "2분기 (4~6월)", kw: "#봄나들이 #벚꽃 #어린이날 #가정의달 #여행 #캠핑 #러닝 #테니스" },
+      { q: "3분기 (7~9월)", kw: "#여름휴가 #바다 #물놀이 #초복 #가을 #등산 #추석 #선물추천" },
+      { q: "4분기 (10~12월)", kw: "#수능 #빼빼로데이 #블랙프라이데이 #연말 #크리스마스 #2027결산 #챌린지" }
+    ];
+    let checks = [];
+    try { const v = JSON.parse(localStorage.getItem(CHECK_KEY)); if (Array.isArray(v)) checks = v.filter(x => typeof x === "number"); } catch (e) {}
+    function renderChecks() {
+      const box = document.getElementById("checkList");
+      if (!box) return;
+      box.innerHTML = "";
+      CHECKS.forEach((txt, i) => {
+        const on = checks.indexOf(i) >= 0;
+        const label = document.createElement("label");
+        label.className = "check-item" + (on ? " done" : "");
+        label.innerHTML = `<input type="checkbox" ${on ? "checked" : ""} /><span></span>`;
+        label.querySelector("span").textContent = txt;
+        label.querySelector("input").addEventListener("change", (e) => {
+          if (e.target.checked) { if (checks.indexOf(i) < 0) checks.push(i); }
+          else checks = checks.filter(x => x !== i);
+          try { localStorage.setItem(CHECK_KEY, JSON.stringify(checks)); } catch (err) {}
+          renderChecks();
+        });
+        box.appendChild(label);
+      });
+    }
+    function renderSeasons() {
+      const box = document.getElementById("seasonList");
+      if (!box) return;
+      box.innerHTML = "";
+      SEASONS.forEach(s => {
+        const row = document.createElement("div");
+        row.className = "season-row";
+        row.innerHTML = `<span class="season-q"></span><span class="season-kw"></span><button class="copy-btn" type="button">복사</button>`;
+        row.querySelector(".season-q").textContent = s.q;
+        row.querySelector(".season-kw").textContent = s.kw;
+        row.querySelector("button").addEventListener("click", (e) => copyText(s.kw, e.currentTarget));
+        box.appendChild(row);
+      });
+    }
+    document.getElementById("resetCheckBtn").addEventListener("click", () => {
+      checks = [];
+      try { localStorage.removeItem(CHECK_KEY); } catch (e) {}
+      renderChecks();
+    });
+    renderChecks();
+    renderSeasons();
   </script>
 </body>
 </html>
